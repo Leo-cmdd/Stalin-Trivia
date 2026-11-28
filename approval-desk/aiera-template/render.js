@@ -39,6 +39,7 @@ h1 span{display:block}
 .img.contain img{max-width:100%;max-height:100%;object-fit:contain;border-radius:16px}
 .img .fade{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(180deg,rgba(0,0,0,0),#000)}
 .img .cr{position:absolute;right:24px;bottom:22px;font:500 19px/1 'DejaVu Sans Mono',monospace;color:#fff;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:6px}
+.panel{position:absolute;left:0;right:0;top:740px;bottom:0;background:#000}
 .count{position:absolute;right:36px;top:34px;font:700 22px/1 'DejaVu Sans Mono',monospace;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:999px;z-index:4}
 .txt{position:absolute;left:70px;right:70px;top:764px;display:grid;gap:22px}
 .kick{font:700 25px/1.1 'DejaVu Sans Mono',monospace;letter-spacing:.14em}
@@ -82,10 +83,11 @@ function coverHTML(p, transparent) {
    <div class="bottom"><h1>${hl(c.hl, c.hi)}</h1>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ''}
    <div class="meta"><span class="swipe">ARRASTA PRO LADO <i class="gbg"></i></span><span class="credit">${esc(c.credit || '')}</span></div></div></body>`;
 }
-function slideHTML(s, i, n) {
-  const contain = s.fit === 'contain';
-  return `<body><div class="img${contain ? ' contain' : ''}" style="${contain ? `background:${s.bg || '#0B0B0D'}` : ''}">
-    <img class="cv" src="${url(s.frame)}">${contain ? '' : '<div class="fade"></div>'}<span class="cr">${esc(s.credit || '')}</span></div>
+function slideHTML(s, i, n, overlay) {
+  const contain = s.fit === 'contain' && !overlay;
+  const media = overlay ? '' : `<img class="cv" src="${url(s.frame)}">`;
+  return `<body${overlay ? ' class="t"' : ''}>${overlay ? '<div class="panel"></div>' : ''}<div class="img${contain ? ' contain' : ''}" style="${contain ? `background:${s.bg || '#0B0B0D'}` : (overlay ? 'background:transparent' : '')}">
+    ${media}${contain || (overlay && s.video && s.video.fit === 'contain') ? '' : '<div class="fade"></div>'}<span class="cr">${esc(s.credit || '')}</span></div>
     <div class="count">${i}/${n}</div>
     <div class="txt"><div class="kick g">${esc(s.kicker)}</div><h2>${esc(s.hl)}</h2><p class="body">${esc(s.body)}</p></div>
     <div class="foot"><span>Fonte: ${esc(s.src)}</span><span class="me"><img src="${url('logo.png')}">@aiera.news</span></div></body>`;
@@ -121,7 +123,11 @@ function reelHTML(p) {
     const n = p.slides.length + 2;
     await shot(coverHTML(p, false), path.join(dir, 'slide-01.jpg'));
     if (p.cover.video) await shot(coverHTML(p, true), path.join(dir, 'cover-overlay.png'), true);
-    for (let i = 0; i < p.slides.length; i++) await shot(slideHTML(p.slides[i], i + 2, n), path.join(dir, `slide-${String(i + 2).padStart(2, '0')}.jpg`));
+    for (let i = 0; i < p.slides.length; i++) {
+      const nn = String(i + 2).padStart(2, '0');
+      await shot(slideHTML(p.slides[i], i + 2, n, false), path.join(dir, `slide-${nn}.jpg`));
+      if (p.slides[i].video) await shot(slideHTML(p.slides[i], i + 2, n, true), path.join(dir, `slide-${nn}-overlay.png`), true);
+    }
     await shot(closingHTML(), path.join(dir, `slide-${String(n).padStart(2, '0')}.jpg`));
     console.log(p.id, n, 'slides');
   }

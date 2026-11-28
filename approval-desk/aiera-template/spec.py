@@ -126,7 +126,7 @@ Fonte: blog.google. Vídeo: Google DeepMind.
 post(
     id="2026-11-30_w04", date="2026-11-30", slot="08:00", kind="news", tag="NOTÍCIA",
     headline="O GPT-6 aprendeu a desenhar proteínas",
-    cover=dict(frame="protein_fold_c.jpg", hl="O GPT-6 APRENDEU|A DESENHAR|PROTEÍNAS", hi=[1, 2], sub="E passou em testes de laboratório", credit="Imagem: OpenAI"),
+    cover=dict(frame="protein_fold_c.jpg", hl="O GPT-6 APRENDEU|A DESENHAR|PROTEÍNAS", hi=[1, 2], sub="E passou em testes de laboratório", credit="Imagem: OpenAI", video=dict(src="protein_antibody.mp4", cuts=[0.0, 2.5], each=2.5)),
     slides=[
         dict(frame="protein_guide_c.jpg", kicker="COMO FUNCIONA", hl="Só raciocínio e código",
              body="Os modelos GPT-6 criam o formato e a sequência de aminoácidos de novas proteínas sem chamar modelos especializados de biologia.",
@@ -159,7 +159,7 @@ Fonte: openai.com.
 post(
     id="2026-11-30_w05", date="2026-11-30", slot="12:30", kind="humor", tag="HUMOR",
     headline="Você: só mais uma perguntinha pro ChatGPT",
-    cover=dict(frame="astra.jpg", hl="VOCÊ: “SÓ MAIS UMA|PERGUNTINHA PRO|CHATGPT” 🫠", hi=[0], sub="O novo limite de uso único:", credit="Imagem: OpenAI"),
+    cover=dict(frame="astra.jpg", hl="VOCÊ: “SÓ MAIS UMA|PERGUNTINHA PRO|CHATGPT” 🫠", hi=[0], sub="O novo limite de uso único:", credit="Imagem: OpenAI", video=dict(src="astra_hero.mp4", cuts=[0.0, 3.0], each=2.5)),
     slides=[
         dict(frame="galaxy.png", kicker="A PIADA É NOSSA. O FATO É REAL", hl="Chat e Work vão dividir o mesmo limite",
              body="A OpenAI começou a juntar os dois num medidor de uso único. Quem usa muito pode bater o limite antes, disse a empresa ao TechCrunch.",
@@ -282,6 +282,27 @@ Fonte: openai.com.
     ),
     sources=[["OpenAI", "https://openai.com/index/searching-for-distant-planets-with-astra/"]],
 )
+
+# Official footage for video slides: (post id, slide number as shown on the slide) -> clip
+G = dict(fit="contain", bg="#F4F5F7")
+VIDEO = {
+    ("2026-11-29_w01", 3): dict(src="protein_antibody.mp4", start=0, dur=5),
+    ("2026-11-29_w01", 4): dict(src="astra_hero.mp4", start=1, dur=5),
+    ("2026-11-29_w01", 5): dict(src="aim_card.mp4", start=17, dur=5, **G),
+    ("2026-11-30_w04", 2): dict(src="protein_guide.mp4", start=0, dur=5),
+    ("2026-11-30_w04", 3): dict(src="protein_antibody.mp4", start=0, dur=5),
+    ("2026-11-30_w04", 4): dict(src="protein_fold.mp4", start=0, dur=5),
+    ("2026-11-30_w05", 2): dict(src="astra_hero.mp4", start=0, dur=5),
+    ("2026-11-30_w05", 3): dict(src="astra_hero.mp4", start=5, dur=5),
+    ("2026-12-01_w07", 2): dict(src="aim_card.mp4", start=5, dur=5, **G),
+    ("2026-12-01_w07", 3): dict(src="aim_card.mp4", start=18, dur=5, **G),
+    ("2026-12-01_w07", 4): dict(src="aim_wedding.mp4", start=20, dur=5, **G),
+    ("2026-12-01_w08", 3): dict(src="astra_hero.mp4", start=2, dur=5),
+}
+for p in posts:
+    for (pid, num), v in VIDEO.items():
+        if p["id"] == pid:
+            p["slides"][num - 2]["video"] = v
 
 json.dump(posts, open(__file__.replace("spec.py", "spec.json"), "w"), ensure_ascii=False, indent=1)
 print(len(posts), "posts")

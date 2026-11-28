@@ -68,3 +68,29 @@ for p in posts:
         reel(p)
     elif p.get("cover", {}).get("video"):
         cover_video(p)
+
+
+def video_slides(p):
+    """Each slide with a `video` gets the official clip playing in the frame area, text panel on top."""
+    out = os.path.join(B, "out", p["id"])
+    for i, s in enumerate(p.get("slides", [])):
+        v = s.get("video")
+        if not v:
+            continue
+        nn = f"{i + 2:02d}"
+        if v.get("fit") == "contain":
+            bg = v.get("bg", "#000000").replace("#", "0x")
+            vf = f"scale=-2:600,pad=1080:740:(1080-iw)/2:(740-ih)/2+30:color={bg}"
+        else:
+            vf = "scale=1080:740:force_original_aspect_ratio=increase,crop=1080:740"
+        fc = (f"[0:v]{vf},fps=30,setsar=1,pad=1080:1350:0:0:color=black[base];"
+              f"[base][1:v]overlay=0:0,format=yuv420p[v]")
+        run(["ffmpeg", "-v", "error", "-y", "-ss", str(v.get("start", 0)), "-t", str(v.get("dur", 5)), "-i", os.path.join(MEDIA, v["src"]),
+             "-i", os.path.join(out, f"slide-{nn}-overlay.png"), "-f", "lavfi", "-t", str(v.get("dur", 5)), "-i", "anullsrc=r=44100:cl=stereo",
+             "-filter_complex", fc, "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+             "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", os.path.join(out, f"slide-{nn}.mp4")])
+        print(p["id"], f"slide-{nn}.mp4")
+
+
+for p in posts:
+    video_slides(p)

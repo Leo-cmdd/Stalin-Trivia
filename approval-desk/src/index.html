@@ -153,7 +153,10 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
 .lb .nav button{background:#222;border:1px solid #444;color:#fff;border-radius:10px;min-width:64px;min-height:44px;font:700 18px var(--display)}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font:600 13.5px var(--body);z-index:60;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-@media (min-width:760px){.strip img{max-width:420px}}
+.strip .sv{flex:none;scroll-snap-align:center;position:relative;border-radius:8px;overflow:hidden}
+.strip .sv video{display:block;height:min(56vh,440px);width:auto;max-width:82vw;background:#000}
+.strip .sv .tag{pointer-events:none}
+@media (min-width:760px){.strip img,.strip .sv video{max-width:420px}}
 </style>
 
 <header class="top">
@@ -310,11 +313,22 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
       return `<div class="vid"${gap ? ` style="margin-top:12px"` : ""}><video controls playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video>${label ? `<span class="cap2">${label}</span>` : ""}</div>`;
     };
     let html = `<div class="media">` + covers.map(s => vidHtml(s, false)).join("");
-    if (imgs.length) {
-      html += `<div class="strip" aria-label="Slides"${covers.length ? ` style="margin-top:12px"` : ""}>${imgs.map((s, i) => { const u = srcOf(s); return u ? `<button type="button" data-zoom="${i}" aria-label="Open slide ${i + 1} of ${imgs.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0")}</span></button>` : ""; }).join("")}</div>`;
-      if (imgs.length > 1) html += `<div class="mediacount">${imgs.length} slides · swipe sideways · tap to open</div>`;
+    const items = sl.filter(s => s.kind !== "cover" && s.kind !== "extra"), extras = others.filter(s => s.kind === "extra");
+    if (items.length === 1 && isVideo(items[0])) {
+      html += vidHtml(items[0], covers.length);
+    } else if (items.length) {
+      let zi = 0;
+      const tiles = items.map((s, i) => {
+        const u = srcOf(s), num = s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0");
+        if (!u) return "";
+        if (isVideo(s)) { const po = posterOf(s); return `<div class="sv"><video controls muted loop playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video><span class="tag">${num} · VIDEO</span></div>`; }
+        return `<button type="button" data-zoom="${zi++}" aria-label="Open slide ${i + 1} of ${items.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${num}</span></button>`;
+      }).join("");
+      const nv = items.filter(isVideo).length;
+      html += `<div class="strip" aria-label="Slides"${covers.length ? ` style="margin-top:12px"` : ""}>${tiles}</div>`;
+      if (items.length > 1) html += `<div class="mediacount">${items.length} slides${nv ? ` (${nv} video)` : ""} · swipe sideways · tap a picture to open</div>`;
     }
-    for (const s of others) html += vidHtml(s, imgs.length || covers.length);
+    for (const s of extras) html += vidHtml(s, true);
     return html + `</div>`;
   }
   function card(p) {
