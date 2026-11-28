@@ -302,16 +302,19 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
     const sl = p.slides || [];
     if (!sl.length) return "";
     const imgs = sl.filter(s => !isVideo(s)), vids = sl.filter(isVideo);
-    let html = `<div class="media">`;
+    const covers = vids.filter(s => s.kind === "cover"), others = vids.filter(s => s.kind !== "cover");
+    const vidHtml = (s, gap) => {
+      const u = srcOf(s), po = posterOf(s);
+      if (!u) return "";
+      const label = s.kind === "extra" ? "Extra Reel file saved with this post" : s.kind === "cover" ? "Cover video · opens the carousel on Instagram" : "";
+      return `<div class="vid"${gap ? ` style="margin-top:12px"` : ""}><video controls playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video>${label ? `<span class="cap2">${label}</span>` : ""}</div>`;
+    };
+    let html = `<div class="media">` + covers.map(s => vidHtml(s, false)).join("");
     if (imgs.length) {
-      html += `<div class="strip" aria-label="Slides">${imgs.map((s, i) => { const u = srcOf(s); return u ? `<button type="button" data-zoom="${i}" aria-label="Open slide ${i + 1} of ${imgs.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0")}</span></button>` : ""; }).join("")}</div>`;
+      html += `<div class="strip" aria-label="Slides"${covers.length ? ` style="margin-top:12px"` : ""}>${imgs.map((s, i) => { const u = srcOf(s); return u ? `<button type="button" data-zoom="${i}" aria-label="Open slide ${i + 1} of ${imgs.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0")}</span></button>` : ""; }).join("")}</div>`;
       if (imgs.length > 1) html += `<div class="mediacount">${imgs.length} slides · swipe sideways · tap to open</div>`;
     }
-    for (const s of vids) {
-      const u = srcOf(s), po = posterOf(s);
-      if (!u) continue;
-      html += `<div class="vid"${imgs.length ? ` style="margin-top:12px"` : ""}><video controls playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video>${s.kind === "extra" ? `<span class="cap2">Extra Reel file saved with this post</span>` : ""}</div>`;
-    }
+    for (const s of others) html += vidHtml(s, imgs.length || covers.length);
     return html + `</div>`;
   }
   function card(p) {

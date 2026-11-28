@@ -60,3 +60,16 @@ These older review pages are superseded by this desk. Nothing was deleted.
 - OrangutanBB 30-Day Plan: https://claude.ai/artifact/6uF6vpjsqnDQrDDQ6zzjX9
 - Calendário OrangutanBB: https://claude.ai/artifact/5uiBH9JySDaPwsiKBgpDNQ
 - AIERA Reels Lote 1: https://claude.ai/artifact/JT6NCzbfFzXuV8fDfzqs4j
+
+## AI Era post template (`aiera-template/`)
+
+The template the owner asked for (evolving.ai style):
+1. Hook cover: a real official frame full-bleed with a big headline. Where official video exists, the cover is a 5 s video cut from it (Instagram opens the carousel with it; TikTok gets the still).
+2. One slide per point: real official frame on top, kicker, headline, 2 to 3 short sentences, source, @aiera.news.
+3. Closing slide: follow / save / share.
+
+- `spec.py`: the posts (copy in Portuguese, captions, sources, which frame goes where). Run it to write `spec.json`.
+- `render.js`: renders slides to 1080x1350 JPEGs with Chromium (Playwright) plus transparent overlays for videos.
+- `make_video.py`: cuts the official footage with ffmpeg into the cover videos (1080x1350) and Reels (1080x1920).
+
+Official media must come from the companies' own sites. The cloud environment allows these hosts: openai.com, cdn.openai.com, images.ctfassets.net, videos.ctfassets.net, blog.google, deepmind.google, storage.googleapis.com, lh3.googleusercontent.com, www-cdn.anthropic.com, higgsfield.ai, nvidianews.nvidia.com, iprsoftwaremedia.com, techcrunch.com, olhardigital.com.br, orangutanbb.com.br, static.metricool.com.
