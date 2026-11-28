@@ -251,11 +251,13 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
 
   // ---------- list ----------
   function thumb(p) {
-    const s = (p.slides || []).find(x => x.kind === "slide") || (p.slides || [])[0];
+    const sl = p.slides || [];
+    const s = sl.find(x => x.kind === "cover") || sl.find(x => x.kind === "slide") || sl[0];
     if (!s) return `<span class="thumb"></span>`;
     if (isVideo(s)) {
+      // Moving thumbnail: muted autoplay loop, so video posts are obvious in the list.
       const po = posterOf(s), v = srcOf(s);
-      return `<span class="thumb">${po ? `<img loading="lazy" src="${esc(po)}" alt="">` : v ? `<video src="${esc(v)}#t=0.5" muted playsinline preload="metadata"></video>` : ""}<span class="play">VIDEO</span></span>`;
+      return `<span class="thumb">${v ? `<video src="${esc(v)}" ${po ? `poster="${esc(po)}"` : ""} autoplay muted loop playsinline preload="metadata"></video>` : ""}<span class="play">VIDEO</span></span>`;
     }
     const u = srcOf(s);
     return `<span class="thumb">${u ? `<img loading="lazy" src="${esc(u)}" alt="">` : ""}</span>`;
@@ -310,7 +312,7 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
       const u = srcOf(s), po = posterOf(s);
       if (!u) return "";
       const label = s.kind === "extra" ? "Extra Reel file saved with this post" : s.kind === "cover" ? "Cover video · opens the carousel on Instagram" : "";
-      return `<div class="vid"${gap ? ` style="margin-top:12px"` : ""}><video controls playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video>${label ? `<span class="cap2">${label}</span>` : ""}</div>`;
+      return `<div class="vid"${gap ? ` style="margin-top:12px"` : ""}><video controls autoplay muted loop playsinline preload="auto" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}"></video><span class="cap2">${label ? label + " · " : ""}Tap 🔊 for sound</span></div>`;
     };
     let html = `<div class="media">` + covers.map(s => vidHtml(s, false)).join("");
     const items = sl.filter(s => s.kind !== "cover" && s.kind !== "extra"), extras = others.filter(s => s.kind === "extra");
@@ -321,7 +323,7 @@ article.card{background:var(--surface);border:1px solid var(--line);border-radiu
       const tiles = items.map((s, i) => {
         const u = srcOf(s), num = s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0");
         if (!u) return "";
-        if (isVideo(s)) { const po = posterOf(s); return `<div class="sv"><video controls muted loop playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video><span class="tag">${num} · VIDEO</span></div>`; }
+        if (isVideo(s)) { const po = posterOf(s); return `<div class="sv"><video controls autoplay muted loop playsinline preload="auto" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}"></video><span class="tag">${num} · VIDEO</span></div>`; }
         return `<button type="button" data-zoom="${zi++}" aria-label="Open slide ${i + 1} of ${items.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${num}</span></button>`;
       }).join("");
       const nv = items.filter(isVideo).length;

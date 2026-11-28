@@ -29,9 +29,9 @@ post(
         dict(frame="aim_guide.jpg", fit="contain", bg="#F4F5F7", kicker="04 · GOOGLE", hl="A busca do Google agora pode usar seu Wallet e seu Drive",
              body="No AI Mode, você conecta Wallet, Drive e o app Gemini e recebe respostas com base nos seus gastos e documentos. É opcional.",
              src="blog.google", credit="Imagem: Google"),
-        dict(frame="hf_card.jpg", kicker="05 · HIGGSFIELD", hl="Higgsfield quer fazer novelinhas por menos de US$ 10 mil",
-             body="O Short Drama transforma um roteiro numa série vertical. Com atores, uma série assim pode custar até US$ 400 mil, diz a empresa.",
-             src="higgsfield.ai", credit="Imagem: Higgsfield"),
+        dict(frame="magi_penguin.jpg", kicker="05 · HIGGSFIELD", hl="MAGI-2 chega ao Higgsfield: vídeo com som",
+             body="O modelo da Sand AI gera imagem e áudio juntos, em clipes de até 30 segundos. Chegou com exclusividade no Higgsfield.",
+             src="higgsfield.ai", credit="Vídeo: Higgsfield / Sand AI"),
         dict(frame="exo_map.png", fit="contain", kicker="06 · ESPAÇO", hl="Dois amadores acharam possíveis planetas com IA",
              body="Usando Codex e Astra em dados dos telescópios Kepler e TESS. Um astrônomo do SETI Institute achou dois dos mesmos sinais.",
              src="openai.com", credit="Imagem: OpenAI / NASA"),
@@ -46,7 +46,7 @@ post(
 2) O GPT-6 aprendeu a desenhar proteínas.
 3) ChatGPT vai juntar Chat e Work num limite de uso só.
 4) A busca do Google agora pode usar seu Wallet e seu Drive.
-5) Higgsfield lança o Short Drama para microdramas.
+5) MAGI-2 chega ao Higgsfield: vídeo com som gerado junto.
 6) Dois amadores acharam possíveis planetas com Codex e Astra.
 7) OpenAI e Cisco lançam o Shirudo.
 
@@ -60,8 +60,46 @@ Fontes: openai.com, blog.google, higgsfield.ai, techcrunch.com e olhardigital.co
     sources=[["OpenAI", "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"],
              ["TechCrunch", "https://techcrunch.com/2026/11/25/openai-says-heavy-chatgpt-users-may-hit-limits-sooner-as-it-merges-chat-and-work/"],
              ["Google", "https://blog.google/products-and-platforms/products/search/google-search-personal-intelligence-apps/"],
-             ["Higgsfield", "https://higgsfield.ai/blog/higgsfield-opens-14b-microdrama-market"],
+             ["Higgsfield", "https://higgsfield.ai/blog/higgsfield-magi-2"],
              ["Olhar Digital", "https://olhardigital.com.br/2026/11/26/pro/nvidia-proibe-envio-de-servidores-para-quatro-paises-asiaticos"]],
+)
+
+# ---------- 9. MAGI-2 on Higgsfield (every slide is official video with its original sound) ----------
+post(
+    id="2026-11-30_w09", date="2026-11-30", slot="19:00", kind="hig", tag="SÉRIE HIGGSFIELD",
+    headline="MAGI-2: vídeo com som feito por IA, só no Higgsfield",
+    cover=dict(frame="magi_robot.jpg", hl="MAGI-2: VÍDEO|COM SOM FEITO|POR IA", hi=[1, 2], sub="Chegou com exclusividade no Higgsfield",
+               credit="Vídeo: Higgsfield / Sand AI", video=dict(src="magi_robot.mp4", cuts=[1.0, 6.0], each=1.5,
+               more=[["magi_penguin.mp4", 1.0, 1.5], ["magi_red.mp4", 1.0, 1.5]])),
+    slides=[
+        dict(frame="magi_penguin.jpg", kicker="O QUE É", hl="Imagem e som gerados juntos",
+             body="O MAGI-2, da Sand AI, cria a cena e o áudio ao mesmo tempo: falas, efeitos e música. Ligue o som 🔊",
+             src="higgsfield.ai", credit="Vídeo: Higgsfield / Sand AI"),
+        dict(frame="magi_bar.jpg", kicker="ATÉ 30 SEGUNDOS", hl="Clipes de 4 a 30 segundos em 1080p",
+             body="Em seis formatos, do vertical 9:16 ao cinema 21:9. Dá pra usar até 10 imagens, 5 vídeos e 5 áudios de referência.",
+             src="higgsfield.ai", credit="Vídeo: Higgsfield / Sand AI"),
+        dict(frame="magi_beach.jpg", kicker="QUANTO CUSTA", hl="US$ 0,08 por segundo",
+             body="No app, um clipe de 10 segundos custa 25 créditos, segundo a Higgsfield. O som já está incluído no preço.",
+             src="higgsfield.ai", credit="Vídeo: Higgsfield / Sand AI"),
+        dict(frame="magi_red.jpg", kicker="NO RANKING", hl="2º lugar entre seis modelos",
+             body="Numa avaliação de 24/11 divulgada pela Higgsfield, só o Seedance 2.5 ficou à frente.",
+             src="higgsfield.ai", credit="Vídeo: Higgsfield / Sand AI"),
+    ],
+    captions=dict(
+        instagram="""🎬🔊 Esse vídeo inteiro, com som, foi feito por IA.
+
+É o MAGI-2, novo modelo de vídeo da Sand AI, que chegou com exclusividade no Higgsfield. Ele gera imagem e áudio juntos (falas, efeitos e música) em clipes de 4 a 30 segundos em 1080p.
+
+O preço é de US$ 0,08 por segundo, com o som incluído. Numa avaliação de 24/11 divulgada pela Higgsfield, ele ficou em 2º lugar entre seis modelos.
+
+Qual cena te convenceu mais? 🤔💬
+
+📅 Notícia de 25/11/2026.
+Fonte: higgsfield.ai. Vídeos: Higgsfield / Sand AI.
+""" + FOLLOW + "\n" + TAGS + " #higgsfield #magi2 #sandai #aivideo #inteligenciaartificial #ia",
+        tiktok="Esse vídeo com som foi todo feito por IA: é o MAGI-2, da Sand AI, agora no Higgsfield. Até 30 s em 1080p. " + TAGS + " #higgsfield #magi2 #aivideo #ia Fonte: Higgsfield",
+    ),
+    sources=[["Higgsfield", "https://higgsfield.ai/blog/higgsfield-magi-2"], ["Higgsfield", "https://higgsfield.ai/magi-2-intro"]],
 )
 
 # ---------- 2. Nvidia ----------
@@ -185,7 +223,7 @@ Fonte: techcrunch.com.
 
 # ---------- 6. Higgsfield series ----------
 post(
-    id="2026-11-30_w06", date="2026-11-30", slot="19:00", kind="hig", tag="SÉRIE HIGGSFIELD",
+    id="2026-11-30_w06", date="2026-12-01", slot="19:00", kind="hig", tag="SÉRIE HIGGSFIELD",
     headline="Higgsfield quer fazer novelinhas por menos de US$ 10 mil",
     cover=dict(frame="hf_crew.jpg", hl="NOVELINHA FEITA|POR IA POR MENOS|DE US$ 10 MIL", hi=[2], sub="A Higgsfield lançou o Short Drama", credit="Imagem: Higgsfield"),
     slides=[
@@ -299,6 +337,13 @@ VIDEO = {
     ("2026-12-01_w07", 4): dict(src="aim_wedding.mp4", start=20, dur=5, **G),
     ("2026-12-01_w08", 3): dict(src="astra_hero.mp4", start=2, dur=5),
 }
+VIDEO.update({
+    ("2026-11-29_w01", 6): dict(src="magi_penguin.mp4", start=0, dur=6, audio=True),
+    ("2026-11-30_w09", 2): dict(src="magi_penguin.mp4", start=0, dur=8, audio=True),
+    ("2026-11-30_w09", 3): dict(src="magi_bar.mp4", start=0, dur=8, audio=True),
+    ("2026-11-30_w09", 4): dict(src="magi_beach.mp4", start=0, dur=8, audio=True),
+    ("2026-11-30_w09", 5): dict(src="magi_red.mp4", start=0, dur=8),
+})
 for p in posts:
     for (pid, num), v in VIDEO.items():
         if p["id"] == pid:

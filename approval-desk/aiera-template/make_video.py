@@ -18,10 +18,12 @@ def cover_video(p):
     v = p["cover"]["video"]
     out = os.path.join(B, "out", p["id"])
     cmd = ["ffmpeg", "-v", "error", "-y"]
-    for t in v["cuts"]:
-        cmd += ["-ss", str(t), "-t", str(v["each"]), "-i", os.path.join(MEDIA, v["src"])]
-    cmd += ["-i", os.path.join(out, "cover-overlay.png"), "-f", "lavfi", "-t", str(v["each"] * len(v["cuts"])), "-i", "anullsrc=r=44100:cl=stereo"]
-    n = len(v["cuts"])
+    cuts = [[v["src"], t, v["each"]] for t in v["cuts"]] + list(v.get("more", []))
+    for src, t, each in cuts:
+        cmd += ["-ss", str(t), "-t", str(each), "-i", os.path.join(MEDIA, src)]
+    total = sum(c[2] for c in cuts)
+    cmd += ["-i", os.path.join(out, "cover-overlay.png"), "-f", "lavfi", "-t", str(total), "-i", "anullsrc=r=44100:cl=stereo"]
+    n = len(cuts)
     parts = []
     for i in range(n):
         if v.get("fit") == "contain":
@@ -85,10 +87,15 @@ def video_slides(p):
             vf = "scale=1080:740:force_original_aspect_ratio=increase,crop=1080:740"
         fc = (f"[0:v]{vf},fps=30,setsar=1,pad=1080:1350:0:0:color=black[base];"
               f"[base][1:v]overlay=0:0,format=yuv420p[v]")
+        # Keep the clip's own sound when asked (MAGI-2 generates audio); otherwise a silent track.
+        amap = "2:a"
+        if v.get("audio"):
+            fc += ";[0:a]aresample=44100,aformat=channel_layouts=stereo[a]"
+            amap = "[a]"
         run(["ffmpeg", "-v", "error", "-y", "-ss", str(v.get("start", 0)), "-t", str(v.get("dur", 5)), "-i", os.path.join(MEDIA, v["src"]),
              "-i", os.path.join(out, f"slide-{nn}-overlay.png"), "-f", "lavfi", "-t", str(v.get("dur", 5)), "-i", "anullsrc=r=44100:cl=stereo",
-             "-filter_complex", fc, "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
-             "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", os.path.join(out, f"slide-{nn}.mp4")])
+             "-filter_complex", fc, "-map", "[v]", "-map", amap, "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", os.path.join(out, f"slide-{nn}.mp4")])
         print(p["id"], f"slide-{nn}.mp4")
 
 
