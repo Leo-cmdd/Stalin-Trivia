@@ -1,0 +1,496 @@
+<title>Approval Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a phone-first review queue. Sticky brand switch and status filters on top, one post per screen when reviewing, decision buttons pinned to the thumb zone. Each brand keeps its own color; everything else stays neutral. */
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --ink:#15171B; --mute:#5E6168; --line:#DCDCD7; --sunk:#E9E9E5;
+  --aiera:#C21D6A; --aiera-bg:#FBE3EF; --obb:#A9530F; --obb-bg:#F8E7D6;
+  --good:#16764A; --good-bg:#DDF1E5; --warn:#8A5A00; --warn-bg:#F6EBD0; --bad:#B42318; --bad-bg:#F9E0DC; --info:#22508F; --info-bg:#E0E8F5;
+  --shadow:0 10px 30px rgba(20,22,27,.16);
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E0F11; --surface:#17191C; --ink:#EEF0F2; --mute:#9DA1A9; --line:#2B2E34; --sunk:#202328;
+  --aiera:#F27AB5; --aiera-bg:#3A1428; --obb:#F0A462; --obb-bg:#3A2614;
+  --good:#5CCB90; --good-bg:#12301F; --warn:#E5B550; --warn-bg:#33280F; --bad:#F7867A; --bad-bg:#3A1714; --info:#8DB2F5; --info-bg:#17233A;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E0F11; --surface:#17191C; --ink:#EEF0F2; --mute:#9DA1A9; --line:#2B2E34; --sunk:#202328;
+  --aiera:#F27AB5; --aiera-bg:#3A1428; --obb:#F0A462; --obb-bg:#3A2614;
+  --good:#5CCB90; --good-bg:#12301F; --warn:#E5B550; --warn-bg:#33280F; --bad:#F7867A; --bad-bg:#3A1714; --info:#8DB2F5; --info-bg:#17233A;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto}
+.label{font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--bg);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid var(--line)}
+.top .in{max-width:720px;margin:0 auto;display:grid;gap:10px}
+.r1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 22px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+.sync{font:500 12px/1.2 var(--mono);color:var(--mute)}
+.brands{display:grid;grid-template-columns:.8fr 1fr 1.45fr;gap:4px;background:var(--sunk);border-radius:12px;padding:4px}
+.brands button{border:0;background:none;border-radius:9px;padding:9px 4px;font:600 13.5px/1.1 var(--body);display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;color:var(--mute);white-space:nowrap;min-width:0}
+.brands button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.brands b{font:600 11px/1 var(--mono);padding:3px 6px;border-radius:99px;background:var(--bg);color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mute)}
+.d-aiera{background:var(--aiera)} .d-obb{background:var(--obb)}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.filters::-webkit-scrollbar{display:none}
+.fb{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font:600 13px/1 var(--body);display:inline-flex;gap:7px;align-items:center;min-height:38px}
+.fb b{font:600 11px/1 var(--mono);color:var(--mute)}
+.fb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fb[aria-pressed="true"] b{color:var(--bg)}
+
+/* list */
+main{padding-top:16px}
+.intro{display:grid;gap:10px;margin-bottom:14px}
+.intro p{margin:0;color:var(--mute);font-size:14px;max-width:62ch}
+.intro .acts{display:flex;flex-wrap:wrap;gap:8px}
+details.how{font-size:13.5px;color:var(--mute);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.how summary{padding:10px 12px;cursor:pointer;font-weight:600;color:var(--ink)}
+details.how div{padding:0 12px 12px;display:grid;gap:6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font:600 14px/1.1 var(--body);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.ok{background:var(--good);border-color:var(--good);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:default}
+.confirm{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;display:grid;gap:10px;background:var(--surface);font-size:14px}
+.confirm .acts{display:flex;gap:8px;flex-wrap:wrap}
+.daylabel{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+ul.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.row.archived{opacity:.6}
+.thumb{width:56px;height:70px;border-radius:8px;overflow:hidden;background:var(--sunk);display:grid;place-items:center;position:relative}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .play{position:absolute;right:4px;bottom:4px;font:600 9px/1 var(--mono);background:rgba(0,0,0,.7);color:#fff;padding:3px 4px;border-radius:3px}
+.rt{min-width:0;display:grid;gap:3px}
+.rk{display:flex;align-items:center;gap:6px;font:600 11px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.rtitle{font:600 14.5px/1.3 var(--body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rmeta{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px}
+.rmeta .warn{color:var(--warn);font-weight:600} .rmeta .bad{color:var(--bad);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px 4px;border-radius:999px;white-space:nowrap}
+.c-pending{color:var(--warn);background:var(--warn-bg)} .c-approved,.c-scheduled{color:var(--good);background:var(--good-bg)}
+.c-changes{color:var(--info);background:var(--info-bg)} .c-rejected{color:var(--bad);background:var(--bad-bg)} .c-archived{color:var(--mute);background:var(--sunk)}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--mute);display:grid;gap:8px;justify-items:center}
+.empty b{font:700 20px/1.2 var(--display);color:var(--ink)}
+
+/* focus view */
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.back{border:0;background:none;padding:8px 0;font:600 14px/1 var(--body);min-height:40px}
+.pos{font:600 12px/1 var(--mono);color:var(--mute)}
+article.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}
+.card.b-aiera{border-top:4px solid var(--aiera)} .card.b-obb{border-top:4px solid var(--obb)}
+.ch{padding:14px 16px 12px;display:grid;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btag{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--body);padding:5px 9px;border-radius:999px}
+.bt-aiera{color:var(--aiera);background:var(--aiera-bg)} .bt-obb{color:var(--obb);background:var(--obb-bg)}
+.ftag{font:600 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:4px 7px;border-radius:999px}
+.card h2{font:700 20px/1.25 var(--display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.where{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.where b{color:var(--ink);font-weight:600}
+.times{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.media{background:#0B0B0C;padding:12px 0}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.strip button{flex:none;border:0;padding:0;background:none;scroll-snap-align:center;position:relative;border-radius:8px;overflow:hidden}
+.strip img{display:block;height:min(56vh,440px);width:auto;max-width:82vw;object-fit:contain;background:#000}
+.strip .tag{position:absolute;left:6px;top:6px;font:600 10px/1 var(--mono);background:rgba(255,255,255,.92);color:#000;padding:4px 5px 3px;border-radius:3px}
+.vid{display:grid;justify-items:center;gap:8px;padding-inline:16px}
+.vid video{width:auto;max-width:100%;height:min(66vh,560px);aspect-ratio:9/16;border-radius:10px;background:#000;display:block}
+.vid .cap2{font:12px var(--mono);color:#bbb}
+.mediacount{font:12px var(--mono);color:#aaa;text-align:center;padding-top:8px}
+.cb{padding:14px 16px 16px;display:grid;gap:12px}
+.notice{border-left:4px solid var(--info);background:var(--info-bg);padding:9px 12px;border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.notice.warn{border-color:var(--warn);background:var(--warn-bg)} .notice.bad{border-color:var(--bad);background:var(--bad-bg)} .notice.good{border-color:var(--good);background:var(--good-bg)} .notice.plain{border-color:var(--line);background:var(--bg)}
+.notice b{font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{border:1px solid var(--line);background:none;border-radius:8px;padding:7px 10px;font:500 12.5px/1 var(--mono);min-height:34px}
+.tabs button[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.cap pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:340px;overflow:auto}
+.cap textarea,.ask textarea{width:100%;min-height:200px;border:1px solid var(--ink);border-radius:10px;padding:12px 14px;background:var(--bg);font:14px/1.55 var(--body);resize:vertical}
+.capmeta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font:12px var(--mono);color:var(--mute)}
+.capmeta .over{color:var(--bad);font-weight:600}
+.capmeta .sp{flex:1}
+.link{background:none;border:0;padding:6px 0;font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.srcs{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ask{border:2px solid var(--info);border-radius:12px;padding:12px;display:grid;gap:8px}
+.ask textarea{min-height:96px}
+.ask .acts{display:flex;gap:8px;flex-wrap:wrap}
+.who{font:12px var(--mono);color:var(--mute)}
+.mid{font:11px var(--mono);color:var(--mute);overflow-wrap:anywhere}
+
+/* decision bar */
+.decide{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--shadow)}
+.decide .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:44px 1fr 1fr 1.3fr 44px;gap:8px;align-items:stretch}
+.decide button{border:1px solid var(--line);background:var(--surface);border-radius:12px;min-height:52px;font:700 14px/1.1 var(--body);padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.decide .nav{font:700 20px/1 var(--display)}
+.decide .rej[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.decide .chg[aria-pressed="true"]{background:var(--info);border-color:var(--info);color:var(--surface)}
+.decide .apr{background:var(--good);border-color:var(--good);color:var(--surface)}
+.decide .apr[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--surface)}
+.decide .rej{color:var(--bad)} .decide .chg{color:var(--info)}
+.decide button:disabled{opacity:.35;cursor:default}
+.decide .note{grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--mute)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,6,7,.95);display:grid;grid-template-rows:auto 1fr auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));color:#fff}
+.lb .bar{display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);color:#ccc}
+.lb .x{background:none;border:1px solid #fff;color:#fff;border-radius:8px;padding:8px 12px;font:600 13px var(--body)}
+.lb .stage{display:grid;place-items:center;min-height:0}
+.lb .stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .nav{display:flex;justify-content:center;gap:12px}
+.lb .nav button{background:#222;border:1px solid #444;color:#fff;border-radius:10px;min-width:64px;min-height:44px;font:700 18px var(--display)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font:600 13.5px var(--body);z-index:60;max-width:calc(100% - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (min-width:760px){.strip img{max-width:420px}}
+</style>
+
+<header class="top">
+  <div class="in">
+    <div class="r1"><h1>Approval Desk</h1><span class="sync" id="sync">Connecting…</span></div>
+    <nav class="brands" id="brands" aria-label="Brand"></nav>
+    <nav class="filters" id="filters" aria-label="Status"></nav>
+  </div>
+</header>
+<div class="wrap">
+  <main id="main">
+    <div class="empty"><b>Loading posts</b>AI Era and OrangutanBB posts waiting for your OK show up here.</div>
+  </main>
+</div>
+<div class="decide" id="decide" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BRANDS = {
+    aiera: { label: "AI Era", handle: "@aiera.news", nets: "Instagram, TikTok and YouTube", slots: "08:00, 12:30 and 19:00" },
+    obb: { label: "OrangutanBB", handle: "@orangutan.bb", nets: "Instagram and Facebook", slots: "10:00, 13:30 and 19:00" }
+  };
+  const brandOf = p => (p.brand === "obb" ? "obb" : "aiera");
+  const STATUS = { pending: "Waiting", changes: "Needs fixes", approved: "Approved", scheduled: "Scheduled", rejected: "Rejected" };
+  const FILTERS = [["pending", "Waiting"], ["changes", "Needs fixes"], ["approved", "Approved"], ["scheduled", "Scheduled"], ["rejected", "Rejected"], ["all", "All"]];
+  const NETS = [["instagram", "Instagram", 2200], ["tiktok", "TikTok", 2200], ["facebook", "Facebook", 63206], ["threads", "Threads", 500], ["x", "X", 280]];
+  const SAFE_SRC = /^(\/_blob\/[0-9a-f]{16,64}|[a-z0-9_\-]+(\/[a-z0-9_\-.]+)+)(#t=[0-9.]+)?$/i;
+  const SP = "America/Sao_Paulo", IL = "Asia/Jerusalem";
+
+  let db = null, me = null, canWrite = true, loaded = false;
+  let posts = [];
+  const st = { brand: "all", filter: "pending", focus: null, order: [], tab: {}, editing: null, asking: null, bulk: false, busy: false };
+  try { const s = JSON.parse(localStorage.getItem("desk-view") || "{}"); if (["all", "aiera", "obb"].includes(s.brand)) st.brand = s.brand; } catch (e) {}
+  const remember = () => { try { localStorage.setItem("desk-view", JSON.stringify({ brand: st.brand })); } catch (e) {} };
+
+  // ---------- helpers ----------
+  const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2400); };
+  function zoned(dateStr, hhmm, tz) {
+    const [y, m, d] = String(dateStr).split("-").map(Number), [H, M] = String(hhmm || "12:00").split(":").map(Number);
+    if (![y, m, d, H, M].every(Number.isFinite)) return null;
+    let t = Date.UTC(y, m - 1, d, H, M);
+    for (let i = 0; i < 2; i++) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+      t += Date.UTC(y, m - 1, d, H, M) - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+    }
+    return new Date(t);
+  }
+  const fmt = (d, tz, o) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, ...o }).format(d);
+  const dayStr = (d, tz = SP) => fmt(d, tz, { weekday: "short", day: "numeric", month: "short" });
+  const hm = (d, tz) => fmt(d, tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const whenOf = p => { const d = zoned(p.date, p.slot, p.tz || SP); return d && Number.isFinite(d.getTime()) ? d.getTime() : 0; };
+  const titleOf = p => String(p.headline || p.topic || "Untitled").replace(/^REEL:\s*/i, "");
+  const isVideo = s => s && s.type === "video";
+  const srcOf = s => { const u = s.src || (s.id ? "/_blob/" + s.id : ""); return SAFE_SRC.test(u) ? u : ""; };
+  const posterOf = s => { const u = s.poster_src || (s.poster ? "/_blob/" + s.poster : ""); return SAFE_SRC.test(u) ? u : ""; };
+  const httpsOnly = u => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
+  const formatOf = p => {
+    if (p.format_label) return p.format_label;
+    const sl = (p.slides || []).filter(s => s.kind === "slide");
+    if (String(p.format || "").toLowerCase() === "reel" || (sl.length === 1 && isVideo(sl[0]))) return "Reel";
+    return sl.length > 1 ? `Carousel · ${sl.length} slides` : "Post";
+  };
+  const capOf = (p, k) => {
+    const e = p.captions_edit || {}, c = p.captions || {};
+    if (e[k] != null) return { text: String(e[k]), edited: true };
+    if (c[k] === "SAME_AS_INSTAGRAM") return { text: String(e.instagram ?? c.instagram ?? ""), same: true };
+    return { text: String(c[k] || "") };
+  };
+  const newsAge = p => {
+    const m = /Not[ií]cias? de (\d{2})\/(\d{2})\/(\d{4})/.exec(capOf(p, "instagram").text);
+    if (!m) return null;
+    const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], 12));
+    return { date: d, days: Math.max(0, Math.floor((Date.now() - d.getTime()) / 864e5)) };
+  };
+  const visibleIn = (p, filter) => (filter === "all" ? true : !p.archived && p.status === filter);
+  const inBrand = p => st.brand === "all" || brandOf(p) === st.brand;
+  function listFor(filter = st.filter) {
+    const l = posts.filter(p => inBrand(p) && visibleIn(p, filter));
+    return l.sort((a, b) => (!!a.already_posted - !!b.already_posted) || (!!a.archived - !!b.archived) || (whenOf(b) - whenOf(a)));
+  }
+  const count = (filter, brand = st.brand) => posts.filter(p => (brand === "all" || brandOf(p) === brand) && visibleIn(p, filter)).length;
+  const find = id => posts.find(p => p._id === id);
+
+  // ---------- top bar ----------
+  function renderTop() {
+    $("#brands").innerHTML = [["all", "All"], ["aiera", "AI Era"], ["obb", "OrangutanBB"]].map(([k, l]) =>
+      `<button type="button" data-brand="${k}" aria-pressed="${st.brand === k}">${k === "all" ? "" : `<span class="dot d-${k}"></span>`}${l}${loaded ? ` <b>${count("pending", k)}</b>` : ""}</button>`).join("");
+    $("#filters").innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="fb" data-filter="${k}" aria-pressed="${st.filter === k}">${l}${loaded ? ` <b>${count(k)}</b>` : ""}</button>`).join("");
+  }
+
+  // ---------- list ----------
+  function thumb(p) {
+    const s = (p.slides || []).find(x => x.kind === "slide") || (p.slides || [])[0];
+    if (!s) return `<span class="thumb"></span>`;
+    if (isVideo(s)) {
+      const po = posterOf(s), v = srcOf(s);
+      return `<span class="thumb">${po ? `<img loading="lazy" src="${esc(po)}" alt="">` : v ? `<video src="${esc(v)}#t=0.5" muted playsinline preload="metadata"></video>` : ""}<span class="play">VIDEO</span></span>`;
+    }
+    const u = srcOf(s);
+    return `<span class="thumb">${u ? `<img loading="lazy" src="${esc(u)}" alt="">` : ""}</span>`;
+  }
+  function metaBits(p) {
+    const bits = [], t = whenOf(p);
+    if (t) bits.push(`<span>Was set for ${esc(dayStr(new Date(t)))}, ${esc(hm(new Date(t), SP))}</span>`);
+    const age = newsAge(p);
+    if (age) bits.push(`<span class="${age.days > 14 ? "warn" : ""}">News ${age.days} days old</span>`);
+    if (p.already_posted) bits.push(`<span class="bad">Already posted</span>`);
+    if (p.archived) bits.push(`<span>Archived</span>`);
+    return bits.join("");
+  }
+  function renderList() {
+    const list = listFor(), main = $("#main");
+    let html = "";
+    if (st.filter === "pending") {
+      const fresh = list.filter(p => !p.already_posted);
+      html += `<section class="intro">
+        <p>${list.length ? `${list.length} post${list.length === 1 ? "" : "s"} wait for your OK${st.brand === "all" ? " across both brands" : ` for ${esc(BRANDS[st.brand].label)}`}. Freshest first. Posts that already went out in another form are at the end.` : ""}</p>
+        ${list.length ? `<div class="acts"><button type="button" class="btn dark" data-act="start">Review one by one</button>${fresh.length > 1 && canWrite && db ? `<button type="button" class="btn" data-act="bulk">Approve all ${fresh.length}</button>` : ""}</div>` : ""}
+        ${st.bulk ? `<div class="confirm" role="group" aria-label="Confirm approve all"><span>Approve ${fresh.length} posts? Each one goes out in its brand's next free slot. Posts marked "Already posted" are left waiting.</span><div class="acts"><button type="button" class="btn ok" data-act="bulk-yes">Approve ${fresh.length}</button><button type="button" class="btn" data-act="bulk-no">Cancel</button></div></div>` : ""}
+        <details class="how"><summary>How this works</summary><div>
+          <span>Approve, Ask for changes, or Reject. Nothing goes out without your Approve.</span>
+          <span>Claude picks up approved posts and puts each one in its brand's next free slot, Brasília time: AI Era ${esc(BRANDS.aiera.slots)} · OrangutanBB ${esc(BRANDS.obb.slots)}.</span>
+          <span>Change requests go to Claude with your note, and the reworked post comes back here as Waiting.</span>
+        </div></details>
+      </section>`;
+    }
+    if (!list.length) {
+      const E = { pending: ["All caught up", "Nothing is waiting for your OK."], changes: ["Nothing needs fixes", "Posts you ask changes on stay here until they come back."], approved: ["Nothing approved yet", "Approved posts wait here until Claude schedules them."], scheduled: ["Nothing scheduled", "Posts sent to Metricool show up here."], rejected: ["Nothing rejected", "Rejected posts stay here. You can restore them."], all: ["No posts yet", "Posts appear here once Claude adds them."] }[st.filter];
+      main.innerHTML = html + `<div class="empty"><b>${esc(E[0])}</b>${esc(E[1])}</div>`;
+      return;
+    }
+    html += `<ul class="rows">` + list.map(p => {
+      const b = brandOf(p), s = p.archived && st.filter === "all" ? "archived" : p.status;
+      return `<li><button type="button" class="row${p.archived ? " archived" : ""}" data-open="${esc(p._id)}">${thumb(p)}
+        <span class="rt"><span class="rk"><span class="dot d-${b}"></span>${esc(BRANDS[b].label)} · ${esc(formatOf(p))}</span>
+        <span class="rtitle">${esc(titleOf(p))}</span><span class="rmeta">${metaBits(p)}</span></span>
+        <span class="chip c-${esc(s)}">${esc(s === "archived" ? "Archived" : STATUS[s] || s)}</span></button></li>`;
+    }).join("") + `</ul>`;
+    main.innerHTML = html;
+  }
+
+  // ---------- focus ----------
+  function mediaBlock(p) {
+    const sl = p.slides || [];
+    if (!sl.length) return "";
+    const imgs = sl.filter(s => !isVideo(s)), vids = sl.filter(isVideo);
+    let html = `<div class="media">`;
+    if (imgs.length) {
+      html += `<div class="strip" aria-label="Slides">${imgs.map((s, i) => { const u = srcOf(s); return u ? `<button type="button" data-zoom="${i}" aria-label="Open slide ${i + 1} of ${imgs.length}"><img loading="lazy" src="${esc(u)}" alt="Slide ${i + 1}"><span class="tag">${s.kind === "story" ? "STORY" : String(i + 1).padStart(2, "0")}</span></button>` : ""; }).join("")}</div>`;
+      if (imgs.length > 1) html += `<div class="mediacount">${imgs.length} slides · swipe sideways · tap to open</div>`;
+    }
+    for (const s of vids) {
+      const u = srcOf(s), po = posterOf(s);
+      if (!u) continue;
+      html += `<div class="vid"${imgs.length ? ` style="margin-top:12px"` : ""}><video controls playsinline preload="metadata" ${po ? `poster="${esc(po)}"` : ""} src="${esc(u)}${po ? "" : "#t=0.5"}"></video>${s.kind === "extra" ? `<span class="cap2">Extra Reel file saved with this post</span>` : ""}</div>`;
+    }
+    return html + `</div>`;
+  }
+  function card(p) {
+    const b = brandOf(p), B = BRANDS[b], t = whenOf(p), at = t ? new Date(t) : null;
+    const keys = NETS.filter(([k]) => p.captions && p.captions[k]);
+    const tab = keys.some(([k]) => k === st.tab[p._id]) ? st.tab[p._id] : (keys[0] || ["instagram"])[0];
+    const cap = capOf(p, tab), limit = (NETS.find(x => x[0] === tab) || [0, 0, 99999])[2];
+    const editing = st.editing === p._id + ":" + tab;
+    const age = newsAge(p);
+    const notes = [];
+    if (p.archived) notes.push(`<div class="notice plain"><b>Archived.</b> ${esc(p.archived_reason || "")}</div>`);
+    if (p.already_posted) { const u = httpsOnly(p.already_posted.url); notes.push(`<div class="notice bad"><b>Already posted.</b> ${esc(p.already_posted.text || "")}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">See the post</a>` : ""}</div>`); }
+    if (age && age.days > 14) notes.push(`<div class="notice warn"><b>Old news.</b> The story is from ${esc(fmt(age.date, "UTC", { day: "numeric", month: "short" }))}, ${age.days} days ago. Reject it if it no longer feels current.</div>`);
+    if (p.status === "changes" && p.note) notes.push(`<div class="notice"><b>You asked:</b> ${esc(p.note)}</div>`);
+    else if (p.note && p.brand === "aiera" && /^Voz corrigida/.test(p.note)) notes.push(`<div class="notice good"><b>Fixed:</b> ${esc(p.note)}</div>`);
+    else if (p.note) notes.push(`<div class="notice plain"><b>Earlier note:</b> ${esc(p.note)}</div>`);
+    if (p.history) notes.push(`<div class="notice good"><b>Since your last review:</b> ${esc(p.history)}</div>`);
+    for (const n of p.claude_notes || []) notes.push(`<div class="notice plain"><b>Claude:</b> ${esc(n)}</div>`);
+    for (const f of p.flags || []) notes.push(`<div class="notice ${f.kind === "warn" ? "warn" : ""}">${esc(f.text)}</div>`);
+    if (p.status === "approved") notes.push(`<div class="notice good"><b>Approved.</b> Claude puts it in the next free slot (${esc(B.slots)} Brasília) and marks it Scheduled here.</div>`);
+    if (p.status === "approved" && p.schedule_error) notes.push(`<div class="notice bad"><b>Could not schedule yet:</b> ${esc(p.schedule_error)}</div>`);
+    if (p.status === "scheduled") {
+      const when = p.scheduled_for ? new Date(p.scheduled_for) : at;
+      const nets = (p.scheduled || []).map(s => s.network).filter(Boolean).join(", ");
+      const planner = (p.scheduled || []).map(s => httpsOnly(s.planner || s.url)).find(Boolean);
+      notes.push(`<div class="notice good"><b>Scheduled</b>${when && Number.isFinite(when.getTime()) ? ` for ${esc(dayStr(when))}, ${esc(hm(when, SP))} Brasília` : ""}${nets ? ` on ${esc(nets)}` : ""}.${planner ? ` <a href="${esc(planner)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`);
+    }
+    const srcs = (p.sources || []).map(x => { const u = httpsOnly(typeof x === "string" ? x : x.url); if (!u) return ""; const n = typeof x === "string" ? u.replace(/^https:\/\/(www\.)?/, "").split("/")[0] : x.outlet || u; return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`; }).filter(Boolean);
+    const by = p.decided_at ? `${esc(STATUS[p.status] || p.status)}${me && p.decided_by === me ? " by you" : ""} · ${esc(dayStr(new Date(p.decided_at), IL))} ${esc(hm(new Date(p.decided_at), IL))} Israel` : "";
+    const mids = (p.metricool && p.metricool.posts || []).map(x => x.id).join(", ");
+    return `<article class="card b-${b}">
+      <div class="ch">
+        <div class="tags"><span class="btag bt-${b}"><span class="dot d-${b}"></span>${esc(B.label)}</span><span class="ftag">${esc(formatOf(p))}</span>${p.topic && !/^REEL:/i.test(p.topic) ? `<span class="ftag">${esc(p.topic)}</span>` : ""}<span class="chip c-${esc(p.status)}">${esc(STATUS[p.status] || p.status)}</span></div>
+        <h2>${esc(titleOf(p))}</h2>
+        <div class="where"><span>Goes to <b>${esc(B.handle)}</b> on ${esc(B.nets)}</span>
+          ${at ? `<span class="times">Was set for ${esc(dayStr(at))} · ${esc(hm(at, SP))} Brasília · ${esc(hm(at, IL))} Israel${t < Date.now() && p.status !== "scheduled" ? " · passed" : ""}</span>` : ""}</div>
+      </div>
+      ${mediaBlock(p)}
+      <div class="cb">
+        ${notes.join("")}
+        ${keys.length ? `<div class="tabs" role="tablist" aria-label="Caption by network">${keys.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+        <div class="cap">${editing ? `<label class="label" for="ed-${esc(p._id)}">Edit ${esc(tab)} caption</label><textarea id="ed-${esc(p._id)}">${esc(cap.text)}</textarea>` : `<pre>${esc(cap.text)}</pre>`}</div>
+        <div class="capmeta"><span class="${cap.text.length > limit ? "over" : ""}">${cap.text.length} / ${limit}</span>${cap.same ? "<span>Same as Instagram</span>" : ""}${cap.edited ? "<span>Edited by you</span>" : ""}<span class="sp"></span>
+          ${editing ? `<button type="button" class="link" data-act="save-cap" data-k="${tab}">Save caption</button><button type="button" class="link" data-act="cancel-cap">Cancel</button>` : `<button type="button" class="link" data-act="copy" data-k="${tab}">Copy</button>${canWrite && db && p.status !== "scheduled" ? `<button type="button" class="link" data-act="edit-cap" data-k="${tab}">Edit</button>` : ""}`}</div>` : ""}
+        ${srcs.length ? `<div class="srcs"><span>Sources:</span>${srcs.join("")}${(p.credits || []).map(c => `<span>${esc(c)}</span>`).join("")}</div>` : (p.credits || []).length ? `<div class="srcs">${p.credits.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+        ${st.asking === p._id ? `<div class="ask"><label class="label" for="ask-${esc(p._id)}">What should change?</label><textarea id="ask-${esc(p._id)}" placeholder="Ex.: Troque a primeira imagem, o logo precisa de mais contraste.">${esc(p.status === "changes" ? p.note || "" : "")}</textarea><div class="acts"><button type="button" class="btn dark" data-act="send-ask">Send to Claude</button><button type="button" class="btn" data-act="cancel-ask">Cancel</button></div></div>` : ""}
+        ${p.status !== "pending" && p.status !== "scheduled" && canWrite && db ? `<div><button type="button" class="link" data-act="set" data-s="pending">Move back to Waiting</button></div>` : ""}
+        ${by ? `<div class="who">${by}</div>` : ""}
+        ${mids ? `<div class="mid">Metricool post ${esc(mids)}</div>` : ""}
+      </div></article>`;
+  }
+  function renderFocus() {
+    const p = find(st.focus), main = $("#main");
+    if (!p) { closeFocus(); return; }
+    const i = st.order.indexOf(p._id), n = st.order.length;
+    main.innerHTML = `<div class="fhead"><button type="button" class="back" data-act="close">&larr; Back to list</button><span class="pos">${i >= 0 ? `${i + 1} of ${n}` : ""}</span></div>${card(p)}`;
+    renderBar(p, i, n);
+  }
+  function renderBar(p, i, n) {
+    const bar = $("#decide");
+    bar.hidden = false;
+    const locked = !db || !canWrite || st.busy, sch = p.status === "scheduled";
+    bar.innerHTML = `<div class="in">
+      <button type="button" class="nav" data-act="prev" aria-label="Previous post" ${i > 0 ? "" : "disabled"}>&lsaquo;</button>
+      <button type="button" class="rej" data-act="set" data-s="rejected" aria-pressed="${p.status === "rejected"}" ${locked || sch ? "disabled" : ""}>Reject</button>
+      <button type="button" class="chg" data-act="ask" aria-pressed="${p.status === "changes"}" ${locked || sch ? "disabled" : ""}>Changes</button>
+      <button type="button" class="apr" data-act="set" data-s="approved" aria-pressed="${p.status === "approved"}" ${locked || sch ? "disabled" : ""}>${p.status === "approved" ? "Approved ✓" : "Approve"}</button>
+      <button type="button" class="nav" data-act="next" aria-label="Next post" ${i >= 0 && i < n - 1 ? "" : "disabled"}>&rsaquo;</button>
+      ${!db ? `<span class="note">Open this page in Claude, signed in, to record decisions.</span>` : !canWrite ? `<span class="note">You can look, but only editors can record decisions.</span>` : sch ? `<span class="note">Already scheduled in Metricool.</span>` : ""}
+    </div>`;
+  }
+  function openFocus(id) { st.order = listFor().map(p => p._id); st.focus = id; st.asking = null; st.editing = null; render(); window.scrollTo(0, 0); }
+  function closeFocus() { st.focus = null; st.asking = null; st.editing = null; $("#decide").hidden = true; render(); }
+  function step(d) { const i = st.order.indexOf(st.focus), id = st.order[i + d]; if (!id) return; st.focus = id; st.asking = null; st.editing = null; render(); window.scrollTo(0, 0); }
+
+  function render() { renderTop(); if (st.focus) renderFocus(); else { $("#decide").hidden = true; renderList(); } }
+
+  // ---------- writes ----------
+  const decision = s => ({ status: s, decided_at: new Date().toISOString(), decided_by: me || null });
+  async function write(p, patch, okMsg) {
+    if (!db) { toast("Open this page in Claude, signed in, to save."); return false; }
+    try { await db.doc("posts/" + p._id).update(patch); if (okMsg) toast(okMsg); return true; }
+    catch (e) { toast(e && (e.code === "invalid_argument" || e.code === "permission_denied") ? "You can look at this desk but not change it." : "Not saved. Check your connection and try again."); return false; }
+  }
+  async function decide(p, status, extra = {}) {
+    if (st.busy) return;
+    const wasPending = p.status === "pending", inPending = st.filter === "pending";
+    st.busy = true; if (st.focus) renderBar(p, st.order.indexOf(p._id), st.order.length);
+    const patch = { ...decision(status), ...extra };
+    if (status === "approved") patch.schedule_error = null;
+    const ok = await write(p, patch, { approved: "Approved", rejected: "Rejected", changes: "Sent to Claude", pending: "Back to Waiting" }[status]);
+    st.busy = false;
+    if (ok && st.focus === p._id && inPending && wasPending && status !== "pending") {
+      // Move on to the next post still waiting.
+      const i = st.order.indexOf(p._id);
+      const next = st.order.slice(i + 1).find(id => { const x = find(id); return x && x.status === "pending" && x._id !== p._id; })
+        || st.order.slice(0, i).reverse().find(id => { const x = find(id); return x && x.status === "pending" && x._id !== p._id; });
+      st.asking = null;
+      if (next) { st.focus = next; window.scrollTo(0, 0); } else { st.focus = null; toast("All caught up"); }
+    }
+    render();
+  }
+
+  // ---------- lightbox ----------
+  let lb = null;
+  function openLb(p, i) {
+    const imgs = (p.slides || []).filter(s => !isVideo(s)).map(srcOf).filter(Boolean);
+    if (!imgs.length) return;
+    closeLb();
+    lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Slides");
+    let x0 = null;
+    const draw = () => { lb.innerHTML = `<div class="bar"><span>${i + 1} / ${imgs.length}</span><button type="button" class="x" data-lb="x">Close</button></div><div class="stage"><img src="${esc(imgs[i])}" alt="Slide ${i + 1}"></div><div class="nav"><button type="button" data-lb="-1" aria-label="Previous slide">&lsaquo;</button><button type="button" data-lb="1" aria-label="Next slide">&rsaquo;</button></div>`; };
+    const go = d => { i = (i + d + imgs.length) % imgs.length; draw(); };
+    lb.addEventListener("click", e => { const b = e.target.closest("[data-lb]"); if (!b) return; if (b.dataset.lb === "x") closeLb(); else go(Number(b.dataset.lb)); });
+    lb.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+    lb._key = e => { if (e.key === "Escape") closeLb(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
+    document.addEventListener("keydown", lb._key);
+    draw(); document.body.append(lb); lb.querySelector(".x").focus();
+  }
+  function closeLb() { if (!lb) return; document.removeEventListener("keydown", lb._key); lb.remove(); lb = null; }
+
+  // ---------- events ----------
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b || (lb && lb.contains(b))) return;
+    if (b.dataset.brand) { st.brand = b.dataset.brand; st.bulk = false; remember(); if (st.focus) closeFocus(); else render(); return; }
+    if (b.dataset.filter) { st.filter = b.dataset.filter; st.bulk = false; if (st.focus) closeFocus(); else render(); return; }
+    if (b.dataset.open) return openFocus(b.dataset.open);
+    const act = b.dataset.act;
+    if (act === "start") { const l = listFor(); if (l[0]) openFocus(l[0]._id); return; }
+    if (act === "bulk") { st.bulk = true; render(); return; }
+    if (act === "bulk-no") { st.bulk = false; render(); return; }
+    if (act === "bulk-yes") {
+      const todo = listFor("pending").filter(p => !p.already_posted); st.bulk = false; b.disabled = true;
+      let n = 0; for (const p of todo) { if (await write(p, { ...decision("approved"), schedule_error: null })) n++; }
+      toast(`Approved ${n} posts`); render(); return;
+    }
+    if (act === "close") return closeFocus();
+    if (act === "prev") return step(-1);
+    if (act === "next") return step(1);
+    const p = st.focus && find(st.focus); if (!p) return;
+    if (b.dataset.zoom != null) return openLb(p, Number(b.dataset.zoom));
+    if (b.dataset.tab) { st.tab[p._id] = b.dataset.tab; st.editing = null; renderFocus(); return; }
+    if (act === "set") return decide(p, b.dataset.s, b.dataset.s === "pending" ? {} : {});
+    if (act === "ask") { st.asking = p._id; renderFocus(); const t = $(`#ask-${CSS.escape(p._id)}`); if (t) { t.scrollIntoView({ block: "center" }); t.focus(); } return; }
+    if (act === "cancel-ask") { st.asking = null; renderFocus(); return; }
+    if (act === "send-ask") { const t = $(`#ask-${CSS.escape(p._id)}`), note = (t && t.value || "").trim(); if (!note) { toast("Write what should change first."); t && t.focus(); return; } return decide(p, "changes", { note }); }
+    if (act === "copy") {
+      const text = capOf(p, b.dataset.k).text;
+      try { await navigator.clipboard.writeText(text); toast("Caption copied"); }
+      catch (x) { const pre = $(".cap pre"); if (pre) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Caption selected. Copy it from the menu."); } }
+      return;
+    }
+    if (act === "edit-cap") { st.editing = p._id + ":" + b.dataset.k; renderFocus(); $(`#ed-${CSS.escape(p._id)}`)?.focus(); return; }
+    if (act === "cancel-cap") { st.editing = null; renderFocus(); return; }
+    if (act === "save-cap") { const k = b.dataset.k, v = $(`#ed-${CSS.escape(p._id)}`).value; st.editing = null; await write(p, { captions_edit: { ...(p.captions_edit || {}), [k]: v } }, "Caption saved"); render(); return; }
+  });
+  document.addEventListener("keydown", e => {
+    if (!st.focus || lb || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest("input, textarea"))) return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  });
+
+  render();
+  (async () => {
+    const [d, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    db = d;
+    if (user) { try { me = await user.id(); } catch (e) {} try { if (user.can && user.can("data.write") === false) canWrite = false; } catch (e) {} }
+    if (!db) { $("#sync").textContent = "Not connected"; $("#main").innerHTML = `<div class="empty"><b>Open in Claude to review</b>Sign in to claude.ai and open this page there to see the posts and record your decisions.</div>`; return; }
+    const slow = setTimeout(() => { $("#sync").textContent = "Still connecting…"; }, 8000);
+    db.collection("posts").onSnapshot(sn => {
+      clearTimeout(slow);
+      posts = sn.docs.map(x => ({ _id: x.id, ...x.data() }));
+      loaded = true;
+      $("#sync").textContent = `Live · ${posts.filter(p => p.status === "pending" && !p.archived).length} waiting`;
+      if (st.focus && !find(st.focus)) st.focus = null;
+      if (st.editing || st.asking) { renderTop(); return; }
+      render();
+    }, () => { clearTimeout(slow); $("#sync").textContent = "Could not load"; toast("Could not load the posts. Reload the page."); });
+  })();
+})();
+</script>

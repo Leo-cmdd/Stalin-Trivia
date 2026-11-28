@@ -1,0 +1,544 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<title>AIERA Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+/* Layout: a newsroom control desk. Automation switch and today's rundown on top, the posts as review cards, paperwork (publishing, setup, notes, log) in a side rail. Colors come from the AIERA logo gradient. */
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --ink:#101113; --mute:#64666D; --line:#DEDED9; --sunk:#ECECE8;
+  --accent:#C81E6E; --on-accent:#FFFFFF; --live:#16A05A; --grad:linear-gradient(90deg,#3B82F6,#A855F7 40%,#EC4899 72%,#F97316);
+  --good:#17784A; --good-bg:#E0F2E8; --warn:#956000; --warn-bg:#F8EDD3; --bad:#B42318; --bad-bg:#F9E1DE; --info:#22508F; --info-bg:#E0E9F6;
+  --display:'Montserrat','Arial Black',system-ui,sans-serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C0D0F; --surface:#16181B; --ink:#F1F2F3; --mute:#9A9EA6; --line:#2A2D33; --sunk:#202328;
+  --accent:#F25AA8; --on-accent:#1A0612; --live:#4ADE80;
+  --good:#58C98D; --good-bg:#13301F; --warn:#E6B54B; --warn-bg:#33280F; --bad:#F7867A; --bad-bg:#3A1714; --info:#8DB2F5; --info-bg:#17233A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C0D0F; --surface:#16181B; --ink:#F1F2F3; --mute:#9A9EA6; --line:#2A2D33; --sunk:#202328;
+  --accent:#F25AA8; --on-accent:#1A0612; --live:#4ADE80;
+  --good:#58C98D; --good-bg:#13301F; --warn:#E6B54B; --warn-bg:#33280F; --bad:#F7867A; --bad-bg:#3A1714; --info:#8DB2F5; --info-bg:#17233A;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,32px);padding-block:18px 64px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit}
+.label{font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+
+.mast{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{width:44px;height:44px;border-radius:50%;display:block;box-shadow:0 0 0 1px var(--line)}
+.brand h1{display:flex;align-items:center;gap:10px;font:900 clamp(26px,4vw,36px)/1 var(--display);letter-spacing:.02em;margin:0;text-transform:uppercase}
+.dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--live)}
+.on .dot{box-shadow:0 0 0 0 var(--live);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.on .dot{animation:none}}
+.brand .desk{font:600 11px/1 var(--mono);letter-spacing:.2em;border:1px solid var(--ink);padding:5px 7px 4px;border-radius:4px}
+.mast .pick{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+
+/* on-air switch */
+.air{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.air .lamp{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);border:2px solid var(--line)}
+.air .lamp i{width:18px;height:18px;border-radius:50%;background:var(--mute)}
+.air.on .lamp{border-color:var(--live)} .air.on .lamp i{background:var(--live);animation:pulse 1.6s infinite}
+.air h2{font:800 20px/1.2 var(--display);margin:0;text-transform:uppercase;letter-spacing:.01em}
+.air p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.big{border:0;border-radius:12px;padding:14px 26px;font:900 16px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;background:var(--grad);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.big.off{background:var(--ink);color:var(--bg)}
+.big:disabled{opacity:.5;cursor:default}
+@media (max-width:640px){.air{grid-template-columns:auto 1fr}.air .big{grid-column:1/-1;width:100%}}
+
+.strip{display:flex;flex-wrap:wrap;gap:6px 20px;font:13px/1.4 var(--mono);color:var(--mute);margin-bottom:14px}
+.strip b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px 5px;border-radius:999px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-pending{color:var(--warn);background:var(--warn-bg)} .c-approved{color:var(--good);background:var(--good-bg)}
+.c-changes{color:var(--info);background:var(--info-bg)} .c-rejected{color:var(--bad);background:var(--bad-bg)}
+.c-scheduled{color:var(--good);background:var(--good-bg)} .c-off{color:var(--mute);background:var(--sunk)} .c-error{color:var(--bad);background:var(--bad-bg)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tally{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--ink);background:var(--surface);border-radius:9px;padding:9px 14px;font:600 13px/1 var(--sans)}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.post{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.post.is-approved,.post.is-scheduled{border-color:var(--good)} .post.is-rejected{opacity:.7}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.slot{font:600 12px/1.3 var(--mono);color:var(--mute)}
+.slot b{display:block;font:900 28px/1 var(--display);color:var(--accent)}
+.ptitle{font:800 19px/1.25 var(--display);margin:0;min-width:0;flex:1 1 260px;text-transform:uppercase}
+.film{display:flex;gap:10px;overflow-x:auto;padding:14px 18px;background:#000;scroll-snap-type:x proximity}
+.film button{flex:none;border:0;padding:0;background:none;scroll-snap-align:start;position:relative}
+.film img{display:block;height:220px;width:auto;border-radius:6px}
+.film .tag{position:absolute;left:6px;bottom:6px;font:600 10px/1 var(--mono);letter-spacing:.08em;background:#fff;color:#000;padding:4px 5px 3px;border-radius:3px}
+.film .ph{height:220px;width:176px;border:1px dashed #555;border-radius:6px;display:grid;place-items:center;color:#aaa;font:12px var(--mono);text-align:center;padding:10px}
+.pbody{display:grid;gap:14px;padding:16px 18px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{border:1px solid var(--line);background:none;border-radius:7px;padding:6px 10px;font:500 12px/1 var(--mono)}
+.tabs button[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.cap pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.55 var(--sans);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:14px 16px;max-height:300px;overflow:auto}
+.cap textarea{width:100%;min-height:220px;border:1px solid var(--ink);border-radius:9px;padding:14px 16px;background:var(--bg);font:14px/1.55 var(--sans);resize:vertical}
+.capmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:12px var(--mono);color:var(--mute)}
+.capmeta .over{color:var(--bad);font-weight:600}
+.capmeta .sp{flex:1}
+.link{background:none;border:0;padding:0;font:600 12px var(--mono);text-decoration:underline;text-underline-offset:3px}
+.srcs{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.srcs a{color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.actions .who{font:12px var(--mono);color:var(--mute);margin-left:auto}
+.confirm{border:2px solid var(--accent);border-radius:10px;padding:14px 16px;display:grid;gap:10px;font-size:14px}
+.confirm ul{margin:0;padding-left:18px}
+.note{display:grid;gap:8px}
+.note textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--bg)}
+.notice{border-left:4px solid var(--warn);background:var(--warn-bg);padding:10px 14px;border-radius:0 9px 9px 0;font-size:13.5px}
+.notice.bad{border-color:var(--bad);background:var(--bad-bg)}
+.notice.good{border-color:var(--good);background:var(--good-bg)}
+
+.rail{display:grid;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h2{font:800 15px/1 var(--display);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.check label{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;padding:7px 0;font-size:14px;line-height:1.35;cursor:pointer}
+.check input{margin:2px 0 0;accent-color:var(--accent);width:16px;height:16px}
+.check small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.check .done span{text-decoration:line-through;color:var(--mute)}
+.meter{height:6px;background:var(--sunk);border-radius:99px;overflow:hidden;margin:2px 0 12px}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}
+.kv dt{color:var(--mute)} .kv dd{margin:0;min-width:0;word-break:break-word}
+.runs{list-style:none;margin:0;padding:0;display:grid;gap:8px;font:12.5px/1.45 var(--mono)}
+.runs li{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.runs .ok{color:var(--good)} .runs .fail{color:var(--bad)}
+.empty{padding:40px 22px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.empty b{display:block;font:800 22px/1.15 var(--display);text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+/* review queue: one waiting post at a time, with a nav bar that stays on screen */
+.rvhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.rvhead .where{flex:1 1 240px;min-width:0}
+.rvhead .where b{display:block;font:800 18px/1.25 var(--display);text-transform:uppercase;margin-top:4px}
+.rvnav{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.rvnav .btn{padding:12px 14px}
+.rvnav .btn:first-child{justify-self:start} .rvnav .btn:last-child{justify-self:end}
+.rvnav .pos{font:600 13px/1 var(--mono);color:var(--mute);text-align:center;white-space:nowrap}
+.c-late{color:var(--bad);background:var(--bad-bg)}
+/* filter buttons replace the old edition dropdown */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.fbtn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:11px 15px;font:600 14px/1 var(--sans)}
+.fbtn:hover{background:var(--sunk)}
+.fbtn b{font:700 12px/1 var(--mono);background:var(--sunk);border-radius:99px;padding:4px 8px}
+.fbtn.f-pending b{background:var(--warn-bg);color:var(--warn)} .fbtn.f-changes b{background:var(--info-bg);color:var(--info)}
+.fbtn.f-approved b,.fbtn.f-scheduled b{background:var(--good-bg);color:var(--good)} .fbtn.f-rejected b{background:var(--bad-bg);color:var(--bad)}
+.fbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fbtn[aria-pressed="true"] b{background:var(--bg);color:var(--ink)}
+.dayhead{font:800 15px/1 var(--display);text-transform:uppercase;letter-spacing:.06em;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.dayhead:first-child{margin-top:4px}
+
+.lb{position:fixed;inset:0;background:rgba(6,6,7,.94);display:grid;grid-template-columns:56px 1fr 56px;align-items:center;z-index:50;padding:max(16px,env(safe-area-inset-top,0px)) 8px max(16px,env(safe-area-inset-bottom,0px))}
+.lb img{max-width:100%;max-height:calc(100vh - 80px);margin:auto;display:block;border-radius:6px}
+.lb button{background:none;border:0;color:#fff;font:900 34px/1 var(--display);padding:10px}
+.lb .x{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:14px;font:600 13px var(--mono);letter-spacing:.1em;border:1px solid #fff;border-radius:7px;padding:8px 10px}
+.lb .cnt{position:absolute;bottom:max(12px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#bbb;font:12px var(--mono)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font:500 13px var(--sans);z-index:60;max-width:calc(100% - 32px)}
+@media (max-width:560px){.film img,.film .ph{height:170px}}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand" id="brandMark"><img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAQAElEQVR4nIR8d7AlWXnf951ON740bwI7s4HNgU2wQrsgkmBXAgkhCaRCxtgSOKCSXS7/IctllXO55Cq5XGXJpmxDuYSqKLskY9IuKxBiEXHZXWATsDlPjm/efTd0OJ+/E/ucvm9Wd/r1dPftcM7v/L58+qaAK2A+6P+Q3D4gQvC120S9S9HB6ASIPkTBJdEX3bOJwp3gCdSe7rcRzTm2jZ17o37uLo+L7989TsH//Eci+IofpLpBgEvouHaqU9DdpANDcEzd2d2EwqO4dDYGLVNP1k83O76R/obBM8JbUnsr00C0+wh2z1+z64iGbbDnu+5jGraX7BlES11yWHfGC3dDyA8Chbd2He+c7s4ndENKLVuCpsTXerbbjrfjR0FX3BChv8bTrx22TuPdqLi16J5Dvn3dBvkTLiArZL+FZSwIcLdbgWt50KCl2/qe7kJYyxSKzl86ATtHwDKre5sIQ/cR3QZh5167fQwcEYBexdCSSNPud/A3oV2f4UXGcR7bbnjxsc9WO/rEWKo99TB6hD0vEIEOwF7E1H4aSE3LXLPTqjBcUh8o4s74Dc8jxw6MccEQWewC3f0ga210T0f1UDI395If0A/jR8aoeDmGtqOxEu/AZBuWRr2L9JMzZxck0q49ilU4+oPLoodBF4KD7a0Ao4NE1IqMvhNBbGUp/D/4ELaaHILh07eipQswUP6UuvZF+lBdheHzAkWJvp+41BqCXTWfaZu9P7qLwju4sY+6ReHJSPZidOeH17hnYIS/lRi75QaOlhm/3GR/PI3b5O4Irg9RS6g9DXHpjh3hCvu7C9TBhTFGbpTR6QdHu1YJmdOFuZj8ZeQagl52vVUkz20jZkjUtsw1paW5PxSa+Y5e3/WDeOFvsbtNgUy16g+t1rMNjLmDVhjQDbuHLTxPOJ2CSnjI00r3Wik5shsaHqXD0KiuQKYN/mRUOzkH1WHJN7bmPA2eS/ZZXe+ZotEPv0WI9B4tI7YbltYK4ZLHYI6I+PGq2x4dYUExVFJuLnqjZsXIQGMQ0aCobpFeo1xqYuQROR6SayXFOqjTnWAn0hKxSgpP7GokbEUPWmeuPXUXPgo/9J5vmk0OHQUKug0hNEai9f0hJIt0C+8baERroiC0YaGNwIjzEYOW0fGsoVhqlm+7dDXhssxB25HwERDcHO2lFGgyg45ZowIlIaWAEt4AkQAkDjvTUAmS4WgAG41OAyT1faQbKnLGmeK11kwUd5BS2AUb71i17Y77GZ4ds8lf4rd3CXd9QOdIRBg9zTU/vNIwSBAyOiliRmpsU8IMMEfI1Ld8F2IUKoAKSC+8oS6s3Y2lRcg+M2C8FSjtdHkCqeenEFmAyFDG/cKu5Yo6H54cYrR0rWqniM4M7xNYZsMlg6VTOoosKYiccUEsCPuIQ4FrSTJMsKesmlzIetLU23UzkXLHMkt9mhYjCh0NWJKp4ENgRYzatjueLikghEimwu5FR7wqEMHTA8kSXsP6HMiSsBq92ipg8DqIGcQAsXfbA7Eikk1MLuv1brhi761vee3eK9bqaufYYy/9+FtPP3Fy8sKsOtnQeat0jegRtkkG6we0O147qkfLdpzafBDosY0aTe3gh368H2Zj+Ow2xkIE0ZHohHAN8WA44SQdZWibmpDyEjV3lEwVIAYgVjE9lPXfdet17/7AGw9dNRbyPCZTGDS4Kqosf+ruH9/7iW99/8j2i5XcAjkFWihBo1qpJ4WU1E03utyoJD9G5BML+l8C/MS2VwH5EZzJDwTEgxX6JRiD6K8yN7S7avjbu6E2QeC8CjswTvo0zYSWD6G2Bf9pfSyUfEE6wOxAvvLzP33bb/7uh/f0MzGZidkMywU2JUKZ9KrNN1503dted/ybT57dWsy0VpKWSt5nBWitZTy6Vmnb3Q5AGCkRhF3Q8ScDtj2kAJEOLn7bQ4DOUjMthAMOA59GGbNEh6bChOmo0OGzkxQTBmgk+tfvvfR3fvcfryxQnJvB9hSnc1gsoFqgrEAqmHqbycZg8OwDL5ytaEHQeJMfCFXLGgyc2jhNmEZdhg46AJ2vKVAoGCIFLTVauIVX/IFYYSSA4flAkY/V5ua8M8onJ2yyBunKr3zob21UF+GZY7CdQ6lsGutt6BMtKlzUUC5EVV713stv+szDzz98/LyEedvQQJjCDxvAtp3gNUka9R8dNhjaW/99gBnGegQDQnl0TOfJEcp4ah0BNAkp672h90Y0PGR8aNcr0l6hsuzFYP3Wq28XxwdwagizAVYDwClkOfQWjARVDdQSqUkE3PiL1/3loydSK+GBhg5bbyNd49pTp8tpdL4NoCm0+ktAdNwcERgssIbVaxZAJ0R+rcVFaRjj3yX2Kq0ZlW6W/HSpoKEGWaXKxuhTUk4Me4tJQ+l47346V8zOFHh6nMx20mYmcAbZHPosZRnUldLFqYRetXJgkCUqeFnyDYMPkesWYquk7JlpV5zQAdFxC0JCeQEJKdPBxeqaxK6VaTbbKYpcpEWS94r+qD8Yrq2vjcejUT/PWcPUslmU589ub53d2t7amk+2K1ayrFmgYrw0t1BiMq/h5LY8t41iMsin4141H+Kil5aCv1hoS5WW1JeworR2zSDvnrls4zWPGrW9hcAPag8F7gkGFOwG+qKV6FBqPE08NEq3suXJIMlRgdJPe6P+2p5LLr309p+/45LXX1ax0ydTQUkuRd5gXkNRy6Jq+nU9wur0keNfuuf+xx55dOvsqWq23ZRzaBoJ4pWTx4+W86wcw6KXT9eGfDKV66IaLeq0kqp1RQLjRi6SY0+/PGuwUmFHG81TDETIGi1mEZKxiEVkgSWBjckC4eKtVeL4IrRRziAtRNZPB6vjzQM3vOX1+267Zt/1l1cr451S/KgWoPwTSktMS2B0ehX1auw3MKxhLGmlv/Gh91/d/7X5S888+8QzP/na179z+uSxqpztlLOv/+Q7N2+8ByhLm8GwXFulRvnKDa7IRDA65ZQNVynh2/c+vd2AN/PQ5RFCkMdy/0UyaMw8xjTpqFK08QGCM0wQGW/UPooWH8cXXgrI+qIYpqM9m5dfdfMv3vlz//63kre/fufgwWOif3KWnJ3huSlMpjjZgZ0pTKcwm8Jih9c4n9B8h9cw28bFNtaTYv/gwBsuve4Dd70tS4uz57ans9mLh1957eVvqKtROUvqMoEqETJJKWU3MssSWknr9fTbDz1xz18/dUo27CiWOiLTLiK5pIePa3CJI60J0gBFDmHgtkHgAVponH4x2AlhfRmzZsokDp18IPprvT0Hf+EffeiGf/bB5K03P4+9ows8zaDMNCKMxY7CZTFV473YwWoK9RTLKVRTrHfUNvdMzvT2hBeB5/OfPnTdL7/pjtUDKw8//qOXTz111SW30bwQdZI0RSaLHvQGoij6udxIn66P/89Pf+WFndk2B2jKh1YANcY6hurGJsxiaWk/bDvECoSOTChBLlEXHWmtW4COESsLUIH5IF/Ze+3bb3/9x9537uK9xytxvhKzBXsnVM+A5kjs3s4B55CwcC0oKyFbQFFBwYJWQr+CQU1KympclTRuYBVwnWgdYU8K6zntGTfPzZ7/xF997uXDW3dc/N6r0+vXFv3VWuyFem8+3Vl98auTL3z2+184Oj8/oWrGsgaNDu5l4xgkwWfRIBKxABqysRvHYthxYZy6QZfPDMnVGiynhpXGySx30p7ojUf7D77t739g9f23vwz56RK2FzhndOZQz0jOERidGYIBaMHWmXUQQ4N5SQFAMKxoRWkiXGloVcIGwBrCBuKegjYLWO0Tbpb//Xt/9vn7vjrE4q373nxZfpGg+WPbDz1w7JuTemsqZwsqS23za7WwFZQGHauwkV1DcEaeltxHcsQSq5YmoY8H0GLkY6hW+kRgoTRAHAAo4vRZrPZdefVd//rvnLvmkiOUni5xewGLOZVzJS80UwtMAWYKHZyTWGCmGZRXWCyI0ekxWJWij2JQxbYIVniRsA64B2ldwJ4MN3LaKHBlJKuN8juzH/7BJ//o1PbxpmFvQDbsJtKC9TI7iw3bPDCulOGONNCojBraxLV2v1pXnXwy3P5xsAo9p2WWXJsOLt7N866N1cccHvWwGCWjzUtuuflt/+bvnrrm4pdkemKBW3OlbhasUyYgJ0C83lZrMrtTVEjpJeFlDkIvvJHOld/HcqdEb65Er1dirwK2cUXDroByCNjY5TK9dOU1B67ceOSZR7fmW3M5K6GqFGsUNJo1XqaiCD4OWh1jMLRg1rolKrUC1CpjCDeMGsbA8fNLapWOMuQ9yEcpm/Hrb3j3H/32kYs2X6nwxBzOz3E6g2pHwQHbAOcJziNwhoYTWZOWR0JDwyRicUv1wqAoKi0ULixuSuIqGDaMCOq1Wgr2CVR2kYRsLt9/4Nqfuvy7P3hgp9ypOcrQ6BhoTMwiA1zsfBk0Ph+5znaUtJugQN7MW6W7pKSjuDxpjbpalI+j6JMPk9GeQzfdfNcf/ObLe9eOVHh6gefnMJ+iSuoZOBiXbY3Otj7CsSN7QAwKKyBGpGIRU0uh5EuRxSAy0gtL2UjCmJQ+4g0+MiQYMfOJEqwombFrvX9jtO+qjR8++si0mhvPmbTGIcuayPkjHy9h5AOH51jMdJqliBGJZS2ij4fJGSyhnZ3+2uqlV9/5Lz946ooDLyt0YHuO8xlynkrRxAA00RuaNQoajY6oIK20f8gOdMNeIvRrGigIUOlmDhUIV3kBtmKwohZUMIFCZwAyTyqWTMynvBbp/LJLNrdh8tQzz9VUa3SkRyfkBmCLBXWQMbQCp3L0hnD0CTiGcWIo+MLRR7TCVaz091/6/n/7t3euv/hILRgdlqwZm9aZxmIaQDPVuFR2wRrSmpWISi2r7DLBEGCMuIK4JmA9oY0UN9SaF97lxDOuCBgLGCEMkHpYI0fwYodgB1mZVTvpbPrRX33PNRdtjhIeOkhcPIlhpgxCOsUBFGKAUhuhsZIuArKI9mzqMCixSatW9fSxWElXDtz6Kz87+qVbXybWyoyOcoWbqWo2GPnacQDNFWugti5tKqmQOCAaIveZcYFVBIbGoMP+zmYCmxk7PsiWa11wKhUsQAkM0ibJZ8DcKXiZqXU+F7151qsvv/WSB77z8LQqG2pkiAsEImaT1AE6YIr/ZsNzQm0GsZhxMo0e91UtDDN+gYZm1ZP1sbey7+pr3vixdz6aZKdmljvsCkboeGgqFXZxuKQ0H0LB6S0hh4JWUa6hHLF8LWgoVZVijMRwMHH2poKt+7ASSvRqHGjt0+PGpZX2DliZs8FjHTQjXHAiUVTyptduvvHmy7fuf7QsbZFHdymYwoEWAOqAFsaftj6GFNXFvAkDJ19tGlQ4iXMGnr2ebJSu7HvrP7jz+X5xsoSzC9jhbMwsYI0RrpnVOJo46s58dUE0SutNmozOPfnSg3/58vQZWkis1odwR1+8IYMxx/h90axl9Vg0V69nIQkWMQAAEABJREFUv3zjnoNZv18KTvIgBwxYah+8ZMcJ8wWlc2S/ADnTWmckPvLbdz362JOTat5Qm2bF1mfu5nKs0vFRvLdpWtLSJRBxCdAwu2ykjH2fnhis7r3yyuy21x5r8FyJU4MOCxd7N9NAJc/1YgJqdRvKYNY/+Uj9zJeffvKr9ew8yVIrBiUQZ+kvGMD19IbN9O0b6bvrxeCMnD94Zvvx505fNMA3Xbl668Vrl+7p59homGpMauVcFgYjVvvsM9Ohfdkdb7r6xFd+UFbsK5rKKkV62dCjncu1G5Xc5IkgWF0OKTB0f7QOMoGocgvH+eahX/9XHzx8aO3oQpydwXwGyqhPllSPUcyNaVYjqqPJg/958o3/Mjv8cDPfomaug6RKhZPK+igFvpBHt6qHTlf3vi5/8wgOpJxpJblYzI8cP/vks0dPnD154OpBPmpEf4FKAakFe9qhZDc8q7DXyJQe+u5Tk7JyrnOEhGcKOUVjxQY7tFIrD5DPgYWJwcAzNLrZaJ+0nww2Dt1y4yW/9TMvNImyXCr+dop50vqB1t9RwsWjxd7Rw/DFf1o/dz9U7EqX0NYanKPLQqgiJFVArmjnleq+i5L0oLiVn5qQTKjGZjHbPv/Sk0cW2+c3r+2nw1L059ibU4/XHMtVqGKWerhv+O17Hz21M7dDAx0KofUSrcSY+Y3YGvQAqDjdsYv7g0FgkdqwKxtka/tf9763NLdeemSB59jr2dFxQ+jyeHRUG0nR5MQ34fP/BM4fUekHD413cZG83nT6QjJGL1YPXpZsXixuypAFu8mxzjn9Wk9np85tPX1s9bK8fxFAf8aBnPIymT7sdGZ1tpq88MSJZ184NZfSYY8BTAQ+GRQVgFvH2gO1NA040juefMKZAgNWlvbHl7756jOE04qTGJoN85g188B4NRLLw3Dv78H8jJ5SEBCHc6HYMgjRe7lqkVCXMPvi/A8LePwAjjaS8YoY9EXOQs46dfvs5PFPPXLs60eIjT/7kQP2qbRzpfJD5Tt/47ZhrmaAONFoC/ymU6betou6hlZPh5LlvwugcQxsZVQraZH2Ni87hJdtbFcwq6BS6JA1VaVDx+wutFaZHqO7fwcWZzUKQeTYhgF2l8ibHXLjzHzb+fTi363m2weS8UYyXBW9EWf8RcL2RcrmyH3PHP/UU02WKQ+S62IFVz1qgdXBKwbro4yB1HOIbFU+lh4rc9r5AUQfqzlZ1NvCNRQuwKPwgM06i6J/5e1XnRHJvEJ2NxoVOqANIDxMfqkrfP5uOPuciq6j6qbnsw+sLSjG93WzeBiz5kjz3DP15/el6UYyWEv646QYCrajItOWePuxE9sff0w2AgYCOYTNOG/f5Gm5vlakCCKYs4ChdLikBQWRV4dKFNTtAi3WJiApijPMRyRJb7DvlksmEucVNSW1AuXRcfGE8gzrs/TwJ4FRpKA+TsG6fSi5kW2/NdsVLD6984lBurU37a1l7L9n4zQbpqKXYs5lL2bZs2er//oopCn0ExUapEypZn1Pz4iYaJ2XQCJcW0KVY+ath6wQAUcwBK894j1PsI511uvVK/1ZjSxccoEWmhCd2q1ZRTJ9qm1lxdH1F3bDpW21HbwwqGQScWbpwfKrG1m2lqSraTLOklEqhin2uebMxoP13Cvn6e4XoZcpJ117I6PVnLETaBhEuBSXIXpj3z68nUClgUoD2QyJQxBYQb1qZxxkw6Hs9UpFH+RygZobMMeWQZVDh40XZ2aOfk8LFzpFI+1zQlHHwDlxdV03s8am2SsqX6GnV1JWSULn/dT0hlRAxoviEYcvDXz7efipVbie05s1FwxZUfniN8SDb0INX/4nM6HftaqFDEMrRhDwBbraxyt1LowWmegXdW3Q0S6+V88+qmg0QOwBzo4HwuUg8MPQciduBlDgyqtDnD/93uL+IQcfaT3OaJTRMJP9lNSSUVFQ2iNg7fP5HyiLwaRKhBD+RQ+nfdD1G6w4xb1H8B6R+1LA7obOqUvzkRQcZYQyZMeNUxZ6UXwplzS0itoJmxqmx+0syuiFr5Ct0SO9g+FGitwF8nh9FPP5KK85jhtkdZ8ByqlXUJETW37sc2JC0mIO97/E/hpmSaog0gqoY8Ao7FtwMM4dGS4JCPgdSWTUemeP9a2FSBUllcNBvGCodGqjmO2EHGW2uegCgQS9+ifK+UJ8DUciVdWf9vOql1e8HhR1L5M556XZcnElnhfOHucETzwHZ0pIc1AMIj8FzpDDecFIXXWLgcOD/k/EbfDk9wCF4mA9BarKtCE1zaKBpGGTSmhkylbnUG9rjNiGJP1XxQXbR+lWB/C0iTvwFqRfcwiW98q8qNKiyfp1MtC16r5UOTde2IQJCU++zFER88fRJ+xR+Al2o5cT2uMiOBLwyINijrcoqWRmUzawqFNO6+hJJonplbSzkq2fbFmcwWBfm4eLFojW2IXRa42gqosqkuC4tMdhKsdcOkfba4ATRZypHai8JJcgiFt25DDUygciTRT3mGh+UEfR0tIwkgUo0s0UtdCaEXQW2iYlqumUsxvK22BtqBaM3vnTMYNtjMwgP6D8707D4sZ5spi/DoQGHZVM4P9UaXGhonZVA6pUdMoJ7Z5iEHESv6eKWDjgVHtJx7eUG2wGGCF8qxEj3lJstayskVXpZkqC4QgFvjbFkkV+gy+tq51ZujPvc5hLhkGkJqJGCsutZZIfeKvKH9nJZCJmUPRBMxhWTeNSzkXPtcp07TUrTQGEgy9SdTKukOmlkJADaT8IDj+mCoYtEJ4loXEIKEwAzn9tPdYgWO2IHlh/mgLIbFWSAdrOzk84c56zTtST4lLdevRK30QJXLdqsLfxrrTYD2YuvG2fCPhup4yjs8IhhKI74whUGURlWhe2QlTwA1T9kHOUSvvknMp1M++h5Ja6voQS7UtAEYU9PNjiBVqJUue0ACfsYmaquPVs55UHnh2B7KO2G0gZcoSmMs3KbdXeh5rWTMRFi1Surr/276Hot+9UQAiN0IQWYN5aMtwh53GRyWDaScPqVKELjFxCY2WkqiKc3zDEkcj2i4erEAqmnPUzW4kZQZDLiXriO+iMgI3ugXzVUP+JOL8PLRsRIkHzDKJalvMn7n9qLzYDodx6blWmMOIchF7UrhrCXMtg1qQraz87Xr2O3ad2LiU5ijiM9KLLuKTL/upVDD3dSNNTM1SnbtheMkCJSvqoilre8CAoBrFkqedp+dIAsapWM0jCcY8+2IpS2+3wTRavpCFALQKqc0TnKFS2r5F1efrlw+Wzx9YyVCQS0ENUDUu4Yez7U46K5pyZZ4BYM2Sw97pr/1O/f0hNAgHzeg6zLUHryluMHDo26c2Z1kxNG1f1ycTqID6rQtEogBINUGa0jxYxxSBUcOoR0ySSAq3pwVh0Ikohtlrci5iTH2EVMUI8A8SwRsYautFzSGoOzavJmae+/sieRHKVashphoSGCZdxFFgDhZeyJ4XybFlLUMY1vmb/Hdf84aDYp5BEQ7VEsy1BLiCz70kJL2qquJuD1YNkJckOrQxvuvJQX2V/NIM4NcckUjyqlYHIqF1yfb9cayK1ZJx38OTsCFl3RjZ4L5o63p8ITvJZiFAxO4zsFAkzz6aq55Onvvvji7J6PSeHkYKGF4ZpoIqfwFqHE1js3xZKV7C7e+37rv3EDRtvz8VYKIYpmIRasgTSRKUq1By6jFKOq8YiPzgef+SX3vKFj3/szlsuGSYGIEJZktT+KBcw2AQo4SItz4q0LGWUGYBYE6lgLMHY92mVjn5nJYIo1rduL7VkokDHBymk9kg7D0Bqp3924qUXDn/lRwduv2lRqKETuot1qmfUJKDfruCWY6aSfMocc8DUgyvec/A/nlq758uH/3S7PF3LORH73dIk/dTwJ6KPuGfYv/Y1e/7FR9998b6kyOs+yEKHw6oVUr+SwllaXhJJieT0GLEnZlhTCDUVQ6PDAT4TSImtgkJ7WKFlp+gFfjTeRSeU1yekIbZe2FpOmTux8VJPMO/vKQZxgqOebX3uT+/+hzddPs3HyJWODOcpVYIrO3qaOAsMt5nTe9x49uDYy2V9SinXTW/ovf+OK99xrn78yPwn3z79jVOz05Wc9wQeWFm7/aprb7l4342XrF62P+v1FwlX2pIylY121rVuJ/caISc3hPbiE36A9iLUaKCio86A8HAxKjpYDWNVDHUrYeDpUSh/7U5q3b+um+2zotLm6kFjxAkwVZwTyssot7dOvPTcX//wqjt/BqYJl385L1xx5SGxr5OyAsi0jSs4AFCyhgMtECwMOR64Pt33ltW3f2zzo4Oca+o7yeq0GOxk4/PpaILFFiw4x6Ym7KnqYNMIzUvVOTMrSmX7waBD2tppNWS4Y+QrhYzrIMJGA2irPNRyxG1Z6UH7HoKDhgKAPCKRpAUXywB7o5W4esXpslkzP3PPp+/5vRuvOTDaJ6aYz2CRc/VXSQuns1i7KKPGlleXllgfcd2hr/wVJf6cq61TySez1R4v2BxximuONIVmGwYTNf+B5sgRQ6km0pmR1iR2lSIhVaSuMXJuhV4XxpQqBgnlktmmm1esnHi46dCOVS0IocxZP8grbYI2RKDYirW7Zu6WnhUpF1TvTLcO/+//9ucX9+YHx7DZg/WM1jJYTWEtgdUEVhLSszJoFWkMOCIYSho01JNNLquknot6Rs2OlBNR7eB8irMZzrnMtuCEATQ8BpV5VwNN9YagtTJINtvM1i/VksWsKVIlX0WmlpT1tqUQdcTG+YSRR+z/jzMtu9bFYu8ZzCQ2X71SkyFJqoQru6qy3HruiUc/88df2pfOXjOCzT5sFLSW02pG6ykvuKaXVTN/Be30pyHIATQ9ZptkxTVPWJQkl66nqhJdL0hlKnX5DLWKQfPCkPaDbPRBxgooh4G9+ExY1cMY5RkLl3rzJylcKcen58nGdl17ZSZ0al6gV76hFfNYYBCaEVjjhWBf1GZ0FPUaR0CtLgEX05MP3X/f/s3RXe9952CWTmZqFgO7hKy2M6UKKDMvYSQq6maXso80ZIxQDrHpJ3UfqwxLUDFEpSOJml1B0gqYdRgVnJ4TNt3BrWA3NNG/PZAoXChjh0E4K6YT1Mpb5dpvgVlPix+QM8zgDZfRPz7QdAJkDBm6MMKIYxpEt04HBblsmzv3WWRb5GvUSBCPY608N5pMd47d+8W72Zu96853bM8zlhLOVbMCSXWolDUmGFCBm5oW1Ki8zVC9sMzupeyljJ+KyFHFDdr1znXk2dOu50AkeSp82t1LEwORGu4I/Y64VtKKR9rdYF8qKVTCyuZREahFSnGSqBspoNOybZym9pbem/dBfOQEGVjRqQCpX+2q0YXmrJSmE/nZz322npa/9nPvqqseFxTBYKTiARUnKXPGfnTCGS42aoLTW+xM9njwC6ki8p5K6KgZZwOV0CHtd9KAUUwUD12ySDJWDFyhBIpStUbrb0rteByhfqwAAAjZSURBVCZKPSsNnZMoVE5cD6Y0eRpbQ7VdtMGYLf0E1gmDeIRw6ddffMxB4BKeZOf2kAwuNvetDS2lFsb5rLn7S//vlede/P2PfJgrZ1z2YHOnDDHaDETBYVqqsjcKE3bx1AxSZf8ZGpUSHAJxaXSY0jBVExZHhCNBo3wqsLZlfHihPLdZ9NI81TfKFPW4ksEUVRihdcg5G53mUhaTrUVF/nVeJK96jHi0XjVFRAIKDyc6evHf+bSM5VyLBQT3dhtoBVerPpKsuaUsT585+a2HHt9cLW54zd41kY208eK6+VBPLxwlyOToqYCiEf0SBgsYljgqea3n1jeMC2tyVPMRMrnaf/zZ43/25z84enpSasGf1jvvuP66ZKhyrOxWkUlF91DJo1mKHHp96I13Jr3Pffy+V07PZmSCN6PzQXYsWgsFxfvklTTFQKLHsRU6D7bV2dJ9wXu1015STyZgw1YdPjH7488c+6uD3/kPH/zwRbCnJ/KU3aJcqWChkvkmb2hCTVbaQqubFAYpjFJcKWiEzZgmaXnfX/zof33ya8cms5nU1p7kI8defKWcXtbLU85GF2baPSjlnxtviOWrgKzHJY4nvvbyK8fOLyQqQVONw+A9HwwChfjPdd733jAIIxKBzzL5wzGD4rya8yjMz88oFU6yXFTTk+eO3/Pgd5848wInjK84uDdRU2NR/zQAsoBpmdJvZAwbUjPGJY2J/aVmBbdyec9XHvqTP/n63V9++PiEBddOe+BnlHV1fPv8Hbdcn49AsBgO1KROlUNgfHtcmM+g36difPTJ2Sf++f957uR0u4GSzBuHIX18DoyW62NeR/neDZckyMmaxwuil9qDKoXK3uhsTmLiHp3EYKvMyoBTjOyQsMnNR9n4NeO977zuDW8+dOOBbJ23x/lAiAbFnHI1iVf2dnbgzMnp0ZP1mQd++MMHHnjsyLmtSbVYqPmLKriQ2ucQOt4aJcm73nDDx379rRdfnovejhLSfq2QUiaPy6yjo8+Wn/r9u7/xvedPTJuJRCZRqYuYSiUSNW7alvSeEVFr/M3Blk/UAQgsEATep3KgxLPQNEbebxNoXlsWCiZSMAlVe2WMlM5U+R1M2TNRzkmSjrJ8YzBY7fX7uUgE15B2JtNzk53z82o2bxYlL5yRo7omLsuqH3Exc+aNM21+62WUJvvHvff9wut/9TduG65zpaxWRrCfzev0a//ju/f+3++/eGZ2eiZ3GlTzlkwdkwudbvaRDKMEM+m1RYUiadsdoNbzDhFxouffIDPpZBT2N1qU2ypMVlr5+JZKiSrXkHDvd6DzfkGHtLyYWho3vmk4mUtqwoNx1dWLXVrzS7B1G/3KtFYKSinjKBN7x8XevYO1jYKfMd2enz21fXZ7cX7eTCqacRWasCRb62WAHH0gSAP6n9X0MWoEEDmAQuGCCwAEVu4oZJNwuToT3XiwhLBgCWFT7iqJbn5fQLhF/0iiWdsgxmh6Mi/Ou+STCQJaedbOW6JD95Rz4SptoOBWGU9iv4PDaCylnh5AZIxXbW/tGURtINCmpj0wHiOipdfCofWnwf8f27/QwDkHC6373Vijr4adpUyFJpKM+UCJ9sfZzBm6aK6LKmjXhvjacTAzm2UQQ3kjqm4iNUDcf6FehzJpbWueeKnJvr/LacfGJEfIEtW5Qth1mFtaRD4R7vYLVEHMEXiUdk3xWSHqvrDuk0ncfrRka5Mp1hEz3AH/vgnagiy4ZIJ0volNTfhGmLhMOiYLO8mwzehIW/3G5UnGgW62vk7QIdoViDRGxH/lQNXmIxA6920bdnh4bK7Waz1p3jwIMrjk/Es3r8mjY2+liUCtvtScMDvC5pNJWoDMre1vPAedw3bOteMOBT+P4wY6MOURl1px86AMIOh9AFOom2FJSZnjIjyCLXhaJZHtk/sRTQovgGBOnBGf9neOXGxMQXANkS7Uzwh+nTtM72jh1AJM7WRaCdagB16ilQ8igkg0zLPtifGvv9gzMNjtfJZFr/0qLLtRNwluvpKy9R18WAz+V18wehC1ktACpP9RO1kl5LY/W0L0q88eFOla6JnfwgQUTY5yaupCPxMYNhSCaB4CYSTnc0bgevXuSOyDZw8dBOOtSgLh8Ie8b/WCDb4NSwmWxzDIJVNQNA3mpSM5CfI3Da27VQJaZq1Z0Izb5WcCu+j4NobQRDoLQu/c1QBMU5za1ULmEidE2PIoIAhBVIyBFko3aRpDHKPCjW+Ic49bgG1LOhFqIFTBJgZpfd3mtNuY6BMI0S4k85zwWRF7apvxN43yvHY5dHA/MxfdCgMxdRIkw2IfRGPrL/GTMa24tu0KmhSKeyS49nEUao72UaSre13CLusgDK4EWNrpRrO2Db7iS6GpCQQKYq0VEsL96lF0/xZuam1jrFZgl3nNF+JO52NYHkkhmPKn+/ZVLox1jT9O0bcUpaVaFQkQrMmN9PJjIuGCaLcz76KV3+Duftd10aGD0VXQvbdv/m7QeYBgiUSwy+6rYRQQFL3q6egpexO8wGOWjnTm5liXgeDVrGzbEOreMUIHO0c6Ctd+QoA6370KXhCkGcPzQ4zckzH4CqH1llxpIb62O4zYGZJOQyjgDTjlhLHeWr5AkwVxmTBkW9heih2ALkCc5Y0LtgC6d7AjTtFtIh2E3W8CUMhm6zvtDs7G6CIvWQH36AKi21EFbYOCFtEyg6ALB14AFNxlq3ufkFUdsiBE5PLXoBvl6N6hlnZ3IXc+dp6JELzIEGASUzu6X/gwClu1K0DQ6VOLlLNK9kboT4tHYJebOUJHRaTlT1e9tMJCQd8idphTyN0a47stbXX2iIIe7fJZBigwTO3attYdw+6R6LMry3b77K7CYck+htwlijRtdxO7VIPYBsbHAf6mJpofaF5qeBeX8I6msRjC11Uou1y1ywdf9VuI0I9u1hWaDh+xFZIglgjv096tI2gUj406bhhEF0Bk1yPL7caoBdRRLq8Cwat8IlMSqBwIOhOdfgFC7EYZ2326wGnR5/8DAAD//zjITZcAAAAGSURBVAMA6uXfhTv7dgYAAAAASUVORK5CYII=" alt=""><h1><span id="brandName">AIERA</span></h1><span class="desk">DESK</span></div>
+      </header>
+
+  <section class="air" id="air" aria-live="polite">
+    <div class="lamp" aria-hidden="true"><i></i></div>
+    <div><h2 id="airTitle">Automation is off</h2><p id="airText">Press Start and a new edition (3 posts) is written every morning at 05:30 Israel time, ready for your approval.</p></div>
+    <button class="big" id="airBtn" disabled>Start</button>
+  </section>
+
+  <nav class="filters" id="filters" aria-label="Filter posts"></nav>
+  <div class="strip" id="strip">Connecting to the desk…</div>
+
+  <div class="grid">
+    <main id="main"><div class="empty"><b>Loading the desk</b>Today's posts appear here for review.</div></main>
+    <aside class="rail">
+      <section class="panel"><h2>Publishing</h2><div id="pub" style="font-size:13.5px">Checking…</div></section>
+      <section class="panel"><h2>Setup</h2><div class="meter"><i id="meter" style="width:0"></i></div><ul class="check" id="checklist"></ul></section>
+      <section class="panel"><h2>Notes for the writer</h2>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Read by every morning run: topics you want more or less of, tone, words to avoid.</p>
+        <textarea id="notes" style="width:100%;min-height:96px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--bg)" placeholder="Ex.: Mais ferramentas que dá pra testar hoje, menos notícia de chip."></textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="saveNotes">Save notes</button><span id="notesState" style="font:12px var(--mono);color:var(--mute)"></span></div>
+      </section>
+      <section class="panel"><h2>Run log</h2><ul class="runs" id="runs"><li style="color:var(--mute)">No runs yet.</li></ul></section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const METRICOOL = "Metricool Social Media Management";
+  const $ = (s, el = document) => el.querySelector(s);
+  const h = (s = "") => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const PLATFORMS = [["instagram", "Instagram", 2200], ["facebook", "Facebook", 63206], ["tiktok", "TikTok", 2200], ["threads", "Threads", 500], ["x", "X", 280]];
+  const STATUS = { pending: "Waiting", approved: "Approved", changes: "Changes asked", rejected: "Rejected", scheduled: "Scheduled" };
+  const CHECKLIST = [
+    ["ig", "Switch @aiera.news to a Professional account linked to a Facebook Page", "Instagram's API, and so Metricool, needs this"],
+    ["clean", "Archive the 11 old Reels and switch the bio to Portuguese", "Suggested bio is in the plan doc"],
+    ["tiktok", "Create TikTok @aiera.news and turn on Threads from Instagram", "X is optional"],
+    ["metricool", "Add the page as a new brand in Metricool and connect the networks", "Then pick that brand in Publishing on this page"],
+    ["hosting", "Reply yes to public image hosting", "Metricool only accepts public image links"],
+    ["approve-tools", "Let Claude pre-approve the daily run's tools, or approve them on the first run", "Otherwise the 05:30 run waits for you"],
+    ["start", "Press Start", "The first edition arrives the next morning at 05:30 Israel time"]
+  ];
+
+  let db = null, user = null, downloads = null, mcp = null, me = null;
+  let allPosts = [], flt = "pending", auto = null, pub = null, brands = null;
+  const FILTERS = [["pending", "Waiting for approval"], ["changes", "Needs fixes"], ["approved", "Approved"], ["scheduled", "Scheduled"], ["rejected", "Rejected"], ["all", "All"]];
+  const ui = { tab: {}, editing: {}, noting: {}, confirming: {}, busy: {} };
+  // Review queue: every waiting post across editions, upcoming slots first (soonest first), then passed slots (latest first).
+  let queue = [], review = null, sched = [];
+
+  const toast = msg => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); };
+  function zoned(dateStr, hhmm, tz) {
+    const [y, m, d] = dateStr.split("-").map(Number), [H, M] = hhmm.split(":").map(Number);
+    let t = Date.UTC(y, m - 1, d, H, M);
+    for (let i = 0; i < 2; i++) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+      t += Date.UTC(y, m - 1, d, H, M) - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+    }
+    return new Date(t);
+  }
+  const fmt = (d, tz, o) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, ...o }).format(d);
+  const short = (d, tz) => fmt(d, tz, { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  const captionOf = (p, k) => {
+    const e = p.captions_edit || {};
+    if (e[k] != null) return { text: e[k], edited: true };
+    const t = (p.captions || {})[k];
+    if (t === "SAME_AS_INSTAGRAM") return { text: e.instagram ?? p.captions.instagram, same: true };
+    return { text: t || "" };
+  };
+  const ready = () => !!(pub && pub.brand_id && pub.media_base && mcp);
+  const whenOf = p => { try { const t = zoned(p.date, p.slot, p.tz).getTime(); return Number.isFinite(t) ? t : 0; } catch (e) { return 0; } };
+  const isLate = p => whenOf(p) < Date.now() + 10 * 60000;
+  const findPost = id => allPosts.find(x => x._id === id) || queue.find(x => x._id === id);
+  const visible = () => flt === "pending" ? queue : allPosts.filter(p => flt === "all" || p.status === flt).sort((a, b) => whenOf(a) - whenOf(b));
+  const countOf = k => k === "all" ? allPosts.length : allPosts.filter(p => p.status === k).length;
+
+  // ---------- render ----------
+  function renderAir() {
+    const on = !!(auto && auto.enabled);
+    $("#air").classList.toggle("on", on); $("#brandMark").classList.toggle("on", on);
+    $("#airTitle").textContent = on ? "On air: automation is running" : "Automation is off";
+    $("#airText").textContent = on
+      ? `A new edition is written every morning at 05:30 Israel time.${auto.changed_at ? " Started " + short(new Date(auto.changed_at), "Asia/Jerusalem") + "." : ""} You only approve.`
+      : "Press Start and a new edition (3 posts) is written every morning at 05:30 Israel time, ready for your approval.";
+    const b = $("#airBtn"); b.disabled = !db; b.textContent = on ? "Pause" : "Start"; b.classList.toggle("off", on);
+  }
+  function renderStrip() {
+    const s = $("#strip");
+    if (review) {
+      const late = queue.filter(isLate).length, onTime = queue.length - late;
+      s.innerHTML = `<span><b>Review queue</b></span><span><b>${queue.length}</b> waiting for approval</span>${onTime ? `<span><b>${onTime}</b> can still go out on time</span>` : ""}${late ? `<span><b>${late}</b> past their slot</span>` : ""}`;
+      return;
+    }
+    const v = visible(), name = (FILTERS.find(f => f[0] === flt) || [0, ""])[1];
+    s.innerHTML = db ? `<span><b>${v.length}</b> ${h(name.toLowerCase())}</span>` : "Open this page in Claude, signed in, to load the desk.";
+  }
+  function renderFilters() {
+    $("#filters").innerHTML = FILTERS.map(([k, l]) => `<button class="fbtn f-${k}" data-flt="${k}" aria-pressed="${k === flt}">${h(l)} <b>${countOf(k)}</b></button>`).join("");
+  }
+  const EMPTY = { pending: ["All caught up", "Nothing is waiting for your approval."], changes: ["Nothing needs fixes", "Posts you ask changes on show up here until they come back."], approved: ["Nothing approved yet", "Approved posts wait here."], scheduled: ["Nothing scheduled", "Posts sent to Metricool show up here."], rejected: ["Nothing rejected", ""], all: ["No posts yet", "Each morning at 05:30 Israel time the desk fills with posts for your approval."] };
+  function renderMain() {
+    const main = $("#main");
+    if (review) return renderReview();
+    const list = visible(), waiting = list.filter(p => p.status === "pending").length;
+    let html = "", last = "";
+    if (flt === "pending" && list.length) html += `<div class="bar"><span class="label">Closest slot first</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="rv-start">Review one by one</button>${ready() ? "" : `<button class="btn" data-act="approve-all">Approve all ${waiting}</button>`}</div></div>`;
+    for (const p of list) {
+      const t = whenOf(p), day = t ? fmt(new Date(t), p.tz || "America/Sao_Paulo", { weekday: "long", day: "numeric", month: "short" }) : (p.date || "");
+      if (day !== last) { html += `<h3 class="dayhead">${h(day)}</h3>`; last = day; }
+      html += postCard(p);
+    }
+    main.innerHTML = html || `<div class="empty"><b>${h(EMPTY[flt][0])}</b>${h(EMPTY[flt][1])}</div>`;
+  }
+  function renderReview() {
+    const main = $("#main"), i = queue.findIndex(x => x._id === review.id), p = queue[i];
+    if (!p) { main.innerHTML = `<div class="empty"><b>All caught up</b>No posts are waiting for your approval.<div style="margin-top:16px"><button class="btn" data-act="rv-exit">Back to list</button></div></div>`; return; }
+    const at = new Date(whenOf(p)), late = isLate(p);
+    main.innerHTML = `<div class="rvhead"><div class="where"><span class="label">Post ${i + 1} of ${queue.length} waiting</span><b>${h(fmt(at, p.tz, { weekday: "long", day: "numeric", month: "short" }))} · ${h(fmt(at, p.tz, { hour: "2-digit", minute: "2-digit" }))} Brasília</b></div>
+        ${late ? `<span class="chip c-late">Slot passed</span>` : ""}<button class="btn ghost" data-act="rv-exit">Back to list</button></div>
+      ${late ? `<div class="notice" style="margin-bottom:14px">This post's time has passed.${ready() ? " If you approve it now, it takes the next free slot (3 posts a day)." : ""} Reject it if the news is too old.</div>` : ""}
+      ${postCard(p)}
+      <nav class="rvnav" aria-label="Review queue"><button class="btn" data-act="rv-prev" ${i > 0 ? "" : "disabled"}>&larr; Previous</button><span class="pos">${i + 1} / ${queue.length}</span><button class="btn" data-act="rv-next" ${i < queue.length - 1 ? "" : "disabled"}>Next &rarr;</button></nav>`;
+  }
+  function postCard(p) {
+    const t = whenOf(p), at = t ? new Date(t) : null;
+    const tab = ui.tab[p._id] || "instagram";
+    const keys = PLATFORMS.filter(([k]) => p.captions && p.captions[k]);
+    const cap = captionOf(p, tab), limit = (PLATFORMS.find(x => x[0] === tab) || [0, 0, 99999])[2];
+    const slides = p.slides || [];
+    const film = slides.length ? slides.map((s, i) => `<button data-act="zoom" data-i="${i}" aria-label="Open ${s.kind === "story" ? "story frame" : (s.type === "video" ? "video slide " : "slide ") + s.idx}">${s.type === "video"
+        ? `<video src="/_blob/${h(s.id)}" poster="/_blob/${h(s.poster)}" muted playsinline preload="none" style="display:block;height:220px;width:auto;border-radius:6px"></video>`
+        : `<img loading="lazy" src="/_blob/${h(s.id)}" alt="${h(p.topic)} ${s.kind === "story" ? "story" : "slide " + s.idx}">`}<span class="tag">${s.kind === "story" ? "STORY" : (s.type === "video" ? "VÍDEO " : "") + String(s.idx).padStart(2, "0")}</span></button>`).join("") : `<div class="ph">Images upload with the run</div>`;
+    const editing = ui.editing[p._id] === tab;
+    const by = p.decided_at ? `${STATUS[p.status] || p.status}${me && p.decided_by === me ? " by you" : ""} · ${short(new Date(p.decided_at), "Asia/Jerusalem")}` : "";
+    const conf = ui.confirming[p._id];
+    return `<article class="post is-${h(p.status)}" data-id="${h(p._id)}">
+      <div class="phead"><div class="slot">${at ? `<b>${h(fmt(at, p.tz, { hour: "2-digit", minute: "2-digit" }))}</b>Brasília · ${h(fmt(at, "Asia/Jerusalem", { hour: "2-digit", minute: "2-digit" }))} Israel` : `<b>${h(p.slot || "")}</b>Brasília`}</div>
+        <h3 class="ptitle">${h(p.headline || p.topic)}</h3><span class="chip c-${h(p.status)}">${h(STATUS[p.status] || p.status)}</span></div>
+      <div class="film">${film}</div>
+      <div class="pbody">
+        <div class="tabs" role="tablist" aria-label="Caption by network">${keys.map(([k, l]) => `<button role="tab" data-act="tab" data-k="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+        <div class="cap">${editing ? `<textarea id="ed-${h(p._id)}-${tab}" aria-label="Edit ${tab} caption">${h(cap.text)}</textarea>` : `<pre>${h(cap.text)}</pre>`}</div>
+        <div class="capmeta"><span class="${cap.text.length > limit ? "over" : ""}">${cap.text.length} / ${limit}</span>${cap.same ? "<span>Same text as Instagram</span>" : ""}${cap.edited ? "<span>Edited by you</span>" : ""}<span class="sp"></span>
+          ${editing ? `<button class="link" data-act="save-cap" data-k="${tab}">Save caption</button><button class="link" data-act="cancel-cap">Cancel</button>` : `<button class="link" data-act="copy" data-k="${tab}">Copy</button><button class="link" data-act="edit-cap" data-k="${tab}">Edit</button>`}</div>
+        ${(p.sources || []).length ? `<div class="srcs"><span>Fontes (links):</span>${p.sources.map(x => { const u = typeof x === "string" ? x : x.url; const name = typeof x === "string" ? u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : x.outlet; return `<a href="${h(u)}" target="_blank" rel="noopener" title="${h(u)}">${h(name)}</a>`; }).join("")}${(p.credits || []).map(c => `<span>${h(c)}</span>`).join("")}</div>` : ""}
+        ${p.note ? `<div class="notice"><b>Your note:</b> ${h(p.note)}</div>` : ""}
+        ${p.status === "scheduled" ? `<div class="notice good">Scheduled in Metricool for ${h(short(new Date(p.scheduled_for || at), "America/Sao_Paulo"))} Brasília on ${h((p.scheduled || []).map(s => s.network).join(", "))}. ${(p.scheduled || []).filter(s => s.planner).map(s => `<a href="${h(s.planner)}" target="_blank" rel="noopener">Open in Metricool</a>`).slice(0, 1).join("")}</div>` : ""}
+        ${p.schedule_error ? `<div class="notice bad"><b>Metricool said:</b> ${h(p.schedule_error)}</div>` : ""}
+        ${conf ? confirmBox(p, conf) : ""}
+        ${ui.noting[p._id] ? `<div class="note"><label class="label" for="nt-${h(p._id)}">What should change?</label><textarea id="nt-${h(p._id)}" placeholder="Ex.: Troque a capa, o título está longo demais."></textarea><div style="display:flex;gap:8px"><button class="btn" data-act="send-note">Send to the writer</button><button class="btn ghost" data-act="cancel-note">Cancel</button></div></div>` : ""}
+        <div class="actions">
+          ${p.status === "scheduled" ? "" : (ready() && !(p.slides || []).some(s => s.type === "video"))
+            ? `<button class="btn primary" data-act="ask-schedule" ${ui.busy[p._id] ? "disabled" : ""}>Approve &amp; schedule</button>`
+            : (p.status === "approved" ? `<button class="btn" data-act="set" data-s="pending">Undo approval</button>` : `<button class="btn primary" data-act="set" data-s="approved">Approve</button>`)}
+          ${p.status === "scheduled" ? "" : `<button class="btn" data-act="note">Ask for changes</button>`}
+          ${p.status === "rejected" ? `<button class="btn ghost" data-act="set" data-s="pending">Restore</button>` : p.status === "scheduled" ? "" : `<button class="btn ghost" data-act="set" data-s="rejected">Reject</button>`}
+          ${downloads && slides.length ? `<button class="btn ghost" data-act="zip">Save images</button>` : ""}
+          <span class="who">${h(by)}</span></div>
+      </div></article>`;
+  }
+  function confirmBox(p, plan) {
+    return `<div class="confirm"><b>Schedule this post?</b><ul>
+      <li>Brand: ${h(pub.brand_label || pub.brand_id)}</li>
+      <li>When: ${h(short(plan.when, "America/Sao_Paulo"))} Brasília${plan.moved ? " (its own slot has passed or is taken, so it takes the next free slot: 3 posts a day, one per slot)" : ""}</li>
+      <li>Networks: ${h(plan.groups.map(g => g.label).join(", ") || "none connected")}${plan.tiktokOff ? " (TikTok is off until JPEG images are ready)" : ""}</li></ul>
+      <div style="display:flex;gap:8px"><button class="btn primary" data-act="do-schedule" ${plan.groups.length ? "" : "disabled"}>Confirm and schedule</button><button class="btn ghost" data-act="cancel-schedule">Cancel</button></div></div>`;
+  }
+  function renderPub() {
+    const el = $("#pub");
+    const brandSel = brands ? `<label class="label" for="brandPick" style="display:block;margin:10px 0 6px">Metricool brand</label>
+      <select id="brandPick"><option value="">Choose the page's brand…</option>${brands.map(b => `<option value="${h(b.id)}" ${pub && String(pub.brand_id) === String(b.id) ? "selected" : ""}>${h(b.label)}</option>`).join("")}</select>` : "";
+    const state = ready() ? `<span class="chip c-scheduled">Ready to schedule</span>` : `<span class="chip c-off">Not connected yet</span>`;
+    el.innerHTML = `${state}
+      <dl class="kv" style="margin-top:12px"><dt>Brand</dt><dd>${h(pub && pub.brand_label || "not chosen")}</dd>
+      <dt>Networks</dt><dd>${h(pub && (pub.networks || []).join(", ") || "none yet")}</dd>
+      <dt>Images</dt><dd>${pub && pub.media_base ? "Public links ready" : "Waiting for your yes to public hosting"}</dd></dl>
+      ${mcp ? (brands ? brandSel : `<button class="btn ghost" id="loadBrands" style="margin-top:12px">Load my Metricool brands</button>`) : `<p style="margin:10px 0 0;color:var(--mute)">Open this page inside Claude to connect Metricool.</p>`}
+      <p style="margin:12px 0 0;color:var(--mute);font-size:12.5px">Until this is ready, approve here and post by hand with Save images and Copy.</p>`;
+  }
+  function renderChecklist(state) {
+    const done = (state && state.done) || {};
+    const n = CHECKLIST.filter(([k]) => done[k]).length;
+    $("#meter").style.width = (n / CHECKLIST.length * 100) + "%";
+    $("#checklist").innerHTML = CHECKLIST.map(([k, t, sub]) => `<li><label class="${done[k] ? "done" : ""}"><input type="checkbox" id="ck-${k}" data-k="${k}" ${done[k] ? "checked" : ""} ${db ? "" : "disabled"}><span>${h(t)}<small>${h(sub)}</small></span></label></li>`).join("");
+    $("#checklist").dataset.state = JSON.stringify(done);
+  }
+  function renderRuns(snap) {
+    const rows = snap.docs.map(d => d.data());
+    $("#runs").innerHTML = rows.length ? rows.map(r => `<li><span class="${r.ok ? "ok" : "fail"}">${r.ok ? "OK" : "FAIL"}</span><span>${h(short(new Date(r.at), "Asia/Jerusalem"))} · ${h(r.summary || "")}</span></li>`).join("") : `<li style="color:var(--mute)">No runs yet.</li>`;
+  }
+
+  // ---------- review queue ----------
+  function sortQueue(list) {
+    const up = list.filter(p => !isLate(p)).sort((a, b) => whenOf(a) - whenOf(b));
+    const late = list.filter(isLate).sort((a, b) => whenOf(b) - whenOf(a));
+    return [...up, ...late];
+  }
+  function setQueue(list) {
+    const next = sortQueue(list), has = id => next.some(x => x._id === id);
+    if (review && review.id && !has(review.id)) {
+      // The post on screen was decided: show the one after it, or the one before if it was the last.
+      const i = review.order.indexOf(review.id);
+      review.id = review.order.slice(i + 1).find(has) || review.order.slice(0, i).reverse().find(has) || null;
+    }
+    queue = next;
+    if (review) { if (!review.id && queue[0]) review.id = queue[0]._id; review.order = queue.map(x => x._id); renderStrip(); renderMain(); }
+    renderReviewBtn(); renderFilters();
+  }
+  function renderReviewBtn() { $("#air").hidden = !!review; $("#filters").hidden = !!review; }
+  function startReview() { if (!queue.length) return; review = { id: queue[0]._id, order: queue.map(x => x._id) }; renderStrip(); renderMain(); renderReviewBtn(); window.scrollTo(0, 0); }
+  function stopReview() { review = null; renderStrip(); renderMain(); renderReviewBtn(); }
+  function stepReview(d) { const id = review.order[review.order.indexOf(review.id) + d]; if (!id) return; review.id = id; renderMain(); $("#main").scrollIntoView({ block: "start" }); }
+
+  // ---------- publishing ----------
+  // 3 posts a day per network: slots 08:00, 12:30 and 19:00 Brasília, one post per slot. A post keeps its own slot when it is still ahead and free; otherwise it takes the next free slot.
+  const SLOTS = ["08:00", "12:30", "19:00"], SLOT_TZ = "America/Sao_Paulo";
+  function nextFreeSlot(from) {
+    const taken = sched.map(x => Date.parse(x.scheduled_for)).filter(Number.isFinite);
+    const day0 = fmt(new Date(from), SLOT_TZ, { year: "numeric", month: "2-digit", day: "2-digit" }).split("/").reverse().join("-");
+    for (let d = 0; d < 30; d++) {
+      const date = new Date(Date.parse(day0 + "T12:00:00Z") + d * 864e5).toISOString().slice(0, 10);
+      for (const sl of SLOTS) {
+        const t = zoned(date, sl, SLOT_TZ);
+        if (t.getTime() >= from && !taken.some(x => Math.abs(x - t.getTime()) < 60000)) return t;
+      }
+    }
+    return new Date(from + 15 * 60000);
+  }
+  function plan(p) {
+    const own = zoned(p.date, p.slot, p.tz), earliest = Date.now() + 10 * 60000;
+    const when = nextFreeSlot(Math.max(own.getTime(), earliest)), moved = when.getTime() !== own.getTime();
+    const nets = new Set(pub.networks || []);
+    const base = pub.media_base.replace(/\/?$/, "/");
+    const slideFiles = (p.slides || []).filter(s => s.kind === "slide").sort((a, b) => a.idx - b.idx).map(s => s.file.split("/").pop());
+    const slideUrls = slideFiles.map(f => base + `${p.date}/${p.post}/${f}`);
+    // TikTok photo posts only accept JPEG or WEBP, and no video mixed in: use the .jpg twin of each image slide (needs pub.tiktok_jpg).
+    const tiktokUrls = slideFiles.filter(f => /\.png$/i.test(f)).map(f => base + `${p.date}/${p.post}/${f.replace(/\.png$/i, ".jpg")}`);
+    const groups = [];
+    const ig = ["instagram", "facebook"].filter(n => nets.has(n));
+    if (ig.length) groups.push({ label: ig.map(n => n[0].toUpperCase() + n.slice(1)).join(" + "), providers: ig, text: captionOf(p, "instagram").text, media: slideUrls.slice(0, 10),
+      data: { ...(nets.has("instagram") ? { instagramData: { type: "POST", isAiGenerated: false } } : {}), ...(nets.has("facebook") ? { facebookData: { type: "POST" } } : {}) } });
+    if (nets.has("tiktok") && pub.tiktok_jpg) groups.push({ label: "TikTok", providers: ["tiktok"], text: captionOf(p, "tiktok").text, media: tiktokUrls.slice(0, 35), data: { tiktokData: { privacyOption: "PUBLIC_TO_EVERYONE", autoAddMusic: true, title: (p.headline || p.topic || "").slice(0, 90) } } });
+    if (nets.has("threads")) groups.push({ label: "Threads", providers: ["threads"], text: captionOf(p, "threads").text, media: slideUrls.slice(0, 10), data: { threadsData: {} } });
+    if (nets.has("twitter")) groups.push({ label: "X", providers: ["twitter"], text: captionOf(p, "x").text, media: slideUrls.slice(0, 1), data: { twitterData: { tags: [] } } });
+    // A post goes only to networks it has a caption for (the 15-day warm-up is Instagram/Facebook only).
+    return { when, moved, tiktokOff: nets.has("tiktok") && !pub.tiktok_jpg, groups: groups.filter(g => g.text) };
+  }
+  const plannerUrls = (x, out = []) => { if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) { if (k === "plannerUrl" && typeof v === "string") out.push(v); else plannerUrls(v, out); } return out; };
+  async function schedule(p) {
+    const pl = ui.confirming[p._id]; if (!pl) return;
+    ui.busy[p._id] = true; ui.confirming[p._id] = null; renderMain();
+    const iso = pl.when.toISOString().replace(/\.\d{3}Z$/, "+00:00");
+    const local = fmt(pl.when, "America/Sao_Paulo", { year: "numeric", month: "2-digit", day: "2-digit" }).split("/").reverse().join("-") + "T" + fmt(pl.when, "America/Sao_Paulo", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) + ":00";
+    const done = [], errors = [];
+    for (const g of pl.groups) {
+      const info = { autoPublish: true, descendants: [], draft: false, firstCommentText: "", hasNotReadNotes: false, media: g.media, mediaAltText: [], providers: g.providers.map(n => ({ network: n })), publicationDate: { dateTime: local, timezone: "America/Sao_Paulo" }, shortener: false, smartLinkData: { ids: [] }, text: g.text, ...g.data };
+      try {
+        const r = await mcp.callTool(METRICOOL, "createScheduledPost", { date: iso, blogId: String(pub.brand_id), info: JSON.stringify(info) });
+        const urls = plannerUrls(r && r.payload);
+        g.providers.forEach(n => done.push({ network: n, planner: urls[0] || null }));
+      } catch (e) {
+        errors.push(`${g.label}: ${(e && e.message) || "failed"}`);
+        if (e && ["not_in_manifest", "server_not_connected", "needs_reauth", "approval_required", "blocked_by_policy"].includes(e.code)) break;
+      }
+    }
+    ui.busy[p._id] = false;
+    const patch = done.length
+      ? { status: "scheduled", scheduled: done, scheduled_for: pl.when.toISOString(), decided_at: new Date().toISOString(), decided_by: me || null, schedule_error: errors.length ? errors.join(" · ") : null }
+      : { schedule_error: errors.join(" · ") || "Nothing was scheduled." };
+    await writePost(p, patch, done.length ? `Scheduled on ${done.map(d => d.network).join(", ")}` : "Could not schedule. See the note on the post.");
+  }
+  async function loadBrands() {
+    try {
+      const r = await mcp.callTool(METRICOOL, "getBrandSettings", {});
+      const list = (r && r.payload && r.payload.data) || [];
+      brands = list.map(b => ({ id: b.id, label: b.label || String(b.id), nets: Object.entries(b.networksData || {}).filter(([, v]) => v).map(([k]) => k.replace(/Data$/, "")) }));
+      renderPub();
+    } catch (e) { toast(e && e.code === "server_not_connected" ? "Connect Metricool in Claude first (Settings, Connectors)." : "Could not read Metricool brands."); }
+  }
+
+  // ---------- writes ----------
+  async function writePost(p, patch, okMsg) {
+    if (!db) return toast("Open the desk in Claude to save changes.");
+    try { await db.doc("posts/" + p._id).update(patch); if (okMsg) toast(okMsg); }
+    catch (e) { toast(e && e.code === "invalid_argument" ? "You can view this desk but not change it." : "Could not save. Try again."); }
+  }
+  const decision = s => ({ status: s, decided_at: new Date().toISOString(), decided_by: me || null });
+  async function zipPost(p) {
+    if (!window.JSZip) return toast("The zip helper did not load. Reload the page.");
+    try {
+      const zip = new JSZip();
+      for (const s of p.slides || []) zip.file((s.file || "").split("/").pop() || (s.kind === "story" ? "story-frame.png" : `slide-${String(s.idx).padStart(2, "0")}.png`), await (await fetch("/_blob/" + s.id)).blob());
+      Object.entries(p.captions || {}).forEach(([k, v]) => zip.file(`legenda-${k}.txt`, captionOf(p, k).text || v));
+      await downloads.save({ filename: `aiera-${p.date}-${p.post}.zip`, data: await zip.generateAsync({ type: "blob" }) });
+    } catch (e) { if (!e || e.code !== "declined") toast("Could not prepare the images."); }
+  }
+
+  let lb = null;
+  function openLb(p, i) {
+    closeLb(); const slides = p.slides || [];
+    lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", p.topic || "Slides");
+    const draw = () => { const s = slides[i]; const media = s.type === "video" ? `<video src="/_blob/${h(s.id)}" poster="/_blob/${h(s.poster)}" controls autoplay playsinline style="max-width:100%;max-height:calc(100vh - 80px);margin:auto;display:block;border-radius:6px"></video>` : `<img src="/_blob/${h(s.id)}" alt="slide ${i + 1}">`; lb.innerHTML = `<button aria-label="Previous" data-d="-1">&larr;</button>${media}<button aria-label="Next" data-d="1">&rarr;</button><button class="x" aria-label="Close">CLOSE</button><div class="cnt">${i + 1} / ${slides.length}</div>`; };
+    lb.addEventListener("click", e => { const d = e.target.closest("[data-d]"); if (d) { i = (i + Number(d.dataset.d) + slides.length) % slides.length; draw(); return; } if (e.target.closest(".x") || e.target === lb) closeLb(); });
+    lb._key = e => { if (e.key === "Escape") closeLb(); if (e.key === "ArrowRight") { i = (i + 1) % slides.length; draw(); } if (e.key === "ArrowLeft") { i = (i - 1 + slides.length) % slides.length; draw(); } };
+    document.addEventListener("keydown", lb._key); draw(); document.body.append(lb); lb.querySelector(".x").focus();
+  }
+  function closeLb() { if (!lb) return; document.removeEventListener("keydown", lb._key); lb.remove(); lb = null; }
+
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "airBtn") {
+      const on = !(auto && auto.enabled);
+      try { await db.doc("settings/automation").set({ enabled: on, changed_at: new Date().toISOString(), changed_by: me || null }); toast(on ? "Started. The first edition arrives at 05:30 Israel time." : "Paused. No new editions until you press Start."); }
+      catch (x) { toast("Could not change the automation."); }
+      return;
+    }
+    if (b.id === "loadBrands") return loadBrands();
+    if (b.dataset.flt) { flt = b.dataset.flt; review = null; renderReviewBtn(); renderFilters(); renderStrip(); renderMain(); return; }
+    if (b.dataset.act === "rv-start") return startReview();
+    if (b.dataset.act === "rv-prev") return stepReview(-1);
+    if (b.dataset.act === "rv-next") return stepReview(1);
+    if (b.dataset.act === "rv-exit") return stopReview();
+    if (b.id === "saveNotes") {
+      try { await db.doc("settings/writer").set({ notes: $("#notes").value, updated_at: new Date().toISOString() }); $("#notesState").textContent = "Saved"; } catch (x) { toast("Could not save notes."); }
+      return;
+    }
+    const card = b.closest(".post"), p = card && findPost(card.dataset.id), act = b.dataset.act;
+    if (act === "approve-all") { const todo = allPosts.filter(x => x.status === "pending"); for (const x of todo) await writePost(x, decision("approved")); toast(`Approved ${todo.length} posts`); return; }
+    if (!p) return;
+    if (act === "zoom") openLb(p, Number(b.dataset.i));
+    if (act === "tab") { ui.tab[p._id] = b.dataset.k; ui.editing[p._id] = null; renderMain(); }
+    if (act === "copy") { const t = captionOf(p, b.dataset.k).text; try { await navigator.clipboard.writeText(t); toast("Caption copied"); } catch (x) { const pre = card.querySelector(".cap pre"); if (pre) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press Ctrl+C to copy"); } } }
+    if (act === "edit-cap") { ui.editing[p._id] = b.dataset.k; renderMain(); $(`#ed-${CSS.escape(p._id)}-${b.dataset.k}`)?.focus(); }
+    if (act === "cancel-cap") { ui.editing[p._id] = null; renderMain(); }
+    if (act === "save-cap") { const k = b.dataset.k, v = $(`#ed-${CSS.escape(p._id)}-${k}`).value; ui.editing[p._id] = null; await writePost(p, { captions_edit: { [k]: v } }, "Caption saved"); }
+    if (act === "set") await writePost(p, decision(b.dataset.s), { approved: "Approved", rejected: "Rejected", pending: "Back to waiting" }[b.dataset.s]);
+    if (act === "note") { ui.noting[p._id] = true; renderMain(); $(`#nt-${CSS.escape(p._id)}`)?.focus(); }
+    if (act === "cancel-note") { ui.noting[p._id] = false; renderMain(); }
+    if (act === "send-note") { const t = $(`#nt-${CSS.escape(p._id)}`), note = t.value.trim(); if (!note) return t.focus(); ui.noting[p._id] = false; await writePost(p, { ...decision("changes"), note }, "Sent to the writer. It comes back within the hour (07:20 to 13:20 Israel)."); }
+    if (act === "ask-schedule") { ui.confirming[p._id] = plan(p); renderMain(); }
+    if (act === "cancel-schedule") { ui.confirming[p._id] = null; renderMain(); }
+    if (act === "do-schedule") schedule(p);
+    if (act === "zip") zipPost(p);
+  });
+  document.addEventListener("change", async e => {
+    if (e.target.matches("#checklist input")) { const done = JSON.parse($("#checklist").dataset.state || "{}"); done[e.target.dataset.k] = e.target.checked; try { await db.doc("setup/checklist").set({ done, updated_at: new Date().toISOString() }); } catch (x) { toast("Could not save the checklist."); } }
+    if (e.target.id === "brandPick") {
+      const b = brands.find(x => String(x.id) === e.target.value);
+      try { await db.doc("settings/publishing").set({ ...(pub || {}), brand_id: b ? b.id : null, brand_label: b ? b.label : null, networks: b ? b.nets : [], updated_at: new Date().toISOString() }); toast(b ? `Posts will go to ${b.label}` : "Brand cleared"); }
+      catch (x) { toast("Could not save the brand."); }
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (!review || lb || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest("input, textarea, select"))) return;
+    if (e.key === "ArrowRight") stepReview(1);
+    if (e.key === "ArrowLeft") stepReview(-1);
+  });
+
+  renderAir(); renderChecklist(null); renderPub(); renderFilters();
+  (async () => {
+    [db, user, downloads, mcp] = await Promise.all(["db", "user", "downloads", "mcp"].map(n => claude.use(n)));
+    if (user) { try { me = await user.id(); } catch (e) {} }
+    renderAir(); renderPub();
+    if (!db) { $("#strip").textContent = "Open this page in Claude, signed in, to load the desk."; return; }
+    renderChecklist(null);
+    db.doc("settings/automation").onSnapshot(s => { auto = s.exists ? s.data() : null; renderAir(); });
+    db.doc("settings/publishing").onSnapshot(s => { pub = s.exists ? s.data() : null; renderPub(); renderMain(); });
+    db.doc("setup/checklist").onSnapshot(s => renderChecklist(s.exists ? s.data() : null));
+    db.doc("settings/writer").onSnapshot(s => { const n = $("#notes"); if (s.exists && document.activeElement !== n) n.value = s.data().notes || ""; });
+    db.collection("runs").orderBy("at", "desc").limit(8).onSnapshot(renderRuns);
+    db.collection("posts").onSnapshot(sn => {
+      allPosts = sn.docs.map(d => ({ _id: d.id, ...d.data() }));
+      sched = allPosts.filter(p => p.status === "scheduled");
+      setQueue(allPosts.filter(p => p.status === "pending"));
+      renderFilters(); renderStrip(); renderMain();
+    }, () => toast("Could not load the posts."));
+    renderReviewBtn(); renderFilters(); renderStrip();
+  })();
+})();
+</script>
+
+</body></html>
