@@ -290,7 +290,7 @@
    x = right, y = up, z = distance from the recruit's eye.
    ================================================================ */
 const W = 720, H = 1280;
-const HY = 480, F = 900, CAMH = 1.6;
+const HY = 590, F = 900, CAMH = 1.6;
 const BACKZ = 24;                 // painted hillside backdrop
 const STREET_END = 8.6;           // street ends at the first row of houses
 const STAIRS = { z0: 8.6, z1: 12.6, h: 3.2, hw: 1.05, n: 12 };
@@ -317,7 +317,7 @@ function proj(x, y, z) { const s = F / z; return { x: W / 2 + x * s, y: HY + (CA
 
 /* ---------------- DOM ---------------- */
 const $ = id => document.getElementById(id);
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'); let ctx = cv.getContext('2d');
 const elScore = $('score'), elStreak = $('streak'), elTime = $('timeText'), elTimer = $('timer'), elFill = $('timerFill');
 const elStage = $('stageLbl'), elReload = $('reloadBtn'), elReloadFill = elReload.querySelector('.fill');
 
@@ -404,6 +404,76 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 let uid = 0;
 
 /* ================================================================
+   GENERATED ART (morro-assets/*.webp). Everything falls back to the
+   hand-drawn vector art if an image is missing.
+   ================================================================ */
+const BH = 1.45; // board height (m)
+const ART_META = {
+  suspect: { headX: .467, headY: .11, headR: .098, chestY: .44 },
+  civ_a:   { headX: .452, headY: .11, headR: .105, chestY: .44 },
+  civ_b:   { headX: .476, headY: .11, headR: .105, chestY: .44 },
+};
+const NEAR_ASPECT = { car: 412 / 512, barrels: 477 / 512, sandbags: 2 * 177 / 512, barrier: 244 / 512 };
+const ART = {};
+function loadArt(onDone) {
+  const names = ['sky', 'hill', 'instructor', 'plaster', 'brick', 'car', 'barrels', 'sandbags', 'barrier', 'firingline', 'suspect', 'civ_a', 'civ_b'];
+  let left = names.length;
+  names.forEach(n => {
+    const im = new Image();
+    im.onload = () => { ART[n] = im; buildMask(n, im); if (--left === 0) onDone(); };
+    im.onerror = () => { if (--left === 0) onDone(); };
+    im.src = 'morro-assets/' + n + '.webp';
+  });
+}
+/* small alpha masks for hit-testing the art (needs same-origin; file:// falls back) */
+const MASK = {};
+function buildMask(n, im) {
+  if (!(n in ART_META) && n !== 'hill') return;
+  try {
+    const mw = n === 'hill' ? 180 : 64, mh = Math.round(mw * im.height / im.width);
+    const c = document.createElement('canvas'); c.width = mw; c.height = mh;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, mw, mh);
+    const d = g.getImageData(0, 0, mw, mh).data, a = new Uint8Array(mw * mh);
+    for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    MASK[n] = { w: mw, h: mh, a };
+  } catch (e) { /* tainted canvas: keep vector hit-test */ }
+}
+function boardOf(t) {
+  const key = t.friendly ? t.civArt : 'suspect';
+  const im = ART[key];
+  if (im) {
+    const m = ART_META[key], bw = BH * im.width / im.height;
+    return { img: im, mask: MASK[key], x0: -m.headX * bw, bw, bh: BH,
+      head: { u: 0, v: BH * (1 - m.headY), r: m.headR * BH }, bull: { u: 0, v: BH * (1 - m.chestY), r: .11 } };
+  }
+  const k = BH / 1.72;
+  return { img: null, k, x0: -T_W * k, bw: 2 * T_W * k, bh: BH, head: { u: 0, v: HEAD.v * k, r: HEAD.r * k }, bull: { u: 0, v: BULL.v * k, r: BULL.r } };
+}
+function bodyAt(b, u, v) {
+  if (b.img) {
+    if (!b.mask) return u >= b.x0 + b.bw * .12 && u <= b.x0 + b.bw * .88 && v >= 0 && v <= b.bh * .97 && (v < b.head.v - b.head.r || Math.abs(u) < b.head.r * 1.1);
+    const mx = Math.floor((u - b.x0) / b.bw * b.mask.w), my = Math.floor((1 - v / b.bh) * b.mask.h);
+    if (mx < 0 || my < 0 || mx >= b.mask.w || my >= b.mask.h) return false;
+    return b.mask.a[my * b.mask.w + mx] === 1;
+  }
+  return !!silhouetteHit(u / b.k, v / b.k);
+}
+function zoneHit(t, u, v, margin = 0) {
+  const b = boardOf(t);
+  const z0 = (uu, vv) => {
+    if (!bodyAt(b, uu, vv)) return null;
+    if (Math.hypot(uu - b.bull.u, vv - b.bull.v) < b.bull.r) return 'bull';
+    if (Math.hypot(uu - b.head.u, vv - b.head.v) < b.head.r) return 'head';
+    return 'body';
+  };
+  const z = z0(u, v);
+  if (z || !margin) return z;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (z0(u + Math.cos(a) * margin, v + Math.sin(a) * margin)) return { u: u + Math.cos(a) * margin, v: v + Math.sin(a) * margin }; }
+  return null;
+}
+let hillRidge = null; // world-y of the hill outline per screen column (from the art)
+
+/* ================================================================
    SCENE: a training village built on a hillside
    ================================================================ */
 const HOUSE_DEFS = [
@@ -458,21 +528,21 @@ function buildScene() {
     for (const o of h.holes) {
       const tier = o.t3 ? 3 : h.row === 1 ? 1 : h.row === 2 ? 2 : 3;
       if (o.k === 'win') {
-        points.push({ kind: 'win', row: h.row, tier, x: h.x + o.u, z: tz, clipY: o.v, upRise: o.v - .42, hideRise: o.v - 1.95, busy: 0 });
+        points.push({ kind: 'win', row: h.row, tier, x: h.x + o.u, z: tz, clipY: o.v, upRise: o.v - .3, hideRise: o.v - 1.65, busy: 0 });
       } else {
         const off = (o.slide || .9) * o.hideDir;
-        points.push({ kind: 'door', row: h.row, tier, x: h.x + o.u, xFrom: h.x + o.u + off, z: tz, clipY: o.v, upRise: o.v, busy: 0 });
+        points.push({ kind: 'door', row: h.row, tier, x: h.x + o.u, xFrom: h.x + o.u + off, z: tz, clipY: o.v, upRise: o.v + .5, busy: 0 });
       }
     }
     // rooftop pop-ups
-    points.push({ kind: 'roof', row: h.row, tier: h.row === 1 ? 2 : 3, x: h.x + (h.tank > 0 ? -.55 : .55), z: tz, clipY: h.h - 2.2, upRise: h.h - .42, hideRise: h.h - 2.0, busy: 0 });
+    points.push({ kind: 'roof', row: h.row, tier: h.row === 1 ? 2 : 3, x: h.x + (h.tank > 0 ? -.55 : .55), z: tz, clipY: h.h - 2.2, upRise: h.h - .35, hideRise: h.h - 1.7, busy: 0 });
   }
   // corners into the alley + alley runner (row 1 houses)
   const L = houses[0], R = houses[1];
   const le = L.x + L.w / 2, re = R.x - R.w / 2;
-  points.push({ kind: 'door', row: 1, tier: 2, x: le + .45, xFrom: le - .5, z: L.z + .35, clipY: 0, upRise: 0, busy: 0 });
-  points.push({ kind: 'door', row: 1, tier: 2, x: re - .45, xFrom: re + .5, z: R.z + .35, clipY: 0, upRise: 0, busy: 0 });
-  points.push({ kind: 'run', row: 1, tier: 2, xa: le - .5, xb: re + .5, z: L.z + .9, clipY: 0, upRise: 0, busy: 0 });
+  points.push({ kind: 'door', row: 1, tier: 2, x: le + .45, xFrom: le - .5, z: L.z + .35, clipY: 0, upRise: .5, busy: 0 });
+  points.push({ kind: 'door', row: 1, tier: 2, x: re - .45, xFrom: re + .5, z: R.z + .35, clipY: 0, upRise: .5, busy: 0 });
+  points.push({ kind: 'run', row: 1, tier: 2, xa: le - .5, xb: re + .5, z: L.z + .9, clipY: 0, upRise: .5, busy: 0 });
   return { covers, houses, points };
 }
 
@@ -483,9 +553,10 @@ function setupNearCovers() {
   const types = Object.keys(NEAR_TYPES).sort(() => Math.random() - .5);
   [-0.95, 1.0].forEach((x, i) => {
     const type = types[i], nt = NEAR_TYPES[type];
-    const c = { kind: 'near', type, x: x + rand(-.06, .06), z: NEAR_Z, w: nt.w, h: nt.h, holes: [], splats: [], col: pick(['#2f6fd8', '#d84a2f', '#2fae5a', '#e0a800']) };
+    const h = ART[type] ? Math.max(.75, nt.w * NEAR_ASPECT[type]) : nt.h;
+    const c = { kind: 'near', type, x: x + rand(-.06, .06), z: NEAR_Z, w: nt.w, h, holes: [], splats: [], col: pick(['#2f6fd8', '#d84a2f', '#2fae5a', '#e0a800']) };
     SC.covers.push(c);
-    SC.points.push({ kind: 'pop', row: 0, tier: 1, x: c.x, z: NEAR_Z + .5, clipY: 0, upRise: c.h - .42, hideRise: -1.95, busy: 0, cover: c });
+    SC.points.push({ kind: 'pop', row: 0, tier: 1, x: c.x, z: NEAR_Z + .5, clipY: 0, upRise: c.h - .35, hideRise: -1.6, busy: 0, cover: c });
   });
 }
 
@@ -497,7 +568,10 @@ function groundAt(x, z) {
   }
   return -99;
 }
-function hillY(x) { return 3.5 + 10.5 * Math.exp(-Math.pow(x / 6.2, 2)); }
+function hillY(x) {
+  if (hillRidge) { const sx = Math.round(W / 2 + x * F / BACKZ); return sx < 0 || sx > W ? hillRidge[sx < 0 ? 0 : W] : hillRidge[sx]; }
+  return 3.5 + 10.5 * Math.exp(-Math.pow(x / 6.2, 2));
+}
 
 /* ---------------- State ---------------- */
 let S, mode = 'menu';
@@ -560,7 +634,7 @@ function spawnTarget() {
     id: ++uid, p, row: p.row, x: p.x, z: p.z, clipY: p.clipY, friendly, kind,
     state: 'rise', t: 0, riseDur: kind === 'swing' ? .22 : kind === 'door' ? .2 : .17, fallDur: .2,
     upTime: st.up * rand(.88, 1.12) + p.row * .12,
-    rise: p.upRise, k: 1, appearT: 0, splats: [], hit: false, civStyle: Math.random() < .5 ? 'bag' : 'phone',
+    rise: p.upRise, k: 1, appearT: 0, splats: [], hit: false, civStyle: Math.random() < .5 ? 'bag' : 'phone', civArt: Math.random() < .5 ? 'civ_a' : 'civ_b',
   };
   if (kind === 'pop' || kind === 'win' || kind === 'roof') t.rise = p.hideRise;
   if (kind === 'swing') t.k = 0;
@@ -613,7 +687,7 @@ function updateTargets(dt) {
 }
 
 function tooSlow(t) {
-  const p = proj(t.x, t.rise + 1.9, t.z);
+  const p = proj(t.x, t.rise + BH + .3, t.z);
   floatText(clamp(p.x, 90, W - 90), Math.max(60, p.y - 10), 'TOO SLOW', '#ff6b8b', 34);
   breakStreak();
   say('slow');
@@ -657,11 +731,11 @@ function pickAim(sx, sy) {
     else {
       const t = cd.t; if (p.y < t.clipY) continue;
       const l = toLocal(t, p.x, p.y);
-      if (silhouetteHit(l.u, l.v)) return p;
-      if (silhouetteHit(l.u, l.v, .12)) { // light aim assist
-        const u = clamp(l.u, -T_W * .85, T_W * .85), v = clamp(l.v, .1, 1.62);
-        const y = t.rise + v * t.k;
-        if (y >= t.clipY) return { x: t.x + u, y, z: t.z };
+      if (zoneHit(t, l.u, l.v)) return p;
+      const near = zoneHit(t, l.u, l.v, .1); // light aim assist: pull onto the board
+      if (near) {
+        const y = t.rise + near.v * t.k;
+        if (y >= t.clipY) return { x: t.x + near.u, y, z: t.z };
       }
     }
   }
@@ -740,7 +814,7 @@ function updateBalls(dt) {
         if (!targetVisible(t) || !(p0.z < t.z && p1.z >= t.z)) continue;
         const f = (t.z - p0.z) / dzs, q = at(f);
         if (q.y < t.clipY) continue;
-        const l = toLocal(t, q.x, q.y), zone = silhouetteHit(l.u, l.v);
+        const l = toLocal(t, q.x, q.y), zone = zoneHit(t, l.u, l.v);
         if (zone) consider(f, { kind: 'target', t, zone, l, x: q.x, y: q.y, z: t.z });
       }
       if (p0.z < BACKZ && p1.z >= BACKZ) {
@@ -1009,6 +1083,7 @@ function buildBackdrop() {
   bgCanvas.width = cv.width; bgCanvas.height = cv.height;
   const c = bgCanvas.getContext('2d');
   c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (ART.sky && ART.hill) return buildArtBackdrop(c);
   const g = c.createLinearGradient(0, 0, 0, HY + 40);
   g.addColorStop(0, '#2a2a6e'); g.addColorStop(.35, '#7a3a8c'); g.addColorStop(.7, '#ff7a5c'); g.addColorStop(1, '#ffc46b');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -1068,6 +1143,30 @@ function buildBackdrop() {
   c.fillStyle = hz; c.fillRect(0, 0, W, H);
 }
 
+const HILL_BOX = { x: -190, y: -330, w: 1100 };
+function buildArtBackdrop(c) {
+  const sk = ART.sky, sh = H, sw = sh * sk.width / sk.height;
+  c.drawImage(sk, (W - sw) / 2, 0, sw, sh);
+  const hb = HILL_BOX, hh = hb.w * ART.hill.height / ART.hill.width;
+  c.drawImage(ART.hill, hb.x, hb.y, hb.w, hh);
+  const hz = c.createLinearGradient(0, 0, 0, H);
+  hz.addColorStop(0, 'rgba(255,170,120,0)'); hz.addColorStop(.45, 'rgba(255,170,120,.12)'); hz.addColorStop(1, 'rgba(255,170,120,0)');
+  c.fillStyle = hz; c.fillRect(0, 0, W, H);
+  // ridge line from the alpha mask -> world heights for paint collisions
+  const m = MASK.hill;
+  if (m) {
+    hillRidge = new Float32Array(W + 1);
+    const s = F / BACKZ;
+    for (let sx = 0; sx <= W; sx++) {
+      const mx = Math.floor((sx - hb.x) / hb.w * m.w);
+      let row = m.h;
+      if (mx >= 0 && mx < m.w) for (let y = 0; y < m.h; y++) if (m.a[y * m.w + mx]) { row = y; break; }
+      const sy = hb.y + row / m.h * hh;
+      hillRidge[sx] = CAMH - (sy - HY) / s;
+    }
+  }
+}
+
 function drawStreet() {
   const top = proj(0, 0, STREET_END).y;
   const g = ctx.createLinearGradient(0, top, 0, H);
@@ -1096,7 +1195,7 @@ function drawStreet() {
   ctx.strokeStyle = '#55493f'; ctx.lineWidth = 3; ctx.stroke();
   ctx.restore();
   // painted firing line
-  const fz = 2.9, fy = proj(0, 0, fz).y, fs = F / fz;
+  const fz = 3.5, fy = proj(0, 0, fz).y, fs = F / fz;
   ctx.fillStyle = '#ffd21f'; ctx.fillRect(0, fy - .04 * fs * CAMH / fz, W, .08 * fs * CAMH / fz);
   ctx.save(); ctx.translate(W / 2, fy + 34); ctx.scale(1, .42);
   ctx.font = '54px "Lilita One", Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1210,6 +1309,18 @@ function drawInterior(ic) {
   }
 }
 
+let _pt = null;
+function texPatterns() {
+  if (_pt || !ART.plaster || !ART.brick) return _pt;
+  try {
+    const pl = ctx.createPattern(ART.plaster, 'repeat'), br = ctx.createPattern(ART.brick, 'repeat');
+    pl.setTransform(new DOMMatrix().scale(2.4 / ART.plaster.width));
+    br.setTransform(new DOMMatrix().scale(1.3 / ART.brick.width));
+    _pt = { plaster: pl, brick: br };
+  } catch (e) { _pt = null; }
+  return _pt;
+}
+
 function facadePath(h) {
   const hw = h.w / 2;
   ctx.beginPath(); ctx.rect(-hw, 0, h.w, h.h);
@@ -1242,8 +1353,16 @@ function drawFacade(h) {
   const pg = ctx.createLinearGradient(0, h.base, 0, h.h);
   pg.addColorStop(0, shade(h.col, .86)); pg.addColorStop(1, shade(h.col, 1.08));
   ctx.fillStyle = pg; ctx.fillRect(-hw, h.base, h.w, h.h - h.base);
+  const PT = texPatterns();
+  if (PT) {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = PT.plaster; ctx.fillRect(-hw, h.base, h.w, h.h - h.base);
+    ctx.globalCompositeOperation = 'source-over';
+    if (h.base > 0) { ctx.fillStyle = PT.brick; ctx.fillRect(-hw, 0, h.w, h.base); ctx.fillStyle = 'rgba(30,20,20,.25)'; ctx.fillRect(-hw, 0, h.w, h.base); }
+  }
   // exposed brick
   for (const b of h.bricks) {
+    if (PT) { ctx.fillStyle = PT.brick; ctx.fillRect(b.u, b.v, b.w, b.h); ctx.strokeStyle = shade(h.col, .7); ctx.lineWidth = lw; ctx.strokeRect(b.u, b.v, b.w, b.h); continue; }
     ctx.fillStyle = '#b5533a'; ctx.fillRect(b.u, b.v, b.w, b.h);
     ctx.strokeStyle = 'rgba(70,25,15,.55)'; ctx.lineWidth = lw * .6;
     for (let y = b.v + .09, r = 0; y < b.v + b.h; y += .09, r++) {
@@ -1306,7 +1425,13 @@ function drawNear(c) {
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(s, -s);
   // contact shadow
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-hw - .05, -.03, c.w + .1, .06);
-  if (c.type === 'car') {
+  const art = ART[c.type];
+  if (art) {
+    ctx.save(); ctx.scale(1, -1);
+    if (c.type === 'sandbags') { ctx.drawImage(art, -hw, -c.h, c.w, c.h / 2 + .04); ctx.drawImage(art, -hw, -c.h / 2, c.w, c.h / 2); }
+    else ctx.drawImage(art, -hw, -c.h, c.w, c.h);
+    ctx.restore();
+  } else if (c.type === 'car') {
     // rear view of a boxy hatchback
     ctx.fillStyle = shade(c.col, .9);
     ctx.beginPath(); ctx.moveTo(-hw, .25); ctx.lineTo(-hw, .75); ctx.quadraticCurveTo(-hw, .82, -hw + .12, .82);
@@ -1405,6 +1530,11 @@ function drawTarget(t) {
   ctx.beginPath(); ctx.rect(f.x - 2 * s, -50, 4 * s, clipSy + 50); ctx.clip();
   ctx.translate(f.x, f.y - t.rise * s); ctx.scale(s, -s * t.k);
   const lw = 2.2 / s;
+  const bd = boardOf(t);
+  // wooden stake the board is mounted on
+  ctx.fillStyle = '#6b4a2a'; ctx.fillRect(-.035, -3, .07, 3.05);
+  if (bd.img) { drawArtBoard(t, bd, s, lw); ctx.restore(); drawCivTag(t, s, clipSy); return; }
+  ctx.scale(bd.k, bd.k);
   if (t.friendly) {
     // civilian board: arm holding a bag or phone
     ctx.fillStyle = '#9fd3ff';
@@ -1460,6 +1590,53 @@ function drawTarget(t) {
   }
 }
 
+const splatCv = document.createElement('canvas'), splatCtx = splatCv.getContext('2d');
+function drawArtBoard(t, b, s, lw) {
+  ctx.save(); ctx.scale(1, -1);
+  ctx.drawImage(b.img, b.x0, -b.bh, b.bw, b.bh);
+  ctx.restore();
+  if (!t.friendly) {
+    // stapled-on scoring rings
+    const { u, v, r } = b.bull;
+    ctx.globalAlpha = .85;
+    ctx.beginPath(); ctx.arc(u, v, r * 2.1, 0, Math.PI * 2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw * 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(u, v, r * 1.45, 0, Math.PI * 2); ctx.strokeStyle = '#d62828'; ctx.lineWidth = lw * 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(u, v, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(u, v, r * .55, 0, Math.PI * 2); ctx.fillStyle = '#d62828'; ctx.fill();
+    ctx.globalAlpha = 1;
+    if (t.state === 'up' && t.kind !== 'run') {
+      const left = 1 - t.t / t.upTime;
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-.24, b.bh + .05, .48, .06);
+      ctx.fillStyle = left < .35 ? '#ff4d6d' : '#1fd65f';
+      ctx.fillRect(-.23, b.bh + .06, .46 * left, .04);
+    }
+  }
+  if (t.splats.length) {
+    // paint lands only on the cardboard: draw splats offscreen, mask by the art's alpha
+    const px = clamp(Math.ceil(b.bh * s * scale * dpr), 32, 320), cw = Math.ceil(px * b.bw / b.bh);
+    if (splatCv.width !== cw || splatCv.height !== px) { splatCv.width = cw; splatCv.height = px; }
+    const c = splatCtx;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cw, px);
+    c.setTransform(cw / b.bw, 0, 0, -px / b.bh, -b.x0 * cw / b.bw, px);
+    const keep = ctx; ctx = c;
+    for (const sp of t.splats) { ctx.save(); ctx.translate(sp.u, sp.v); drawSplat(sp.sh, true, sp.v); ctx.restore(); }
+    ctx = keep;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-in';
+    c.drawImage(b.img, 0, 0, cw, px);
+    c.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.scale(1, -1); ctx.drawImage(splatCv, b.x0, -b.bh, b.bw, b.bh); ctx.restore();
+  }
+}
+function drawCivTag(t, s, clipSy) {
+  if (!t.friendly || t.k < .5) return;
+  const lp = proj(t.x, t.rise + .16 * t.k, t.z);
+  if (lp.y > clipSy) return;
+  const fs = Math.max(10, Math.round(.13 * s)), w = fs * 3.4, h = fs * 1.35;
+  ctx.fillStyle = '#1e4f8a'; ctx.beginPath(); roundRectScreen(lp.x - w / 2, lp.y - h / 2, w, h, h * .3); ctx.fill();
+  ctx.font = fs + 'px "Lilita One", Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff'; ctx.fillText('CIVIL', lp.x, lp.y + 1);
+}
+
 function drawBall(b) {
   const wob = Math.sin(b.t * 28 + b.wob) * b.wobA * Math.sin(Math.PI * clamp(b.t / b.T, 0, 1));
   const p = proj(b.x + wob, b.y, b.z);
@@ -1487,7 +1664,12 @@ function drawFiringLineAndGun() {
   const g = S.gun, top = COUNTER_Y;
   // sandbag wall
   ctx.fillStyle = '#5c4a30'; ctx.fillRect(0, top + 20, W, H - top);
-  const rows = [[top - 18, 92, 0], [top + 40, 96, 46], [top + 100, 100, 0], [top + 160, 100, 50]];
+  if (ART.firingline) {
+    const fh = (W + 40) * ART.firingline.height / ART.firingline.width;
+    ctx.drawImage(ART.firingline, -20, top - 30, W + 40, fh);
+    if (top - 30 + fh < H) { ctx.drawImage(ART.firingline, 30, top - 30 + fh * .55, W + 40, fh); }
+  }
+  const rows = ART.firingline ? [] : [[top - 18, 92, 0], [top + 40, 96, 46], [top + 100, 100, 0], [top + 160, 100, 50]];
   for (const [y, bw, off] of rows) {
     for (let x = -off; x < W + bw; x += bw - 6) {
       ctx.beginPath(); roundRectScreen(x, y, bw, 66, 30);
@@ -1547,6 +1729,13 @@ function roundRectScreen(x, y, w, h, r) {
 
 /* drill instructor portrait (generic, drawn) */
 function drawInstructor(c, x, y, r) {
+  if (ART.instructor) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip();
+    c.drawImage(ART.instructor, x - r * 1.05, y - r * .95, r * 2.1, r * 2.1);
+    c.restore();
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.strokeStyle = '#ffd21f'; c.lineWidth = Math.max(2, r * .08); c.stroke();
+    return;
+  }
   c.save(); c.translate(x, y); c.scale(r / 50, r / 50);
   c.beginPath(); c.arc(0, 0, 50, 0, Math.PI * 2); c.fillStyle = '#2b5d3a'; c.fill();
   c.save(); c.clip();
@@ -1566,7 +1755,8 @@ function drawInstructor(c, x, y, r) {
   c.beginPath(); c.arc(0, 0, 50, 0, Math.PI * 2); c.strokeStyle = '#ffd21f'; c.lineWidth = 4; c.stroke();
   c.restore();
 }
-document.querySelectorAll('canvas.avatar').forEach(a => drawInstructor(a.getContext('2d'), 64, 64, 60));
+function paintAvatars() { document.querySelectorAll('canvas.avatar').forEach(a => { const g = a.getContext('2d'); g.clearRect(0, 0, 128, 128); drawInstructor(g, 64, 64, 60); }); }
+paintAvatars();
 
 function drawCrosshair(x, y, a, col = '#ffffff') {
   ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 3;
@@ -1713,13 +1903,14 @@ function loop(t) {
 }
 SC = buildScene();
 resize();
+loadArt(() => { _pt = null; paintAvatars(); resize(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
 
 window.__nsr = {
   get S() { return S; }, get mode() { return mode; }, get SC() { return SC; }, proj, W, H,
   toClient(x, y) { const r = cv.getBoundingClientRect(); return { x: r.left + x / W * r.width, y: r.top + y / H * r.height }; },
-  bullOf(t) { return proj(t.x, t.rise + BULL.v * t.k, t.z); },
+  bullOf(t) { return proj(t.x, t.rise + boardOf(t).bull.v * t.k, t.z); }, get ART() { return Object.keys(ART); }, get MASK() { return Object.keys(MASK); },
 };
 })();
 </script>
