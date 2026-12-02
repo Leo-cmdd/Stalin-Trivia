@@ -73,3 +73,15 @@ The template the owner asked for (evolving.ai style):
 - `make_video.py`: cuts the official footage with ffmpeg into the cover videos (1080x1350) and Reels (1080x1920).
 
 Official media must come from the companies' own sites. The cloud environment allows these hosts: openai.com, cdn.openai.com, images.ctfassets.net, videos.ctfassets.net, blog.google, deepmind.google, storage.googleapis.com, lh3.googleusercontent.com, www-cdn.anthropic.com, higgsfield.ai, nvidianews.nvidia.com, iprsoftwaremedia.com, techcrunch.com, olhardigital.com.br, orangutanbb.com.br, static.metricool.com.
+
+### Sound rule
+Every video has sound: the clip's own sound where the official footage has it (MAGI-2 scenes, Genie 4 Reel),
+otherwise a Portuguese voice-over with brand names in English. Google's demo clips keep their own sound quietly
+under the voice.
+
+- `aiera-template/voice.py` makes the voice-overs with Kokoro (local model, voice `pf_dora`). Brand names in
+  `{braces}` are pronounced in English with the same voice. Model files come from
+  `huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX` (`onnx/model.onnx`, `voices/pf_dora.bin`).
+- Edge TTS (used by the old local pipeline) does not work in the cloud sessions: it needs a WebSocket, which the
+  session proxy does not support. It still works on the owner's PC.
+- `make_video.py` loops a clip when the narration is longer, and normalizes loudness.
