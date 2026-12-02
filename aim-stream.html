@@ -67,17 +67,21 @@
   .iconBtn { width: 40px; display: grid; place-items: center; cursor: pointer; }
   .iconBtn svg { width: 20px; height: 20px; }
 
-  #stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-  .st {
-    border: 1px solid var(--line-dim); border-radius: 9px; padding: 5px 7px 6px;
-    background: rgba(26, 12, 68, .75);
+  #cvWrap { position: relative; }
+  #params {
+    position: absolute; left: 8px; top: 8px;
+    padding: 6px 10px 4px;
+    background: rgba(8, 3, 26, .74);
+    border: 1px solid rgba(61, 240, 255, .6); border-radius: 10px;
+    box-shadow: 0 0 12px rgba(61, 240, 255, .35), inset 0 0 8px rgba(61, 240, 255, .15);
+    pointer-events: none;
   }
-  .st .k { font-size: 9.5px; font-weight: 900; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
-  .st .k b { color: #fff; }
-  .seg { display: flex; gap: 2px; margin-top: 4px; }
-  .seg i { flex: 1; height: 7px; border-radius: 2px; background: rgba(255, 255, 255, .1); }
-  .seg i.on { background: var(--c); box-shadow: 0 0 6px var(--c); }
-
+  #params.flash { animation: pflash .9s ease 2; }
+  @keyframes pflash { 50% { box-shadow: 0 0 26px rgba(255, 233, 74, .9); border-color: #ffe94a; } }
+  .pr { margin-bottom: 4px; }
+  .pr .n { font-size: 12.5px; font-weight: 700; color: #fff; }
+  .pr .v { font-family: 'Lilita One', Rubik, sans-serif; font-size: 15px; color: var(--yellow); text-shadow: 0 0 8px rgba(255, 233, 74, .7); margin-left: 3px; }
+  .pr .m { font-size: 9.5px; font-weight: 700; color: #b7a6e6; letter-spacing: .3px; margin-top: -1px; }
   #stage { flex: 1; min-height: 0; display: grid; place-items: center; margin: 8px 0; }
   #cv {
     display: block;
@@ -197,13 +201,7 @@
     <button id="muteBtn" class="pill iconBtn" aria-label="Sound"></button>
   </div>
 
-  <div id="stats">
-    <div class="st" style="--c:#3df0ff"><div class="k">Concentr. <b id="vC">7</b></div><div class="seg" id="sC"></div></div>
-    <div class="st" style="--c:#3dffa0"><div class="k">Disposition <b id="vD">7</b></div><div class="seg" id="sD"></div></div>
-    <div class="st" style="--c:#ffe94a"><div class="k">Pressure <b id="vP">4</b></div><div class="seg" id="sP"></div></div>
-  </div>
-
-  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="stage"><div id="cvWrap"><canvas id="cv"></canvas><div id="params"></div></div></div>
 
   <div id="bottom">
     <div id="pat" class="pill"><div id="patFill"></div><span>PATIENCE</span><span id="patTxt">100%</span></div>
@@ -216,8 +214,8 @@
       <div class="logo">PEE<br><span>PRESSURE</span></div>
       <div class="tag">Five places. One bladder. Zero aim.</div>
       <ul class="rules">
-        <li><span class="ic">🎯</span><span>The <b>aim arrow wobbles</b> on its own. Watch it swing.</span></li>
-        <li><span class="ic">🟢</span><span>Tap <b>GO</b> to start the stream, <b>STOP</b> to cut it. Time it so the arc lands in the target.</span></li>
+        <li><span class="ic">🎯</span><span>The <b>aim wobbles</b> on its own. Check each level's <b>Concentration, Disposition, Pressure</b>.</span></li>
+        <li><span class="ic">🟢</span><span>Tap <b>GO</b> to start the stream, <b>STOP</b> to cut it. The <b>dotted arc</b> shows where it lands: <b>green</b> = on target.</span></li>
         <li><span class="ic">💦</span><span>Fill the target's meter. Every splash on the floor drains <b>Patience</b>.</span></li>
         <li><span class="ic">❤️</span><span>Run out of patience or <b>splash yourself</b> and you lose a life. 3 lives per level.</span></li>
       </ul>
@@ -279,59 +277,63 @@ const W = 400, H = 600;
 const GRAV = 900;              // px/s²
 const STEP = 1 / 120;          // physics sub-step
 const EMIT_RATE = 30;          // droplets per second
-const MISS_COST = 1.2;         // patience lost per missed droplet
+const INTRO = 3.2;              // seconds the level intro card stays (any GO skips it)
 const SELF_GRACE = 0.28;       // droplets younger than this can't hit the figure
 
-// aim: base angle (deg above horizontal, toward +x), speed (px/s), amp (deg wobble), pamp (power wobble ratio)
-// drain: patience lost per second just waiting
+/* The three level parameters shown top-left (like the original clip). They DRIVE the tuning:
+   CONCENTRATION (conc)  higher = steadier aim  -> wobble angle 12/conc deg, wobble speed .5 + .5/conc
+   PRESSURE      (pres)  stream force           -> launch speed 300 + 60 * pres px/s
+   DISPOSITION   (disp)  calm / bladder urgency -> patience drain per second and per splash
+   base = aim centre angle (deg above horizontal), calibrated so the centre of the wobble lands in the target.
+   preview = how much of the dotted trajectory arc is shown (1 = all, with landing marker) */
 const LEVELS = [
   {
-    key: 'bath', name: 'THE LOO', hint: 'Hit GO when the arrow points at the bowl',
+    key: 'bath', name: 'THE LOO', hint: 'Tap GO when the dotted arc turns green!',
     ground: 520, fig: { x: 92, pose: 'stand' },
-    aim: { base: 26, speed: 530, amp: 12, pamp: .05 }, drain: 1.6,
-    target: { kind: 'bowl', cx: 300, cy: 452, rx: 31, ry: 9, body: [-27, 7, 27, 68] },
-    solids: [[327, 392, 337, 450], [337, 378, 364, 452], [392, 0, 400, 600]],
-    need: 90,
+    conc: 3.0, disp: 8, pres: 4, base: 0, preview: 1,
+    target: { kind: 'bowl', cx: 300, cy: 452, rx: 40, ry: 10, body: [-36, 7, 36, 68] },
+    solids: [[336, 392, 346, 450], [346, 378, 374, 452], [392, 0, 400, 600]],
+    need: 50,
   },
   {
     key: 'forest', name: 'MIDNIGHT BUSH', hint: 'Arc it up onto the bush on the stump',
     ground: 540, fig: { x: 70, pose: 'stand' },
-    aim: { base: 48, speed: 680, amp: 13, pamp: .055 }, drain: 2.0,
-    target: { kind: 'bush', cx: 318, cy: 346, rx: 44, ry: 22, any: true },
+    conc: 1.8, disp: 6, pres: 6, base: 0, preview: 1,
+    target: { kind: 'bush', cx: 318, cy: 346, rx: 48, ry: 24, any: true },
     solids: [[262, 362, 374, 540]],
-    need: 100,
+    need: 60,
   },
   {
     key: 'cliff', name: 'SKY HIGH', hint: 'Lying down? Aim almost straight up!',
     ground: 560, fig: { x: 100, pose: 'lie' },
-    aim: { base: 79, speed: 790, amp: 10, pamp: .045 }, drain: 2.2,
-    target: { kind: 'bush', cx: 238, cy: 250, rx: 36, ry: 19, any: true },
+    conc: 1.3, disp: 5, pres: 8, base: 0, preview: 1,
+    target: { kind: 'bush', cx: 238, cy: 250, rx: 40, ry: 21, any: true },
     solids: [[205, 266, 400, 560]],
-    need: 100,
+    need: 65,
   },
   {
-    key: 'alley', name: 'OVER THE FENCE', hint: 'Loop it over the fence into the bin',
+    key: 'alley', name: 'OVER THE FENCE', hint: 'The aim line fades early now. Loop it into the bin!',
     ground: 540, fig: { x: 62, pose: 'stand' },
-    aim: { base: 71, speed: 650, amp: 11, pamp: .05 }, drain: 2.3,
-    target: { kind: 'bin', cx: 302, cy: 452, rx: 33, ry: 9, body: [-30, 6, 30, 88] },
-    solids: [[176, 318, 196, 540], [336, 392, 344, 452], [392, 0, 400, 600]],
-    need: 110,
+    conc: 1.0, disp: 4, pres: 6, base: 0, preview: .6,
+    target: { kind: 'bin', cx: 302, cy: 452, rx: 37, ry: 9, body: [-34, 6, 34, 88] },
+    solids: [[176, 318, 196, 540], [340, 392, 348, 452], [392, 0, 400, 600]],
+    need: 75,
   },
   {
     key: 'roof', name: 'WINDY ROOFTOP', hint: 'Moving bucket + headwind. Good luck!',
     ground: 540, fig: { x: 62, pose: 'stand' },
-    aim: { base: 35, speed: 520, amp: 15, pamp: .05 }, drain: 2.5,
-    target: { kind: 'bucket', cx: 280, cy: 478, rx: 27, ry: 8, body: [-23, 5, 23, 62], move: { amp: 48, spd: .85 } },
+    conc: 0.8, disp: 3, pres: 4, base: 0, preview: .6,
+    target: { kind: 'bucket', cx: 280, cy: 478, rx: 29, ry: 8, body: [-25, 5, 25, 62], move: { amp: 48, spd: .7 } },
     solids: [],
     wind: -150,
-    need: 120,
+    need: 85,
   },
 ];
-// Displayed stats are derived from the real tuning so they always mean something.
-LEVELS.forEach(L => {
-  L.C = clamp(Math.round(11 - L.aim.amp / 1.9), 1, 10);
-  L.D = clamp(Math.round(11 - L.drain * 2.4), 1, 10);
-  L.P = clamp(Math.round(L.aim.speed / 92), 1, 10);
+const BASES = [25, 66, 80, 71.5, 31];
+LEVELS.forEach((L, i) => {
+  L.aim = { base: L.base || BASES[i], speed: 300 + 60 * L.pres, amp: 12 / L.conc, ws: .5 + .5 / L.conc, pamp: .02 + .03 / L.conc };
+  L.drain = .22 * (10 - L.disp);
+  L.missCost = .2 + .12 * (10 - L.disp);
 });
 
 /* ---------------- DOM ---------------- */
@@ -414,8 +416,9 @@ paintMute();
 /* ---------------- Level physics (shared by game + predictor) ---------------- */
 function aimAt(L, t) {
   const a = L.aim;
-  const ang = a.base + a.amp * (.62 * Math.sin(1.45 * t) + .38 * Math.sin(2.55 * t + 1.3));
-  const pw = 1 + a.pamp * Math.sin(1.15 * t + .4);
+  const w = a.ws * t;
+  const ang = a.base + a.amp * (.62 * Math.sin(1.45 * w) + .38 * Math.sin(2.55 * w + 1.3));
+  const pw = 1 + a.pamp * Math.sin(1.15 * w + .4);
   return { ang, pw, speed: a.speed * pw };
 }
 function windAt(L, t) { return L.wind ? L.wind * (.7 + .3 * Math.sin(t * .9)) : 0; }
@@ -460,8 +463,8 @@ let run = { score: 0, stars: [], acc: [] };
 
 function newLevelState() {
   return {
-    t: rand(4, 40), introT: 2.2, flowing: false, emitAcc: 0, hapT: 0,
-    drops: [], parts: [], pops: [], ripples: [],
+    t: rand(4, 40), introT: INTRO, flowing: false, emitAcc: 0, hapT: 0,
+    drops: [], path: [], pathRes: 'out', parts: [], pops: [], ripples: [],
     fill: 0, shown: 0, hits: 0, misses: 0, lives: 3, livesLost: 0, patience: 100,
     shake: 0, selfCD: 0, missPopT: 0, milestone: 0, wonT: 0, hitGlow: 0, ouchT: 0, wind: [],
   };
@@ -473,15 +476,21 @@ function startLevel(i) {
   mode = 'play';
   $('lvlNum').textContent = 'LV ' + (i + 1);
   $('lvlName').textContent = L.name;
-  setSeg('C', L.C); setSeg('D', L.D); setSeg('P', L.P);
+  setParams();
   ['startOv', 'winOv', 'failOv', 'endOv'].forEach(id => $(id).classList.remove('show'));
   buildBg();
   paintLives(); setFlow(false);
   goBtn.disabled = false;
 }
-function setSeg(k, v) {
-  $('v' + k).textContent = v;
-  $('s' + k).innerHTML = Array.from({ length: 10 }, (_, j) => '<i' + (j < v ? ' class="on"' : '') + '></i>').join('');
+const PARAMS = [
+  ['Concentration', 'conc', 'steady aim · less wobble', v => v.toFixed(1)],
+  ['Disposition', 'disp', 'calm bladder · slow patience drain', v => String(Math.round(v))],
+  ['Pressure', 'pres', 'stream power · range', v => String(Math.round(v))],
+];
+function setParams() {
+  const el = $('params');
+  el.innerHTML = PARAMS.map(p => '<div class="pr"><div class="n">' + p[0] + ':<span class="v">' + p[3](L[p[1]]) + '</span></div><div class="m">' + p[2] + '</div></div>').join('');
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
 function paintLives() { $('lives').innerHTML = [0, 1, 2].map(j => HEART.replace('<svg', '<svg' + (j >= S.lives ? ' class="off"' : ''))).join(''); }
 
@@ -527,7 +536,7 @@ function onMiss(d, silent) {
   if (!silent) { splash(d.x, d.y, '#ffe94a', 4); Snd.splash(); }
   if (mode !== 'play') return;
   S.misses++;
-  S.patience -= MISS_COST;
+  S.patience -= L.missCost;
   if (!silent && S.missPopT <= 0 && Math.random() < .5) {
     S.missPopT = .9;
     popup(d.x, d.y - 20, pick(['SPLASH!', 'MISS!', 'OOPS!', 'YIKES!', 'MOP IT!']), '#ff6b8a', 20);
@@ -611,6 +620,22 @@ function showMenu() {
   if (S) setFlow(false);
 }
 
+/* ---------------- Trajectory preview ---------------- */
+function computePath() {
+  const e = emitterOf(L), a = aimAt(L, S.t);
+  const d = { x: e.x, y: e.y, vx: Math.cos(a.ang * D2R) * a.speed, vy: -Math.sin(a.ang * D2R) * a.speed, age: 0 };
+  const pts = [[d.x, d.y]];
+  let t = S.t, res = 'out';
+  for (let i = 0; i < 900; i++) {
+    t += STEP;
+    const r = stepDrop(L, d, STEP, t, figC);
+    if (r) { res = r; break; }
+    if (i % 3 === 2) pts.push([d.x, d.y]);
+  }
+  pts.push([d.x, d.y]);
+  S.path = pts; S.pathRes = res;
+}
+
 /* ---------------- Update ---------------- */
 function update(dt) {
   if (!S) return;
@@ -621,6 +646,7 @@ function update(dt) {
   S.hitGlow = Math.max(0, S.hitGlow - dt * 3);
   S.shake = Math.max(0, S.shake - dt * 40);
 
+  if (live) computePath();
   if (live) {
     const a = aimAt(L, S.t);
     if (S.flowing) {
@@ -721,15 +747,15 @@ function buildBg() {
     c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 3; c.beginPath(); c.moveTo(60, 215); c.lineTo(85, 240); c.moveTo(60, 240); c.lineTo(100, 280); c.stroke();
     // toilet: tank + lid (static), bowl body
     const T = L.target;
-    neonStroke(c, '#3df0ff', 3, k => rr(k, 337, 378, 27, 74, 6));
-    neonStroke(c, '#3df0ff', 3, k => rr(k, 326, 392, 11, 60, 5));
-    neonStroke(c, '#3df0ff', 3, k => { k.moveTo(T.cx - 31, T.cy); k.bezierCurveTo(T.cx - 30, T.cy + 40, T.cx - 12, T.cy + 46, T.cx - 12, T.cy + 52); k.lineTo(T.cx - 16, g); k.moveTo(T.cx + 31, T.cy); k.bezierCurveTo(T.cx + 30, T.cy + 40, T.cx + 12, T.cy + 46, T.cx + 12, T.cy + 52); k.lineTo(T.cx + 16, g); });
-    c.fillStyle = 'rgba(61,240,255,.08)'; c.fillRect(T.cx - 26, T.cy + 4, 52, 40);
-    neonStroke(c, '#3df0ff', 2, k => { k.moveTo(347, 392); k.lineTo(356, 392); }, 8);
+    neonStroke(c, '#3df0ff', 3, k => rr(k, 346, 378, 28, 74, 6));
+    neonStroke(c, '#3df0ff', 3, k => rr(k, 336, 392, 10, 58, 5));
+    neonStroke(c, '#3df0ff', 3, k => { k.moveTo(T.cx - T.rx, T.cy); k.bezierCurveTo(T.cx - T.rx + 1, T.cy + 40, T.cx - 12, T.cy + 46, T.cx - 12, T.cy + 52); k.lineTo(T.cx - 16, g); k.moveTo(T.cx + T.rx, T.cy); k.bezierCurveTo(T.cx + T.rx - 1, T.cy + 40, T.cx + 12, T.cy + 46, T.cx + 12, T.cy + 52); k.lineTo(T.cx + 16, g); });
+    c.fillStyle = 'rgba(61,240,255,.08)'; c.fillRect(T.cx - T.rx + 5, T.cy + 4, (T.rx - 5) * 2, 40);
+    neonStroke(c, '#3df0ff', 2, k => { k.moveTo(356, 392); k.lineTo(365, 392); }, 8);
   } else if (L.key === 'forest' || L.key === 'cliff') {
     sky('#060a26', L.key === 'cliff' ? '#2a0a44' : '#0f1c40');
     stars(70);
-    c.save(); c.fillStyle = '#fff6c8'; c.shadowColor = '#ffe94a'; c.shadowBlur = 40; c.beginPath(); c.arc(L.key === 'cliff' ? 90 : 330, 80, 26, 0, 7); c.fill(); c.restore();
+    c.save(); c.fillStyle = '#fff6c8'; c.shadowColor = '#ffe94a'; c.shadowBlur = 40; c.beginPath(); c.arc(L.key === 'cliff' ? 340 : 330, 80, 26, 0, 7); c.fill(); c.restore();
     // pine silhouettes
     for (let i = 0; i < 9; i++) {
       const x = i * 52 + R() * 20 - 10, h = 90 + R() * 80, base = g;
@@ -763,8 +789,8 @@ function buildBg() {
       c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
       for (let x = (r % 2) * 24; x < W; x += 48) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 22); c.stroke(); }
     }
-    c.save(); c.font = '28px "Lilita One", Rubik'; c.textAlign = 'center'; c.fillStyle = '#9af6ff'; c.shadowColor = '#3df0ff'; c.shadowBlur = 18; c.fillText('OPEN 24/7', 290, 120); c.restore();
-    neonStroke(c, '#ff3dc8', 2.5, k => rr(k, 218, 88, 144, 46, 10));
+    c.save(); c.font = '28px "Lilita One", Rubik'; c.textAlign = 'center'; c.fillStyle = '#9af6ff'; c.shadowColor = '#3df0ff'; c.shadowBlur = 18; c.fillText('OPEN 24/7', 290, 200); c.restore();
+    neonStroke(c, '#ff3dc8', 2.5, k => rr(k, 218, 168, 144, 46, 10));
     groundFill('#0c0518'); groundLine('#ff3dc8');
     // puddles
     c.fillStyle = 'rgba(61,240,255,.12)'; c.beginPath(); c.ellipse(120, g + 22, 40, 6, 0, 0, 7); c.fill();
@@ -775,10 +801,10 @@ function buildBg() {
     neonStroke(c, '#ff9a3d', 2, k => { k.moveTo(f[0] - 30, f[1] + 60); k.lineTo(f[2] + 30, f[1] + 60); k.moveTo(f[0] - 30, g - 50); k.lineTo(f[2] + 30, g - 50); }, 8);
     // bin + open lid
     const T = L.target;
-    c.fillStyle = 'rgba(61,255,160,.07)'; c.fillRect(T.cx - 28, T.cy + 6, 56, g - T.cy - 6);
-    neonStroke(c, '#3dffa0', 3, k => { k.moveTo(T.cx - 32, T.cy); k.lineTo(T.cx - 26, g); k.lineTo(T.cx + 26, g); k.lineTo(T.cx + 32, T.cy); });
+    c.fillStyle = 'rgba(61,255,160,.07)'; c.fillRect(T.cx - T.rx + 4, T.cy + 6, (T.rx - 4) * 2, g - T.cy - 6);
+    neonStroke(c, '#3dffa0', 3, k => { k.moveTo(T.cx - T.rx, T.cy); k.lineTo(T.cx - T.rx + 6, g); k.lineTo(T.cx + T.rx - 6, g); k.lineTo(T.cx + T.rx, T.cy); });
     neonStroke(c, '#3dffa0', 1.5, k => { for (let i = -14; i <= 14; i += 14) { k.moveTo(T.cx + i, T.cy + 16); k.lineTo(T.cx + i * .9, g - 10); } }, 6);
-    neonStroke(c, '#3dffa0', 3, k => rr(k, 336, 392, 8, 60, 3));
+    neonStroke(c, '#3dffa0', 3, k => rr(k, 340, 392, 8, 60, 3));
   } else {
     // rooftop: synthwave sun + skyline
     sky('#12052e', '#3a0a4a');
@@ -848,6 +874,13 @@ function drawTarget(c) {
       c.beginPath(); c.ellipse(x + clamp(r.x, -T.rx * .7, T.rx * .7), y, 4 + r.t * 30, 1.5 + r.t * 6, 0, 0, 7); c.stroke(); c.restore();
     }
   }
+  // green "on target" ring when the full preview lands inside
+  if (mode === 'play' && L.preview >= 1 && S.pathRes === 'hit') {
+    const p = .5 + .5 * Math.sin(S.t * 10);
+    c.save(); c.globalAlpha = .55 + p * .45;
+    neonStroke(c, '#3dff8a', 3, k => k.ellipse(x, y, T.rx + 9 + p * 3, T.ry + 8 + p * 2, 0, 0, 7), 18);
+    c.restore();
+  }
   // fill meter above the target
   const mw = 70, mh = 10, my = y - (T.kind === 'bush' ? 52 : T.kind === 'bucket' ? 48 : 40);
   c.save();
@@ -909,6 +942,34 @@ function drawFigure(c) {
   c.restore();
 }
 
+function drawPreview(c) {
+  if (mode !== 'play' || !S.path.length) return;
+  const pts = S.path, n = pts.length, full = L.preview >= 1;
+  const good = full && S.pathRes === 'hit';
+  const col = good ? '#3dff8a' : '#ffffff';
+  c.save();
+  c.fillStyle = col; c.shadowColor = good ? '#3dff8a' : '#b8f6ff'; c.shadowBlur = good ? 10 : 6;
+  for (let k = 1; k < n - 1; k++) {
+    const f = k / n;
+    const a = full ? 1 : clamp((L.preview - f) / .22, 0, 1);
+    if (a <= 0) break;
+    c.globalAlpha = a * (good ? .95 : .7);
+    c.beginPath(); c.arc(pts[k][0], pts[k][1], k % 2 ? 2.4 : 1.8, 0, 7); c.fill();
+  }
+  if (full) {
+    const [x, y] = pts[n - 1];
+    c.globalAlpha = 1; c.lineWidth = 2.5;
+    if (good) {
+      c.strokeStyle = '#3dff8a'; c.shadowColor = '#3dff8a'; c.shadowBlur = 14;
+      c.beginPath(); c.arc(x, y, 7 + Math.sin(S.t * 12) * 1.5, 0, 7); c.stroke();
+    } else {
+      c.strokeStyle = '#ff6b8a'; c.shadowColor = '#ff3d6d'; c.shadowBlur = 10;
+      c.beginPath(); c.moveTo(x - 6, y - 6); c.lineTo(x + 6, y + 6); c.moveTo(x + 6, y - 6); c.lineTo(x - 6, y + 6); c.stroke();
+    }
+  }
+  c.restore();
+}
+
 function drawArrow(c) {
   if (mode !== 'play') return;
   const e = emitterOf(L), a = aimAt(L, S.t);
@@ -949,6 +1010,7 @@ function render() {
 
   drawTarget(c);
   drawFigure(c);
+  drawPreview(c);
   drawArrow(c);
 
   // droplets
@@ -976,16 +1038,30 @@ function render() {
     c.restore();
   }
 
-  // level intro banner
+  // level intro card with the three parameters counting up
   if (mode === 'play' && S.introT > 0) {
-    const a = clamp(S.introT / .4, 0, 1);
+    const a = clamp(S.introT / .4, 0, 1), el = INTRO - S.introT;
+    const y0 = 140, y1 = 382;
     c.save(); c.globalAlpha = a;
-    c.fillStyle = 'rgba(8,3,26,.78)'; c.fillRect(0, 150, W, 120);
-    neonStroke(c, '#b03dff', 2, k => { k.moveTo(0, 150); k.lineTo(W, 150); k.moveTo(0, 270); k.lineTo(W, 270); }, 10);
+    c.fillStyle = 'rgba(8,3,26,.84)'; c.fillRect(0, y0, W, y1 - y0);
+    neonStroke(c, '#b03dff', 2, k => { k.moveTo(0, y0); k.lineTo(W, y0); k.moveTo(0, y1); k.lineTo(W, y1); }, 10);
     c.textAlign = 'center';
-    c.font = '18px "Lilita One", Rubik'; c.fillStyle = '#ff9ae6'; c.fillText('LEVEL ' + (li + 1) + ' / ' + LEVELS.length, W / 2, 184);
-    c.font = '40px "Lilita One", Rubik'; c.fillStyle = '#ffe94a'; c.shadowColor = '#ffe94a'; c.shadowBlur = 16; c.fillText(L.name, W / 2, 226);
-    c.shadowBlur = 0; c.font = '700 14px Rubik'; c.fillStyle = '#e8dcff'; c.fillText(L.hint, W / 2, 254);
+    c.font = '18px "Lilita One", Rubik'; c.fillStyle = '#ff9ae6'; c.fillText('LEVEL ' + (li + 1) + ' / ' + LEVELS.length, W / 2, y0 + 32);
+    c.font = '40px "Lilita One", Rubik'; c.fillStyle = '#ffe94a'; c.shadowColor = '#ffe94a'; c.shadowBlur = 16; c.fillText(L.name, W / 2, y0 + 74);
+    c.shadowBlur = 0; c.font = '700 14px Rubik'; c.fillStyle = '#e8dcff'; c.fillText(L.hint, W / 2, y0 + 102);
+    const maxv = [3, 10, 10], cols = ['#3df0ff', '#3dff8a', '#ffe94a'];
+    PARAMS.forEach((p, j) => {
+      const cx = 70 + j * 130, k = clamp((el - .25 - j * .3) / .8, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      const v = L[p[1]] * e;
+      c.globalAlpha = a * clamp(k * 3, 0, 1);
+      c.font = '700 12px Rubik'; c.fillStyle = '#cdbdf5'; c.fillText(p[0].toUpperCase(), cx, y0 + 140);
+      c.font = '34px "Lilita One", Rubik'; c.fillStyle = cols[j]; c.shadowColor = cols[j]; c.shadowBlur = 14;
+      c.fillText(p[3](v), cx, y0 + 180); c.shadowBlur = 0;
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(cx - 45, y0 + 192, 90, 6);
+      c.fillStyle = cols[j]; c.fillRect(cx - 45, y0 + 192, 90 * clamp(v / maxv[j], 0, 1), 6);
+      c.font = '700 10px Rubik'; c.fillStyle = '#b7a6e6';
+      c.fillText(['steady aim', 'calm / patience', 'stream power'][j], cx, y0 + 218);
+    });
     c.restore();
   }
 }
