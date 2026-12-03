@@ -78,7 +78,8 @@
   .flab { position: absolute; top: 4px; font-family: 'Lilita One', Rubik, sans-serif; font-size: 17px; transform: translateX(-50%); text-shadow: 0 2px 0 #1a0630; }
   #fuelTitle { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font-size: 9px; font-weight: 900; letter-spacing: 3px; color: rgba(255, 255, 255, .75); }
   #needle { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 8px #fff; border-radius: 2px; }
-  #thr {
+  #thr { display: none !important; }
+  #thrOld {
     width: 46px; height: 120px; border-radius: 12px; position: relative;
     border: 2px solid var(--pink); background: var(--panel);
     box-shadow: 0 0 14px rgba(255, 61, 187, .45); overflow: hidden;
@@ -247,7 +248,7 @@
       <div class="lvlname">SELECT LEVEL</div>
       <div class="levels" id="levels"></div>
       <div class="lvlname">STEERING</div>
-      <div class="seg" id="ctrlSeg"><button data-c="tilt">📱 TILT PHONE</button><button data-c="touch">👆 TOUCH DRAG</button></div>
+      <div class="seg" id="ctrlSeg"><button data-c="tilt">📱 TILT PHONE</button><button data-c="touch">👆 FINGER</button></div>
       <button class="btn" id="playBtn">PLAY LEVEL 1</button>
       <div class="best" id="bestStart"></div>
     </div>
@@ -260,7 +261,7 @@
       <div class="intro-name" id="introName">Sunset Run</div>
       <div class="tag" id="introGoal" style="margin-top:0"></div>
       <ul class="rules">
-        <li><span class="ic" id="introCtrlIc">👆</span><span id="introCtrl"><b>Drag anywhere</b> to steer. Guns <b>fire automatically</b>.</span></li>
+        <li><span class="ic" id="introCtrlIc">👆</span><span id="introCtrl"><b>Touch and slide</b>: the plane goes where your finger is.</span></li>
         <li><span class="ic">⛽</span><span>Fly over <b>FUEL</b> rafts to refuel. Your shots never hit them.</span></li>
         <li><span class="ic">🌉</span><span>Reach the end and <b>destroy the bridge</b> to clear the level.</span></li>
       </ul>
@@ -559,6 +560,31 @@ function channel(z, x) {
   return [r.cx - r.w, r.cx + r.w];
 }
 
+// --- "lane" steering: a steer value -1..1 maps across the open water only (never into a wall or island) ---
+function waterSpans(z) {
+  const r = river(z), m = WALL_HW + 1.4;
+  const sp = r.iw > 0.5 ? [[r.cx - r.w + m, r.cx - r.iw - m], [r.cx + r.iw + m, r.cx + r.w - m]] : [[r.cx - r.w + m, r.cx + r.w - m]];
+  const ok = sp.filter(a => a[1] - a[0] > 0.5);
+  return ok.length ? ok : [[r.cx, r.cx]];
+}
+function fToX(f, z) {
+  const sp = waterSpans(z), tot = sp.reduce((a, b) => a + b[1] - b[0], 0);
+  let t = (clamp(f, -1, 1) + 1) / 2 * tot;
+  for (const [a, b] of sp) { if (t <= b - a) return a + t; t -= b - a; }
+  return sp[sp.length - 1][1];
+}
+function xToF(x, z) {
+  const sp = waterSpans(z), tot = sp.reduce((a, b) => a + b[1] - b[0], 0) || 1;
+  let acc = 0;
+  for (let i = 0; i < sp.length; i++) {
+    const [a, b] = sp[i];
+    if (x <= b || i === sp.length - 1) return clamp((acc + clamp(x - a, 0, b - a)) / tot * 2 - 1, -1, 1);
+    if (x < sp[i + 1][0]) return clamp((acc + (b - a)) / tot * 2 - 1, -1, 1); // in a gap: snap to nearer edge
+    acc += b - a;
+  }
+  return 0;
+}
+
 function genLevel(lvl) {
   const P = params(lvl);
   segCx = []; segW = []; segIw = []; sections = []; objs = [];
@@ -608,7 +634,11 @@ function genLevel(lvl) {
     const z = (lo + (j + rand(0.25, 0.75)) * span / types.length) * SEG;
     objs.push(makeObj(types[j], z, P, lvl));
   }
-  const gateZ = Math.round(end * 0.5) * SEG;
+  // checkpoint near the middle, on a stretch with no island (respawns must be safe)
+  let gi = Math.round(end * 0.5);
+  const clearAt = i => { for (let k = i - 4; k <= i + 12; k++) if (segIw[k] > 0.01) return false; return true; };
+  for (let d = 0; d < 60; d++) { if (clearAt(gi + d)) { gi += d; break; } if (clearAt(gi - d)) { gi -= d; break; } }
+  const gateZ = gi * SEG;
   objs.push({ t: 'gate', x: 0, z: gateZ, hw: 0, len: 2, alive: true, flash: 0, phase: 0 });
   const bz = end * SEG;
   objs.push({ t: 'bridge', x: segCx[end], z: bz, hw: 999, len: 8, hp: P.bridgeHp, hp0: P.bridgeHp, alive: true, sec: lvl - 1, flash: 0, big: true });
@@ -642,7 +672,7 @@ function newState(lvl) {
     t: 0, score: 0, shown: -1, lives: LIVES, level: lvl,
     p: { x: 0, tx: 0, z: z0, roll: 0, speed: SPD_BASE, alive: true, inv: 0, fireCd: 0, shield: 0, spread: 0, vx: 0 },
     thr: THR_DEFAULT, fuel: 1, checkZ: z0, z0, bridgeZ: info.bridgeZ, gateZ: info.gateZ, targets: info.targets,
-    lowT: 0, refuelT: 0, refueling: false, clearT: 0, tut: false,
+    lowT: 0, refuelT: 0, refueling: false, clearT: 0, tut: false, steer: 0,
     shots: [], parts: [], rings: [], pops: [],
     shake: 0, dieT: 0, jetT: 5,
     stats: { kills: 0, targets: 0, dist: 0, refuels: 0, lost: 0 },
@@ -729,7 +759,11 @@ function respawn() {
   // mercy: after repeated crashes, clear the enemies right ahead of the respawn point
   if (S.stats.lost >= 2) for (const o of objs) if ((o.t === 'ship' || o.t === 'heli') && o.z > p.z && o.z < p.z + 260 + S.stats.lost * 60) o.alive = false;
   const r = river(p.z);
-  p.x = p.tx = r.cx; p.roll = 0; p.vx = 0; p.alive = true; p.inv = 2.2; p.spread = 0;
+  // respawn in the middle of the widest open channel (never on an island)
+  let bestSp = null;
+  for (const sp of waterSpans(p.z + 10)) if (!bestSp || sp[1] - sp[0] > bestSp[1] - bestSp[0]) bestSp = sp;
+  p.x = p.tx = (bestSp[0] + bestSp[1]) / 2; p.roll = 0; p.vx = 0; p.alive = true; p.inv = 2.2; p.spread = 0;
+  S.steer = xToF(p.x, p.z + 18);
   p.speed = SPD_BASE; S.thr = THR_DEFAULT;
   S.fuel = 1; S.jetT = 5;
   camX = p.x;
@@ -765,8 +799,8 @@ function update(dt) {
   // ---- input & flight ----
   if (mode === 'play') {
     const k = input.keys;
-    if (k.ArrowLeft || k.a) p.tx -= 80 * dt;
-    if (k.ArrowRight || k.d) p.tx += 80 * dt;
+    if (k.ArrowLeft || k.a) S.steer = clamp(S.steer - 1.4 * dt, -1, 1);
+    if (k.ArrowRight || k.d) S.steer = clamp(S.steer + 1.4 * dt, -1, 1);
     if (k.ArrowUp || k.w) S.thr = clamp(S.thr + dt * .8, 0, 1);
     if (k.ArrowDown || k.s) S.thr = clamp(S.thr - dt * .8, 0, 1);
     decideCtrl();
@@ -774,10 +808,10 @@ function update(dt) {
       Tilt.smooth += (Tilt.gamma - Tilt.smooth) * Math.min(1, dt * 12);
       let g = Tilt.smooth - (Tilt.neutral ?? Tilt.smooth);
       g = Math.sign(g) * Math.max(0, Math.abs(g) - 2.5);          // dead zone
-      const st = clamp(g / 18, -1, 1);                             // ~±20° = full steer
-      p.tx += st * Math.abs(st) * 0.35 * 95 * dt + st * 0.65 * 95 * dt;
+      if (!drag) S.steer = clamp(g / 18, -1, 1);                  // ~±20° = edge of the river; level = middle
     }
     if (window.__rr && window.__rr.bot) window.__rr.bot(S, api);
+    p.tx = fToX(S.steer, p.z + 18);                               // the plane follows the river by itself
     const r0 = river(p.z);
     p.tx = clamp(p.tx, r0.cx - r0.w - 8, r0.cx + r0.w + 8);
     const target = SPD_MIN + S.thr * (SPD_MAX - SPD_MIN);
@@ -1168,6 +1202,11 @@ function draw() {
   ctx.restore();
 
   drawEdgeWarnings();
+  if (drag && mode === 'play') {
+    ctx.globalAlpha = .55; ctx.strokeStyle = '#2ff3ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(drag.x - cv.getBoundingClientRect().left, drag.y - cv.getBoundingClientRect().top, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
   // popups (screen space)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const q of S.pops) {
@@ -1623,7 +1662,7 @@ function decideCtrl() {
   if (Tilt.last > Tilt.goAt) { Tilt.active = true; S.ctrlDecided = true; ctrlChanged(); return; }
   if (now - Tilt.goAt > (Tilt.denied ? 400 : 1000)) {
     Tilt.active = false; S.ctrlDecided = true; ctrlChanged();
-    banner('DRAG TO STEER<small>' + (Tilt.denied ? 'TILT NOT ALLOWED' : 'NO TILT SENSOR FOUND') + ' · TOUCH MODE ON</small>');
+    banner('TOUCH TO STEER<small>' + (Tilt.denied ? 'TILT NOT ALLOWED' : 'NO TILT SENSOR FOUND') + ' · THE PLANE FOLLOWS YOUR FINGER</small>');
   }
 }
 function ctrlChanged() {
@@ -1727,7 +1766,7 @@ function startLevel(n) {
   $('introGoal').textContent = LEVELS[n - 1].goal;
   const tiltPref = Tilt.pref === 'tilt';
   $('introCtrlIc').textContent = tiltPref ? '📱' : '👆';
-  $('introCtrl').innerHTML = tiltPref ? '<b>Tilt your phone</b> to steer (or drag). Guns <b>fire automatically</b>.' : '<b>Drag anywhere</b> to steer. Guns <b>fire automatically</b>.';
+  $('introCtrl').innerHTML = tiltPref ? '<b>Tilt your phone</b> to move left / right (or touch). The plane <b>follows the river</b> and guns <b>fire automatically</b>.' : '<b>Touch and slide</b>: the plane goes where your finger is and <b>follows the river</b>. Guns <b>fire automatically</b>.';
   mode = 'intro';
   $('introOv').classList.add('show');
 }
@@ -1748,8 +1787,8 @@ function go() {
 
 // first-level tutorial: short steps, non-blocking (you can steer right away)
 const TUT = [
-  { t: 0, until: 3.2, cls: 'steer', hand: '👆', html: 'DRAG TO STEER<small>Touch anywhere and slide left / right</small>',
-    tilt: { cls: 'tilt', hand: '📱', html: 'TILT TO STEER<small>Tip the phone left / right like a wheel</small>' } },
+  { t: 0, until: 3.6, cls: 'steer', hand: '👆', html: 'THE PLANE FOLLOWS YOUR FINGER<small>Hold &amp; slide left / right. It follows the river by itself</small>',
+    tilt: { cls: 'tilt', hand: '📱', html: 'TILT TO MOVE LEFT / RIGHT<small>Hold level = middle of the river. It follows bends by itself</small>' } },
   { t: 3.2, until: 6.0, cls: 'icon', hand: '⛽', html: 'FLY OVER FUEL TO REFUEL<small>Your fuel gauge is at the bottom</small>' },
   { t: 6.0, until: 8.8, cls: 'icon', hand: '💥', html: 'GUNS FIRE AUTOMATICALLY<small>Shoot boats, helicopters &amp; bridges</small>' },
   { t: 8.8, until: 11.4, cls: 'icon', hand: '🚫', html: "DON'T TOUCH THE WALLS<small>Reach the bridge at the end of the bar above</small>" },
@@ -1842,13 +1881,17 @@ cv.addEventListener('pointerdown', e => {
   if (mode !== 'play') return;
   e.preventDefault();
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  fingerSteer(e.clientX);
 });
+// finger position across the screen = position across the river (middle 80% of the width covers it all)
+function fingerSteer(cx) {
+  const r = cv.getBoundingClientRect();
+  S.steer = clamp(((cx - r.left) / r.width - 0.5) / 0.4, -1, 1);
+}
 window.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id || mode !== 'play') return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
-  S.p.tx += dx * (PLAYER_DZ / F) * 1.2;
-  S.thr = clamp(S.thr - dy / 300, 0, 1);
+  fingerSteer(e.clientX);
 });
 const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
 window.addEventListener('pointerup', endDrag);
@@ -1865,7 +1908,7 @@ window.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toL
 window.addEventListener('resize', resize);
 
 /* ---------------- Loop ---------------- */
-const api = { tilt: Tilt, setCtrl: c => setCtrlPref(c), start: () => { startLevel(1); go(); }, startLevel: n => { startLevel(n); go(); }, river, channel, params, get objs() { return objs; }, get sections() { return sections; }, SEG, PHW, crash, kill, respawn, get mode() { return mode; } };
+const api = { fToX, xToF, tilt: Tilt, setCtrl: c => setCtrlPref(c), start: () => { startLevel(1); go(); }, startLevel: n => { startLevel(n); go(); }, river, channel, params, get objs() { return objs; }, get sections() { return sections; }, SEG, PHW, crash, kill, respawn, get mode() { return mode; } };
 window.__rr = { api, get S() { return S; }, bot: null, get mode() { return mode; } };
 
 let last = 0;
