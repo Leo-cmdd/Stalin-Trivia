@@ -47,7 +47,7 @@
     transition: transform .12s;
   }
   #score.bump { transform: scale(1.12); }
-  #sector { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: var(--cyan); text-shadow: 0 0 8px rgba(47, 243, 255, .8); margin-top: 2px; }
+  #sector { text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 2px; color: var(--cyan); text-shadow: 0 0 8px rgba(47, 243, 255, .8); margin-top: 5px; white-space: nowrap; }
   #btns { flex: 1; display: flex; justify-content: flex-end; gap: 6px; }
   .iconBtn {
     pointer-events: auto;
@@ -78,7 +78,8 @@
   .flab { position: absolute; top: 4px; font-family: 'Lilita One', Rubik, sans-serif; font-size: 17px; transform: translateX(-50%); text-shadow: 0 2px 0 #1a0630; }
   #fuelTitle { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font-size: 9px; font-weight: 900; letter-spacing: 3px; color: rgba(255, 255, 255, .75); }
   #needle { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 8px #fff; border-radius: 2px; }
-  #thr {
+  #thr { display: none !important; }
+  #thrOld {
     width: 46px; height: 120px; border-radius: 12px; position: relative;
     border: 2px solid var(--pink); background: var(--panel);
     box-shadow: 0 0 14px rgba(255, 61, 187, .45); overflow: hidden;
@@ -103,6 +104,52 @@
   }
   #hint.show { opacity: 1; animation: hintBob 1.2s ease-in-out infinite; }
   @keyframes hintBob { 50% { transform: translateY(-5px); } }
+  #prog { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  #progTrack { position: relative; flex: 1; height: 14px; border-radius: 7px; background: rgba(20, 8, 48, .8); border: 1.5px solid rgba(47, 243, 255, .6); box-shadow: 0 0 10px rgba(47, 243, 255, .35); }
+  #progFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; background: linear-gradient(90deg, rgba(47, 243, 255, .25), rgba(47, 243, 255, .75)); }
+  .pm { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 2px; background: #3dffa0; box-shadow: 0 0 6px #3dffa0; }
+  .pm.used { opacity: .25; box-shadow: none; }
+  .pm.cp { width: 3px; height: 16px; margin: -8px 0 0 -1.5px; border-radius: 1px; background: #ffc23d; box-shadow: 0 0 6px #ffc23d; }
+  #progPlane { position: absolute; top: 50%; left: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; transform: rotate(90deg); filter: drop-shadow(0 0 5px #2ff3ff); }
+  #progEnd { width: 30px; height: 22px; flex: 0 0 auto; filter: drop-shadow(0 0 6px rgba(255, 61, 187, .9)); }
+  #tut { position: absolute; left: 0; right: 0; top: 47%; text-align: center; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #tut.show { opacity: 1; }
+  #tutText { display: inline-block; padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .82); border: 2px solid var(--cyan); box-shadow: 0 0 16px rgba(47, 243, 255, .5); font-family: 'Lilita One', Rubik, sans-serif; font-size: 21px; letter-spacing: .5px; line-height: 1.15; color: #fff; max-width: 86%; }
+  #tutText small { display: block; font-family: Rubik, sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .5px; margin-top: 2px; }
+  #tutHand { font-size: 46px; line-height: 1; margin-top: 10px; filter: drop-shadow(0 0 10px rgba(255, 61, 187, .9)); }
+  #tut.steer #tutHand { animation: handSwipe 1.3s ease-in-out infinite; }
+  #tut.icon #tutHand { animation: handPulse .8s ease-in-out infinite; }
+  @keyframes handSwipe { 0%, 100% { transform: translateX(-60px) rotate(-10deg); } 50% { transform: translateX(60px) rotate(10deg); } }
+  @keyframes handPulse { 50% { transform: scale(1.18); } }
+  .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 18px; }
+  .lvl { position: relative; padding: 8px 0 6px; border-radius: 12px; border: 2px solid rgba(255, 61, 187, .6); background: rgba(5, 2, 15, .6); color: #fff; cursor: pointer; font-family: 'Lilita One', Rubik, sans-serif; font-size: 22px; }
+  .lvl .st { display: block; font-size: 10px; letter-spacing: 1px; color: var(--gold); margin-top: 2px; min-height: 12px; }
+  .lvl.cur { border-color: var(--cyan); box-shadow: 0 0 14px rgba(47, 243, 255, .6); }
+  .lvl:disabled { opacity: .35; cursor: default; }
+  .lvlname { font-size: 12px; font-weight: 900; letter-spacing: 1.5px; color: var(--cyan); margin-bottom: 6px; }
+  .stars { font-size: 44px; letter-spacing: 6px; margin: 4px 0 2px; line-height: 1; }
+  .stars .on { color: var(--gold); text-shadow: 0 0 14px rgba(255, 194, 61, .9); }
+  .stars .off { color: rgba(255, 255, 255, .15); }
+  .why { font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 4px; }
+  .why b { color: var(--gold); }
+  .intro-num { font-size: 13px; font-weight: 900; letter-spacing: 3px; color: var(--cyan); }
+  .intro-name { font-family: 'Lilita One', Rubik, sans-serif; font-size: 40px; line-height: 1; margin: 6px 0 10px; background: linear-gradient(180deg, #fff3c4 5%, #ff7ad9 55%, #ff2d95 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #1a0630); }
+  .seg { display: flex; gap: 6px; margin: 0 0 16px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 10px; border: 2px solid rgba(47, 243, 255, .35); background: rgba(5, 2, 15, .6); color: var(--muted); font: 900 13px Rubik, sans-serif; letter-spacing: 1px; cursor: pointer; }
+  .seg button.on { color: #00262a; background: linear-gradient(#a8fbff, #2fd4ff); border-color: #a8fbff; box-shadow: 0 0 12px rgba(47, 243, 255, .6); }
+  #centerBtn { display: none; font: 900 22px Rubik, sans-serif; border-color: var(--cyan); }
+  #centerBtn.show { display: grid; }
+  #callout {
+    position: absolute; left: 50%; top: 21%; transform: translateX(-50%); pointer-events: none; opacity: 0;
+    padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .88); border: 2px solid var(--gold);
+    box-shadow: 0 0 18px rgba(255, 194, 61, .55); text-align: center; white-space: nowrap;
+    font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; color: #fff;
+  }
+  #callout small { display: block; font-family: Rubik, sans-serif; font-weight: 700; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #callout.show { animation: callIn 2.6s ease forwards; }
+  @keyframes callIn { 0% { opacity: 0; transform: translate(-50%, -10px) scale(.8); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 16% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+  #tut.tilt #tutHand { animation: phoneTilt 1.6s ease-in-out infinite; }
+  @keyframes phoneTilt { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
   #flash { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
 
   .overlay {
@@ -159,14 +206,22 @@
   <div id="hud">
     <div id="top">
       <div id="lives"></div>
-      <div id="mid"><div id="score">0</div><div id="sector">SECTOR 1</div></div>
+      <div id="mid"><div id="score">0</div></div>
       <div id="btns">
+        <button id="centerBtn" class="iconBtn" aria-label="Recenter tilt" title="Recenter tilt">⟲</button>
         <button id="muteBtn" class="iconBtn" aria-label="Sound"></button>
         <button id="pauseBtn" class="iconBtn" aria-label="Pause">
           <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
         </button>
       </div>
     </div>
+    <div id="prog">
+      <div id="progTrack"><div id="progFill"></div><div id="progMarks"></div>
+        <svg id="progPlane" viewBox="0 0 24 24"><path d="M12 2l2 7 8 6v2l-8-2-1 4 3 2v1l-4-1-4 1v-1l3-2-1-4-8 2v-2l8-6z" fill="#2ff3ff"/></svg>
+      </div>
+      <svg id="progEnd" viewBox="0 0 30 22"><path d="M1 8h28M1 8v13M29 8v13M8 8v13M15 8v13M22 8v13M1 8q14 -8 28 0" stroke="#ff3dbb" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div id="sector">LEVEL 1</div>
     <div id="boosts"><span class="boost" id="bSpread">SPREAD</span><span class="boost" id="bShield">SHIELD</span></div>
     <div id="bottom">
       <div id="fuel">
@@ -182,21 +237,35 @@
     </div>
   </div>
   <div id="banner"></div>
-  <div id="hint">DRAG ◀ ▶ TO STEER &amp; FIRE<br>SWIPE ▲ ▼ FOR SPEED · LIFT TO HOLD FIRE</div>
+  <div id="callout"></div>
+  <div id="tut"><div id="tutText"></div><div id="tutHand">👆</div></div>
 
   <!-- Start -->
   <div id="startOv" class="overlay show">
     <div class="card">
       <div class="logo">NEON<br><span>RIVER</span></div>
-      <div class="tag">Fly the canyon. Blast the bridges. Don't run dry.</div>
-      <ul class="rules">
-        <li><span class="ic">👆</span><span><b>Drag left/right</b> to steer. Your guns fire <b>while your finger is down</b>.</span></li>
-        <li><span class="ic">⚡</span><span><b>Swipe up</b> to go faster (more points, more fuel burn), <b>down</b> to slow.</span></li>
-        <li><span class="ic">⛽</span><span>Fuel drains. <b>Fly over FUEL rafts</b> to refill. <b>Lift your finger</b> to hold fire, or you'll blow them up.</span></li>
-        <li><span class="ic">🌉</span><span>Touching the canyon wall crashes. <b>Destroy bridges</b> to set a checkpoint and go deeper.</span></li>
-      </ul>
-      <button class="btn" id="playBtn">PLAY</button>
+      <div class="tag">5 levels of canyon flying. Steer, refuel, and blast the bridge at the end of each run.</div>
+      <div class="lvlname">SELECT LEVEL</div>
+      <div class="levels" id="levels"></div>
+      <div class="lvlname">STEERING</div>
+      <div class="seg" id="ctrlSeg"><button data-c="tilt">📱 TILT PHONE</button><button data-c="touch">👆 FINGER</button></div>
+      <button class="btn" id="playBtn">PLAY LEVEL 1</button>
       <div class="best" id="bestStart"></div>
+    </div>
+  </div>
+
+  <!-- Level intro -->
+  <div id="introOv" class="overlay">
+    <div class="card">
+      <div class="intro-num" id="introNum">LEVEL 1 OF 5</div>
+      <div class="intro-name" id="introName">Sunset Run</div>
+      <div class="tag" id="introGoal" style="margin-top:0"></div>
+      <ul class="rules">
+        <li><span class="ic" id="introCtrlIc">👆</span><span id="introCtrl"><b>Touch and slide</b>: the plane goes where your finger is.</span></li>
+        <li><span class="ic">⛽</span><span>Fly over <b>FUEL</b> rafts to refuel. Your shots never hit them.</span></li>
+        <li><span class="ic">🌉</span><span>Reach the end and <b>destroy the bridge</b> to clear the level.</span></li>
+      </ul>
+      <button class="btn" id="goBtn">GO!</button>
     </div>
   </div>
 
@@ -206,24 +275,29 @@
       <div class="hd">PAUSED</div>
       <div class="tag">Engines idling.</div>
       <button class="btn" id="resumeBtn">RESUME</button>
-      <button class="btn alt" id="restartBtn">RESTART</button>
+      <button class="btn alt" id="restartBtn">RESTART LEVEL</button>
+      <button class="btn alt" id="pauseCtrlBtn">STEERING: TILT</button>
+      <button class="btn alt" id="pauseLevelsBtn">LEVELS</button>
     </div>
   </div>
 
   <!-- Results -->
   <div id="resultOv" class="overlay">
     <div class="card">
-      <div class="hd">GAME OVER</div>
+      <div class="hd" id="resTitle">LEVEL COMPLETE!</div>
+      <div class="stars" id="stars"></div>
       <div class="big" id="finalScore">0</div>
-      <div class="newbest" id="newBest">★ NEW BEST ★</div>
-      <div class="best" id="bestEnd" style="margin-top:4px"></div>
+      <div class="newbest" id="newBest">★ NEW LEVEL BEST ★</div>
+      <div class="why" id="why"></div>
       <div class="stats">
-        <div class="stat"><div class="v" id="stBridges">0</div><div class="k">Bridges down</div></div>
         <div class="stat"><div class="v" id="stKills">0</div><div class="k">Targets hit</div></div>
-        <div class="stat"><div class="v" id="stDist">0.0 km</div><div class="k">Distance</div></div>
+        <div class="stat"><div class="v" id="stLost">0</div><div class="k">Crashes</div></div>
         <div class="stat"><div class="v" id="stFuel">0</div><div class="k">Refuels</div></div>
+        <div class="stat"><div class="v" id="stDist">0%</div><div class="k">Progress</div></div>
       </div>
-      <button class="btn" id="againBtn">FLY AGAIN</button>
+      <button class="btn" id="nextBtn">NEXT LEVEL</button>
+      <button class="btn alt" id="retryBtn">RETRY</button>
+      <button class="btn alt" id="levelsBtn">LEVELS</button>
     </div>
   </div>
 </div>
@@ -241,34 +315,45 @@ const PLAYER_DZ = 70;      // camera distance behind the jet
 const WALL_H = 16;         // canyon wall height
 const ISL_H = 11;          // island height
 const PLANE_Y = 9;         // flight altitude
-const PHW = 3.1;           // jet collision half-width
+const PHW = 2.6;           // jet half-width vs enemies (drawn ~4.8)
+const WALL_HW = 2.2;       // jet half-width vs walls (forgiving)
+const ASSIST = 5;          // soft push away from walls inside this gap
 const SPD_MIN = 85, SPD_MAX = 245, SPD_BASE = 140;
 const THR_DEFAULT = 0.34;
-const FUEL_DRAIN = 0.042;  // per second at base speed
-const REFUEL_RATE = 1.15;  // per second while over a raft
+const FUEL_DRAIN = 0.03;   // per second at base speed
+const REFUEL_RATE = 1.7;   // per second while over a raft
 const SHOT_SPEED = 720, FIRE_GAP = 0.13;
-const LIVES = 3;
-const PTS = { ship: 30, heli: 60, jet: 100, depot: 80 };
+const LIVES = 4;
+const PTS = { ship: 30, heli: 60, jet: 100 };
+const LEVELS = [
+  { name: 'Sunset Run', goal: 'A wide, calm river. Learn to steer, refuel and blast the bridge.' },
+  { name: 'Narrow Pass', goal: 'The canyon tightens and the boats start moving. Keep off the walls.' },
+  { name: 'Twin Channels', goal: 'Islands split the river. Pick a channel, and watch the helicopters.' },
+  { name: 'Chopper Alley', goal: 'Helicopters hunt you and jets cut across. Red lanes warn you where.' },
+  { name: 'Neon Gauntlet', goal: 'The final run. Everything at once. Bring down the last bridge!' },
+];
 
-function params(l) { // l = sector number (1-based)
+function params(l) { // l = level 1..5
+  const d = (l - 1) * 0.55;                   // 0 .. 2.2
   return {
-    len: 125 + 12 * l,
-    minW: Math.max(12, 17.5 - l),
-    maxW: Math.max(22, 36 - l * 1.6),
-    maxWi: Math.max(32, 50 - l * 2),
-    minCh: Math.max(10.5, 15.5 - l * 1.0),
-    island: Math.min(0.45, 0.16 + l * 0.05),
-    slope: Math.min(3.4, 1.25 + l * 0.33),
-    bridgeW: Math.max(14, 20 - l),
-    enemies: Math.min(24, 6 + l * 2),
-    heli: Math.min(0.55, 0.25 + l * 0.06),
-    depots: Math.max(2, 6 - l),
-    emult: 1 + (l - 1) * 0.18,
-    act: 420 + l * 45,
-    mover: Math.min(0.95, 0.45 + l * 0.1),
-    aggr: Math.min(0.8, 0.1 + l * 0.12),
-    jetEvery: l < 2 ? 0 : Math.max(1.6, 7 - l * 0.9),
-    pickup: 0.65,
+    len: 230 + 25 * (l - 1),                  // level length in segments (~33 s .. 47 s)
+    minW: Math.max(13, 23 - d * 2.6),         // river half-widths (no island)
+    maxW: Math.max(24, 36 - d * 2.6),
+    maxWi: 52 - d * 2,                        // half-width when an island splits the river
+    minCh: Math.max(12, 19 - d * 1.8),        // narrowest channel beside an island
+    island: l < 3 ? 0 : 0.16 + (l - 3) * 0.06,
+    slope: 0.8 + d * 0.5,                     // max bend per segment
+    bridgeW: 22 - d * 1.5,
+    enemies: Math.round(5 + d * 4),           // 5, 7, 9, 11, 13
+    heli: 0.12 + d * 0.12,
+    depots: Math.round(9 - d * 1.6),          // 9 .. 5
+    emult: 0.75 + d * 0.15,                   // enemy speed
+    act: 380 + d * 50,
+    mover: 0.25 + d * 0.15,
+    aggr: l < 3 ? 0 : 0.12 + (l - 3) * 0.06,  // helicopters home in (gently) from level 3
+    jetEvery: l < 4 ? 0 : 7 - (l - 4) * 2,    // jets from level 4
+    picks: l < 3 ? 1 : 2,
+    bridgeHp: l < 3 ? 2 : 3,
   };
 }
 
@@ -277,7 +362,8 @@ const $ = id => document.getElementById(id);
 const app = $('app'), cv = $('cv'), ctx = cv.getContext('2d');
 const elScore = $('score'), elSector = $('sector'), elLives = $('lives');
 const elFuel = $('fuel'), elFuelFill = $('fuelFill'), elNeedle = $('needle');
-const elThrFill = $('thrFill'), elThrVal = $('thrVal'), elBanner = $('banner'), elHint = $('hint'), elFlash = $('flash');
+const elThrFill = $('thrFill'), elThrVal = $('thrVal'), elBanner = $('banner'), elFlash = $('flash');
+const elTut = $('tut'), elTutText = $('tutText'), elTutHand = $('tutHand'), elProgFill = $('progFill'), elProgPlane = $('progPlane'), elProgMarks = $('progMarks');
 const elSpread = $('bSpread'), elShield = $('bShield');
 
 const store = {
@@ -345,7 +431,7 @@ const Snd = {
     s.connect(f).connect(g).connect(this.ac.destination);
     s.start(t); s.stop(t + dur + .05);
   },
-  shot() { const n = performance.now(); if (n - this.lastShot < 70) return; this.lastShot = n; this.tone(1300, .07, 'square', .018, 420); },
+  shot() { const n = performance.now(); if (n - this.lastShot < 70) return; this.lastShot = n; this.tone(1300, .05, 'square', .009, 520); },
   boom(big) { this.noise(big ? .9 : .4, big ? .32 : .2, 2400, 90); this.tone(big ? 120 : 170, big ? .5 : .25, 'sawtooth', .06, 35); },
   spark() { this.tone(2200 + Math.random() * 600, .03, 'square', .012); },
   hit() { this.tone(700, .05, 'square', .03, 300); },
@@ -474,33 +560,56 @@ function channel(z, x) {
   return [r.cx - r.w, r.cx + r.w];
 }
 
-function genSection(k) {
-  const lvl = k + 1, P = params(lvl);
-  const start = k === 0 ? 0 : sections[k - 1].end;
-  const end = start + (k === 0 ? 120 : P.len);
-  const wB = P.bridgeW;
-  const cx0 = k === 0 ? 0 : segCx[start];
-  const pts = [];
-  if (k === 0) { pts.push({ i: 0, cx: 0, w: 22, iw: 0 }); pts.push({ i: 16, cx: 0, w: 22, iw: 0 }); }
-  else { pts.push({ i: start, cx: cx0, w: segW[start], iw: 0 }); pts.push({ i: start + 5, cx: cx0, w: wB, iw: 0 }); }
-  let cur = pts[pts.length - 1];
+// --- "lane" steering: a steer value -1..1 maps across the open water only (never into a wall or island) ---
+function waterSpans(z) {
+  const r = river(z), m = WALL_HW + 1.4;
+  const sp = r.iw > 0.5 ? [[r.cx - r.w + m, r.cx - r.iw - m], [r.cx + r.iw + m, r.cx + r.w - m]] : [[r.cx - r.w + m, r.cx + r.w - m]];
+  const ok = sp.filter(a => a[1] - a[0] > 0.5);
+  return ok.length ? ok : [[r.cx, r.cx]];
+}
+function fToX(f, z) {
+  const sp = waterSpans(z), tot = sp.reduce((a, b) => a + b[1] - b[0], 0);
+  let t = (clamp(f, -1, 1) + 1) / 2 * tot;
+  for (const [a, b] of sp) { if (t <= b - a) return a + t; t -= b - a; }
+  return sp[sp.length - 1][1];
+}
+function xToF(x, z) {
+  const sp = waterSpans(z), tot = sp.reduce((a, b) => a + b[1] - b[0], 0) || 1;
+  let acc = 0;
+  for (let i = 0; i < sp.length; i++) {
+    const [a, b] = sp[i];
+    if (x <= b || i === sp.length - 1) return clamp((acc + clamp(x - a, 0, b - a)) / tot * 2 - 1, -1, 1);
+    if (x < sp[i + 1][0]) return clamp((acc + (b - a)) / tot * 2 - 1, -1, 1); // in a gap: snap to nearer edge
+    acc += b - a;
+  }
+  return 0;
+}
+
+function genLevel(lvl) {
+  const P = params(lvl);
+  segCx = []; segW = []; segIw = []; sections = []; objs = [];
+  const end = 16 + P.len, wB = P.bridgeW;
+  const w0 = Math.min(P.maxW, P.minW + 4);
+  const pts = [{ i: 0, cx: 0, w: w0, iw: 0 }, { i: 16, cx: 0, w: w0, iw: 0 }];
+  let cur = pts[1];
   while (cur.i < end - 18) {
-    const i = Math.min(cur.i + randInt(6, 13), end - 11);
+    const i = Math.min(cur.i + randInt(7, 14), end - 11);
     const L = i - cur.i;
     let w, iw = 0;
-    if ((k > 0 || cur.i > 45) && Math.random() < P.island && cur.iw === 0) { w = rand(P.minCh * 2 + 12, P.maxWi); iw = rand(6, w - P.minCh); }
+    if (cur.i > 45 && Math.random() < P.island && cur.iw === 0) { w = rand(P.minCh * 2 + 12, P.maxWi); iw = rand(6, w - P.minCh); }
     else w = rand(P.minW, P.maxW);
-    w = clamp(w, cur.w - 2.2 * L, cur.w + 2.2 * L);
+    w = clamp(w, cur.w - 2 * L, cur.w + 2 * L);
     if (iw > 0) { iw = Math.min(iw, w - P.minCh); if (iw < 5) iw = 0; }
-    const maxD = P.slope * L;
+    const maxD = P.slope * L * (cur.i < 45 ? 0.45 : 1); // calm opening stretch
     const cx = clamp(cur.cx + rand(-maxD, maxD), -170, 170);
     pts.push(cur = { i, cx, w, iw });
   }
-  const cxE = clamp(cur.cx + rand(-1, 1) * P.slope * (end - 5 - cur.i) * .6, -170, 170);
-  pts.push({ i: end - 5, cx: cxE, w: wB, iw: 0 });
-  pts.push({ i: end, cx: cxE, w: wB, iw: 0 });
-  for (let p = 0; p < pts.length - 1; p++) {
-    const a = pts[p], b = pts[p + 1];
+  const cxE = clamp(cur.cx + rand(-1, 1) * P.slope * (end - 6 - cur.i) * .6, -170, 170);
+  pts.push({ i: end - 6, cx: cxE, w: wB, iw: 0 }, { i: end, cx: cxE, w: wB, iw: 0 });
+  // calm run-out past the final bridge
+  pts.push({ i: end + 10, cx: cxE, w: wB + 6, iw: 0 }, { i: end + DRAW + 80, cx: cxE + rand(-30, 30), w: 30, iw: 0 });
+  for (let q = 0; q < pts.length - 1; q++) {
+    const a = pts[q], b = pts[q + 1];
     for (let i = a.i; i <= b.i; i++) {
       const t = smooth((i - a.i) / (b.i - a.i || 1));
       segCx[i] = a.cx + (b.cx - a.cx) * t;
@@ -508,36 +617,43 @@ function genSection(k) {
       segIw[i] = a.iw + (b.iw - a.iw) * t;
     }
   }
-  sections.push({ start, end, lvl });
+  sections.push({ start: 0, end, lvl });
 
   // ---- objects ----
   const types = [];
-  const nE = k === 0 ? 5 : P.enemies, nD = k === 0 ? 4 : P.depots;
-  for (let j = 0; j < nE; j++) types.push(Math.random() < (k === 0 ? 0.15 : P.heli) ? 'heli' : 'ship');
-  if (Math.random() < P.pickup) types.push('pick');
+  for (let j = 0; j < P.enemies; j++) types.push(Math.random() < P.heli ? 'heli' : 'ship');
+  for (let j = 0; j < P.picks; j++) types.push('pick');
   for (let j = types.length - 1; j > 0; j--) { const q = Math.floor(Math.random() * (j + 1)); [types[j], types[q]] = [types[q], types[j]]; }
+  let nD = P.depots;
+  let lo = 26;
+  if (lvl === 1) { objs.push(makeObj('depot', 46 * SEG, P, lvl, true)); nD--; lo = 62; } // first raft right in the middle, during the tutorial
   const total = types.length + nD;
   for (let d = 0; d < nD; d++) types.splice(Math.round((d + 0.5) * total / nD), 0, 'depot');
-  const lo = start + (k === 0 ? 24 : 9), hi = end - 9, span = hi - lo;
+  const hi = end - 10, span = hi - lo;
   for (let j = 0; j < types.length; j++) {
-    const t = types[j];
     const z = (lo + (j + rand(0.25, 0.75)) * span / types.length) * SEG;
-    const o = makeObj(t, z, P, lvl);
-    if (o) objs.push(o);
+    objs.push(makeObj(types[j], z, P, lvl));
   }
+  // checkpoint near the middle, on a stretch with no island (respawns must be safe)
+  let gi = Math.round(end * 0.5);
+  const clearAt = i => { for (let k = i - 4; k <= i + 12; k++) if (segIw[k] > 0.01) return false; return true; };
+  for (let d = 0; d < 60; d++) { if (clearAt(gi + d)) { gi += d; break; } if (clearAt(gi - d)) { gi -= d; break; } }
+  const gateZ = gi * SEG;
+  objs.push({ t: 'gate', x: 0, z: gateZ, hw: 0, len: 2, alive: true, flash: 0, phase: 0 });
   const bz = end * SEG;
-  objs.push({ t: 'bridge', x: segCx[end], z: bz, hw: 999, len: 8, hp: 4, hp0: 4, alive: true, sec: k, flash: 0 });
+  objs.push({ t: 'bridge', x: segCx[end], z: bz, hw: 999, len: 8, hp: P.bridgeHp, hp0: P.bridgeHp, alive: true, sec: lvl - 1, flash: 0, big: true });
+  return { bridgeZ: bz, gateZ, targets: types.filter(t => t === 'ship' || t === 'heli').length };
 }
-function makeObj(t, z, P, lvl) {
+function makeObj(t, z, P, lvl, center) {
   const r = river(z);
   const hw = t === 'depot' ? 5 : t === 'ship' ? 4.6 : t === 'heli' ? 3.6 : 2.6;
-  const len = t === 'depot' ? 34 : t === 'ship' ? 14 : t === 'heli' ? 6 : 5;
+  const len = t === 'depot' ? 40 : t === 'ship' ? 14 : t === 'heli' ? 6 : 5;
   let lo, hi;
   if (r.iw > 0.5) {
     if (Math.random() < .5) { lo = r.cx - r.w; hi = r.cx - r.iw; } else { lo = r.cx + r.iw; hi = r.cx + r.w; }
   } else { lo = r.cx - r.w; hi = r.cx + r.w; }
   const m = hw + 1.5;
-  const x = hi - lo > 2 * m ? rand(lo + m, hi - m) : (lo + hi) / 2;
+  const x = center ? r.cx : hi - lo > 2 * m ? rand(lo + m, hi - m) : (lo + hi) / 2;
   const o = { t, x, x0: x, z, hw, len, alive: true, flash: 0, vx: 0, active: false, phase: Math.random() * 6 };
   if (t === 'ship') { o.mover = Math.random() < P.mover * .8; o.spd = rand(10, 16) * P.emult; }
   if (t === 'heli') { o.mover = Math.random() < P.mover; o.spd = rand(18, 26) * P.emult; o.aggr = P.aggr; o.turnT = 0; }
@@ -549,18 +665,17 @@ function makeObj(t, z, P, lvl) {
 /* ---------------- State ---------------- */
 let S, mode = 'menu'; // menu | play | dying | paused | over
 const input = { fire: false, keys: {} };
-function newState() {
-  segCx = []; segW = []; segIw = []; sections = []; objs = [];
-  genSection(0); genSection(1);
+function newState(lvl) {
+  const info = genLevel(lvl);
   const z0 = 18 * SEG;
   return {
-    t: 0, score: 0, shown: -1, lives: LIVES, level: 1,
+    t: 0, score: 0, shown: -1, lives: LIVES, level: lvl,
     p: { x: 0, tx: 0, z: z0, roll: 0, speed: SPD_BASE, alive: true, inv: 0, fireCd: 0, shield: 0, spread: 0, vx: 0 },
-    thr: THR_DEFAULT, fuel: 1, checkZ: z0, lowT: 0, refuelT: 0, refueling: false,
+    thr: THR_DEFAULT, fuel: 1, checkZ: z0, z0, bridgeZ: info.bridgeZ, gateZ: info.gateZ, targets: info.targets,
+    lowT: 0, refuelT: 0, refueling: false, clearT: 0, tut: false, steer: 0,
     shots: [], parts: [], rings: [], pops: [],
-    shake: 0, dieT: 0, jetT: 4,
-    stats: { bridges: 0, kills: 0, dist: 0, refuels: 0 },
-    lastSector: 1,
+    shake: 0, dieT: 0, jetT: 5,
+    stats: { kills: 0, targets: 0, dist: 0, refuels: 0, lost: 0 },
   };
 }
 
@@ -592,23 +707,22 @@ function kill(o) {
   o.alive = false;
   const p = S.p;
   if (o.t === 'bridge') {
-    const pts = 500 + o.sec * 150;
+    const pts = 1000 + (S.level - 1) * 250;
     addScore(pts);
-    S.stats.bridges++;
-    S.checkZ = o.z + o.len + 2;
-    S.level = o.sec + 2;
-    burst(p.x, 12, o.z, 70, ['#ff3dbb', '#ffc23d', '#2ff3ff', '#fff'], 70, 1.3, 2.2);
-    ring(river(o.z).cx, 10, o.z, '#ffc23d', 40);
+    burst(p.x, 12, o.z, 90, ['#ff3dbb', '#ffc23d', '#2ff3ff', '#fff'], 75, 1.4, 2.4);
+    ring(river(o.z).cx, 10, o.z, '#ffc23d', 44);
     popup(p.x, 16, o.z, '+' + pts, '#ffc23d', 30);
-    banner(`BRIDGE DOWN!<small>CHECKPOINT · SECTOR ${S.level}</small>`);
-    S.shake = Math.max(S.shake, 14); flash(.45);
+    banner(`BRIDGE DOWN!<small>LEVEL ${S.level} COMPLETE</small>`);
+    S.shake = Math.max(S.shake, 16); flash(.5);
     Snd.bridge();
     buzz([60, 40, 60, 40, 200]);
+    mode = 'clear'; S.clearT = 0; p.inv = 9;
     return;
   }
   const pts = Math.round(PTS[o.t] * (1 + (S.level - 1) * .25));
   addScore(pts);
   S.stats.kills++;
+  if ((o.t === 'ship' || o.t === 'heli') && !o.counted) { o.counted = true; S.stats.targets++; }
   const cols = o.t === 'depot' ? ['#3dffa0', '#ffc23d', '#fff'] : o.t === 'heli' ? ['#b6ff3d', '#2ff3ff', '#fff'] : o.t === 'jet' ? ['#ff3d6d', '#ff9a1f', '#fff'] : ['#ff9a1f', '#ff3dbb', '#fff'];
   burst(o.x, o.t === 'heli' || o.t === 'jet' ? PLANE_Y : 3, o.z, o.t === 'depot' ? 40 : 28, cols, 40, .9, 1.6);
   ring(o.x, o.t === 'heli' || o.t === 'jet' ? PLANE_Y : 3, o.z, cols[0], o.t === 'depot' ? 18 : 12);
@@ -623,13 +737,12 @@ function crash(reason) {
   if (!p.alive) return;
   p.alive = false; S.lastCrash = reason;
   mode = 'dying'; S.dieT = 0; S.refueling = false;
-  input.fire = false;
   burst(p.x, PLANE_Y, p.z, 80, ['#2ff3ff', '#ff3dbb', '#ffc23d', '#fff'], 55, 1.4, 2);
   ring(p.x, PLANE_Y, p.z, '#ff3dbb', 26);
   S.shake = 18; flash(.6);
   Snd.crash();
   buzz([120, 60, 220, 60, 300]);
-  S.lives--;
+  S.lives--; S.stats.lost++;
   renderLives();
   banner(reason === 'fuel' ? 'OUT OF FUEL!' : S.lives > 0 ? 'CRASHED!' : 'LAST JET DOWN!');
 }
@@ -643,21 +756,27 @@ function respawn() {
   }
   S.shots.length = 0;
   p.z = S.checkZ + 4;
+  // mercy: after repeated crashes, clear the enemies right ahead of the respawn point
+  if (S.stats.lost >= 2) for (const o of objs) if ((o.t === 'ship' || o.t === 'heli') && o.z > p.z && o.z < p.z + 260 + S.stats.lost * 60) o.alive = false;
   const r = river(p.z);
-  p.x = p.tx = r.cx; p.roll = 0; p.vx = 0; p.alive = true; p.inv = 2; p.spread = 0;
+  // respawn in the middle of the widest open channel (never on an island)
+  let bestSp = null;
+  for (const sp of waterSpans(p.z + 10)) if (!bestSp || sp[1] - sp[0] > bestSp[1] - bestSp[0]) bestSp = sp;
+  p.x = p.tx = (bestSp[0] + bestSp[1]) / 2; p.roll = 0; p.vx = 0; p.alive = true; p.inv = 2.2; p.spread = 0;
+  S.steer = xToF(p.x, p.z + 18);
   p.speed = SPD_BASE; S.thr = THR_DEFAULT;
-  S.fuel = 1; S.jetT = 4;
+  S.fuel = 1; S.jetT = 5;
   camX = p.x;
   mode = 'play';
-  banner(`READY<small>SECTOR ${S.level}</small>`);
+  banner(`READY<small>${S.checkZ > S.z0 ? 'FROM CHECKPOINT' : 'LEVEL ' + S.level}</small>`);
 }
 
 function spawnJet(P) {
-  const p = S.p, tArr = rand(2.4, 3.8);
+  const p = S.p, tArr = rand(4.6, 5.6);
   const z = p.z + p.speed * tArr;
   const r = river(z);
   const dir = Math.random() < .5 ? -1 : 1;
-  const v = rand(70, 100) * P.emult;
+  const v = rand(38, 50) * P.emult;
   const xc = r.cx + rand(-r.w * .5, r.w * .5);
   objs.push({ t: 'jet', x: xc - dir * v * tArr, z, vx: dir * v, hw: 3.8, len: 7, alive: true, dyn: true, flash: 0, phase: 0 });
 }
@@ -670,7 +789,6 @@ function fire() {
     S.shots.push({ ...base, vx: -55 }, { ...base, vx: 55 });
   }
   Snd.shot();
-  buzz(6, 120);
 }
 
 function update(dt) {
@@ -681,19 +799,39 @@ function update(dt) {
   // ---- input & flight ----
   if (mode === 'play') {
     const k = input.keys;
-    if (k.ArrowLeft || k.a) p.tx -= 80 * dt;
-    if (k.ArrowRight || k.d) p.tx += 80 * dt;
+    if (k.ArrowLeft || k.a) S.steer = clamp(S.steer - 1.4 * dt, -1, 1);
+    if (k.ArrowRight || k.d) S.steer = clamp(S.steer + 1.4 * dt, -1, 1);
     if (k.ArrowUp || k.w) S.thr = clamp(S.thr + dt * .8, 0, 1);
     if (k.ArrowDown || k.s) S.thr = clamp(S.thr - dt * .8, 0, 1);
+    decideCtrl();
+    if (Tilt.active) {
+      Tilt.smooth += (Tilt.gamma - Tilt.smooth) * Math.min(1, dt * 12);
+      let g = Tilt.smooth - (Tilt.neutral ?? Tilt.smooth);
+      g = Math.sign(g) * Math.max(0, Math.abs(g) - 2.5);          // dead zone
+      if (!drag) S.steer = clamp(g / 18, -1, 1);                  // ~±20° = edge of the river; level = middle
+    }
     if (window.__rr && window.__rr.bot) window.__rr.bot(S, api);
+    p.tx = fToX(S.steer, p.z + 18);                               // the plane follows the river by itself
     const r0 = river(p.z);
     p.tx = clamp(p.tx, r0.cx - r0.w - 8, r0.cx + r0.w + 8);
     const target = SPD_MIN + S.thr * (SPD_MAX - SPD_MIN);
     p.speed += (target - p.speed) * Math.min(1, dt * 2.5);
     const ox = p.x;
-    let mv = (p.tx - p.x) * Math.min(1, dt * 10);
-    mv = clamp(mv, -120 * dt, 120 * dt);
+    let mv = (p.tx - p.x) * Math.min(1, dt * 13);
+    mv = clamp(mv, -140 * dt, 140 * dt);
     p.x += mv;
+    // steering assist: gently push away from walls / island edges when close
+    {
+      const ra = river(p.z + 12);
+      const [lo, hi] = ra.iw > 0.5 ? (p.x < ra.cx ? [ra.cx - ra.w, ra.cx - ra.iw] : [ra.cx + ra.iw, ra.cx + ra.w]) : [ra.cx - ra.w, ra.cx + ra.w];
+      const gl = p.x - WALL_HW - lo, gr = hi - p.x - WALL_HW;
+      if (hi - lo > 2 * (WALL_HW + ASSIST)) {
+        let push = 0;
+        if (gl < ASSIST) push += (ASSIST - Math.max(gl, 0)) * 7 * dt;
+        if (gr < ASSIST) push -= (ASSIST - Math.max(gr, 0)) * 7 * dt;
+        p.x += push; p.tx += push;
+      }
+    }
     p.vx = (p.x - ox) / dt;
     p.roll += (clamp(p.vx / 70, -1, 1) - p.roll) * Math.min(1, dt * 8);
     const pz = p.z;
@@ -705,24 +843,32 @@ function update(dt) {
 
     // fuel
     S.fuel -= FUEL_DRAIN * Math.pow(p.speed / SPD_BASE, 1.5) * dt;
-    if (S.fuel < .25) {
+    if (S.fuel < .33) {
       S.lowT -= dt;
-      if (S.lowT <= 0) { Snd.alarm(); S.lowT = S.fuel < .1 ? .4 : .8; }
+      if (S.lowT <= 0) { Snd.alarm(); S.lowT = S.fuel < .15 ? .4 : .8; }
     }
     if (S.fuel <= 0) { S.fuel = 0; crash('fuel'); }
 
     // fire
     p.fireCd -= dt;
-    const firing = input.fire || input.keys[' '];
-    if (firing && p.fireCd <= 0 && p.alive) { fire(); p.fireCd = FIRE_GAP; }
+    // auto-fire is always on while flying (shots never hit fuel rafts)
+    if (p.fireCd <= 0 && p.alive && S.t > 0.6) { fire(); p.fireCd = FIRE_GAP; }
+
+    // checkpoint gate
+    if (pz < S.gateZ && p.z >= S.gateZ && S.checkZ < S.gateZ) {
+      S.checkZ = S.gateZ;
+      banner('CHECKPOINT!<small>RESPAWN HERE IF YOU CRASH</small>');
+      ring(river(S.gateZ).cx, WALL_H, S.gateZ, '#ffc23d', 30);
+      addScore(100); Snd.pickup(); buzz([20, 30, 20]);
+    }
 
     // walls
     if (p.alive) {
       const r = river(p.z);
       let hitWall = 0;
-      if (p.x - PHW < r.cx - r.w) hitWall = 1;
-      else if (p.x + PHW > r.cx + r.w) hitWall = -1;
-      else if (r.iw > 0.5 && Math.abs(p.x - r.cx) < r.iw + PHW) hitWall = p.x < r.cx ? -1 : 1;
+      if (p.x - WALL_HW < r.cx - r.w) hitWall = 1;
+      else if (p.x + WALL_HW > r.cx + r.w) hitWall = -1;
+      else if (r.iw > 0.5 && Math.abs(p.x - r.cx) < r.iw + WALL_HW) hitWall = p.x < r.cx ? -1 : 1;
       if (hitWall) {
         if (p.shield > 0) {
           p.shield = 0;
@@ -737,12 +883,13 @@ function update(dt) {
     // bridges & objects vs player
     S.refueling = false;
     if (p.alive) for (const o of objs) {
-      if (!o.alive) continue;
+      if (!o.alive || o.t === 'gate') continue;
       if (o.t === 'bridge') {
         if (pz < o.z + 1 && p.z >= o.z + 1) { crash('bridge'); break; }
         continue;
       }
-      if (Math.abs(o.z - p.z) > o.len / 2 + 3 || Math.abs(o.x - p.x) > o.hw + PHW) continue;
+      const soft = o.t === 'depot' || o.t === 'pick';
+      if (Math.abs(o.z - p.z) > o.len / 2 + (soft ? 3 : 1.5) || Math.abs(o.x - p.x) > (soft ? o.hw + 3 : o.hw * .8 + PHW)) continue;
       if (o.t === 'depot') {
         if (S.fuel < 1) {
           const was = S.fuel;
@@ -750,7 +897,7 @@ function update(dt) {
           S.refueling = true;
           S.refuelT -= dt;
           if (S.refuelT <= 0) { Snd.refuel(S.fuel); buzz(15); S.refuelT = .12; }
-          if (!o.used) { o.used = true; S.stats.refuels++; }
+          if (!o.used) { o.used = true; S.stats.refuels++; S.refuels = S.stats.refuels; }
           if (was < 1 && S.fuel >= 1) popup(p.x, PLANE_Y + 6, p.z + 20, 'FULL!', '#3dffa0', 20);
         }
       } else if (o.t === 'pick') {
@@ -765,12 +912,25 @@ function update(dt) {
         } else { kill(o); crash('enemy'); break; }
       }
     }
+  } else if (mode === 'clear') {
+    // victory lap: glide on past the broken bridge
+    const r = river(p.z + 40);
+    p.tx = r.cx;
+    const ox = p.x;
+    p.x += (p.tx - p.x) * Math.min(1, dt * 3);
+    p.vx = (p.x - ox) / dt;
+    p.roll += (clamp(p.vx / 70, -1, 1) - p.roll) * Math.min(1, dt * 8);
+    p.speed += (SPD_MAX - p.speed) * Math.min(1, dt * 1.5);
+    p.z += p.speed * dt;
+    S.refueling = false;
+    S.clearT += dt;
+    if (S.clearT > 1.2 && p.z > S.bridgeZ + 90) levelComplete(); // card only after flying through the bridge (bar = 100%)
   } else if (mode === 'dying') {
     p.speed *= Math.pow(.15, dt);
     p.z += p.speed * dt;
     S.dieT += dt;
     if (S.dieT > 1.8) {
-      if (S.lives > 0) respawn(); else gameOver();
+      if (S.lives > 0) respawn(); else levelFailed();
     }
   }
 
@@ -780,15 +940,14 @@ function update(dt) {
   camRoll += (p.roll * .09 - camRoll) * Math.min(1, dt * 6);
 
   // ---- generation & pruning ----
-  while (sections[sections.length - 1].end * SEG < p.z + DRAW * SEG + 600) genSection(sections.length);
   if (objs.length > 40) {
     for (let i = objs.length - 1; i >= 0; i--) if (objs[i].z < Math.min(S.checkZ, camZ) - 60) objs.splice(i, 1);
   }
-  const sec = sectionAt(p.z);
-  if (sec) elSector.textContent = 'SECTOR ' + S.level;
+
+  if (mode === 'play') checkCallouts(dt);
 
   // ---- jets ----
-  if (mode === 'play' && P.jetEvery) {
+  if (mode === 'play' && P.jetEvery && p.z < S.bridgeZ - 900) {
     S.jetT -= dt;
     if (S.jetT <= 0) { spawnJet(P); S.jetT = P.jetEvery * rand(.7, 1.3); }
   }
@@ -838,12 +997,12 @@ function update(dt) {
       }
     }
     if (!dead) for (const o of objs) {
-      if (!o.alive || o.t === 'pick') continue;
+      if (!o.alive || o.t === 'pick' || o.t === 'depot' || o.t === 'gate') continue;
       if (o.t === 'bridge') {
         if (s.pz <= o.z + o.len && s.z >= o.z) {
           dead = true; o.hp--; o.flash = .08;
           burst(s.x, 13, o.z, 5, ['#ffc23d', '#fff'], 20, .35, 1);
-          Snd.hit();
+          Snd.hit(); buzz(12, 60);
           if (o.hp <= 0) kill(o);
           break;
         }
@@ -871,7 +1030,6 @@ function update(dt) {
 
   Snd.engine(p.speed, mode === 'play');
 }
-function sectionAt(z) { const i = Math.floor(z / SEG); for (const s of sections) if (i >= s.start && i < s.end) return s; return null; }
 
 /* ---------------- Rendering ---------------- */
 const NB = DRAW + 2;
@@ -927,7 +1085,7 @@ function draw() {
     const zz = o.t === 'bridge' ? o.z + .01 : o.z;
     const b = Math.floor(zz / SEG) - i0;
     if (b < 0 || b >= NB - 1) continue;
-    if (!o.alive && o.t !== 'bridge') continue;
+    if (!o.alive && o.t !== 'bridge' && o.t !== 'gate') continue;
     buckets[b].push(o);
   }
   for (const s of S.shots) {
@@ -1043,7 +1201,12 @@ function draw() {
   if (p.alive) drawPlayer();
   ctx.restore();
 
-  // horizon haze line
+  drawEdgeWarnings();
+  if (drag && mode === 'play') {
+    ctx.globalAlpha = .55; ctx.strokeStyle = '#2ff3ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(drag.x - cv.getBoundingClientRect().left, drag.y - cv.getBoundingClientRect().top, 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
   // popups (screen space)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const q of S.pops) {
@@ -1079,6 +1242,16 @@ function drawObj(o, fade) {
     case 'depot': drawDepot(o, s); break;
     case 'pick': drawPick(o, s); break;
     case 'bridge': drawBridge(o, hit); break;
+    case 'gate': drawGate(o, s); break;
+  }
+  if (o.tagT > 0) {
+    o.tagT -= 1 / 60;
+    const yy = o.t === 'heli' || o.t === 'jet' ? PLANE_Y : o.t === 'bridge' ? WALL_H - 3 : 3;
+    const r = clamp(s * (o.t === 'bridge' ? 22 : o.t === 'depot' ? 14 : 9), 14, 160);
+    ctx.globalAlpha = .5 + .5 * Math.abs(Math.sin(o.tagT * 7));
+    ctx.strokeStyle = '#ffc23d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(sxOf(o.t === 'bridge' ? river(o.z).cx : o.x, s), syOf(yy, s), r, r * .6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -1137,23 +1310,70 @@ function drawHeli(o, s, hit) {
 }
 
 function drawJet(o, s) {
-  const x = sxOf(o.x, s), y = syOf(PLANE_Y + 1, s), u = s * 1.3, d = Math.sign(o.vx) || 1;
+  // telegraph: warning lane across the water until the jet has crossed it
+  const rj = river(o.z), dirJ = Math.sign(o.vx) || 1;
+  const entered = dirJ > 0 ? o.x > rj.cx - rj.w : o.x < rj.cx + rj.w;
+  const crossed = dirJ > 0 ? o.x > rj.cx + rj.w : o.x < rj.cx - rj.w;
+  if (!crossed) {
+    const blink = .45 + .45 * Math.abs(Math.sin(o.phase * 9));
+    const a = ctx.globalAlpha;
+    ctx.globalAlpha = a * blink * (entered ? .5 : 1);
+    ctx.strokeStyle = '#ff3d6d'; ctx.lineWidth = Math.max(1.5, s * .7);
+    ctx.setLineDash([s * 2.5, s * 2]);
+    ctx.beginPath(); ctx.moveTo(sxOf(rj.cx - rj.w, s), syOf(0.3, s)); ctx.lineTo(sxOf(rj.cx + rj.w, s), syOf(0.3, s)); ctx.stroke();
+    ctx.setLineDash([]);
+    if (!entered) {
+      const ex = sxOf(dirJ > 0 ? rj.cx - rj.w : rj.cx + rj.w, s), ey = syOf(WALL_H + 6, s), k = Math.max(11, s * 5);
+      ctx.fillStyle = '#ff3d6d';
+      ctx.beginPath(); ctx.moveTo(ex, ey - k); ctx.lineTo(ex + k * .9, ey + k * .6); ctx.lineTo(ex - k * .9, ey + k * .6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1a0630'; ctx.font = `${Math.round(k * 1.1)}px 'Lilita One', Rubik, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', ex, ey + k * .15);
+    }
+    ctx.globalAlpha = a;
+  }
+  const x = sxOf(o.x, s), y = syOf(PLANE_Y + 1, s), u = s * 1.6, d = Math.sign(o.vx) || 1;
   ctx.fillStyle = 'rgba(0,0,0,.3)';
-  ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 4 * u, 1 * u, 0, 0, Math.PI * 2); ctx.fill();
-  // trail
-  ctx.globalCompositeOperation = 'lighter';
-  const tg = ctx.createLinearGradient(x, y, x - d * 30 * u, y);
-  tg.addColorStop(0, 'rgba(255,80,120,.8)'); tg.addColorStop(1, 'rgba(255,80,120,0)');
-  ctx.fillStyle = tg; ctx.fillRect(Math.min(x, x - d * 30 * u), y - .5 * u, 30 * u, u);
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 4.5 * u, 1 * u, 0, 0, Math.PI * 2); ctx.fill();
+  // short twin contrails
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, u * .25);
+  ctx.beginPath(); ctx.moveTo(x - d * 3 * u, y - 1.6 * u); ctx.lineTo(x - d * 9 * u, y - 1.6 * u); ctx.moveTo(x - d * 3 * u, y + 1.1 * u); ctx.lineTo(x - d * 9 * u, y + 1.1 * u); ctx.stroke();
+  // plane seen from above, nose toward its flight direction
+  ctx.save(); ctx.translate(x, y); ctx.scale(d * u, u * .75);
   ctx.beginPath();
-  ctx.moveTo(x + d * 4.5 * u, y);
-  ctx.lineTo(x - d * 2.5 * u, y - 2.4 * u);
-  ctx.lineTo(x - d * 1.2 * u, y);
-  ctx.lineTo(x - d * 2.5 * u, y + 1.6 * u);
+  ctx.moveTo(4.2, 0);                       // nose
+  ctx.lineTo(1.6, -.6); ctx.lineTo(.2, -3.6); ctx.lineTo(-.9, -3.6); ctx.lineTo(-.4, -.7);   // top wing
+  ctx.lineTo(-2.6, -.6); ctx.lineTo(-3.4, -1.8); ctx.lineTo(-3.9, -1.8); ctx.lineTo(-3.5, 0);
+  ctx.lineTo(-3.9, 1.8); ctx.lineTo(-3.4, 1.8); ctx.lineTo(-2.6, .6);                       // tail
+  ctx.lineTo(-.4, .7); ctx.lineTo(-.9, 3.6); ctx.lineTo(.2, 3.6); ctx.lineTo(1.6, .6);      // bottom wing
   ctx.closePath();
-  ctx.fillStyle = '#3a0716'; ctx.fill();
-  ctx.strokeStyle = '#ff3d6d'; ctx.lineWidth = Math.max(1.2, u * .45); ctx.stroke();
+  ctx.fillStyle = o.flash > 0 ? '#fff' : '#5a0d22'; ctx.fill();
+  ctx.lineWidth = Math.max(.25, 1.4 / u); ctx.strokeStyle = '#ff5c7a'; ctx.stroke();
+  ctx.fillStyle = '#ffd1dc';
+  ctx.beginPath(); ctx.ellipse(1.8, 0, .8, .35, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff9a1f';                // red star roundels
+  ctx.beginPath(); ctx.arc(-.1, -2.3, .45, 0, Math.PI * 2); ctx.arc(-.1, 2.3, .45, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// screen-edge "!" arrows for jets that are still off screen and heading in
+function drawEdgeWarnings() {
+  for (const o of objs) {
+    if (!o.alive || o.t !== 'jet') continue;
+    const dz = o.z - camZ; if (dz < 10) continue;
+    const s = F / dz, sx = sxOf(o.x, s), sy = syOf(PLANE_Y, s);
+    const d = Math.sign(o.vx) || 1;
+    const off = sx < 8 ? -1 : sx > W - 8 ? 1 : 0;
+    if (!off || off === d) continue;          // on screen, or flying away
+    const ex = off < 0 ? 16 : W - 16, ey = clamp(sy, 150, H - 190);
+    const k = 15, blink = .5 + .5 * Math.abs(Math.sin(performance.now() / 110));
+    ctx.save(); ctx.globalAlpha = blink;
+    ctx.translate(ex, ey);
+    ctx.beginPath(); ctx.moveTo(-off * k, 0); ctx.lineTo(off * k * .4, -k); ctx.lineTo(off * k * .4, k); ctx.closePath();
+    ctx.fillStyle = '#ff3d6d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = "16px 'Lilita One', Rubik, sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', -off * 3, 1);
+    ctx.restore();
+  }
 }
 
 function drawDepot(o, s) {
@@ -1255,6 +1475,19 @@ function drawBridge(o, hit) {
     }
   }
   ctx.stroke();
+  // towers + FINISH sign on the final bridge
+  if (o.big) {
+    const tt = syOf(WALL_H + 16, s0);
+    ctx.strokeStyle = hit ? '#fff' : '#ff3dbb'; ctx.lineWidth = Math.max(1.5, s0 * .9);
+    ctx.beginPath(); ctx.moveTo(lb0, t0); ctx.lineTo(lb0, tt); ctx.moveTo(rb0, t0); ctx.lineTo(rb0, tt);
+    ctx.moveTo(lb0, tt); ctx.lineTo((lb0 + rb0) / 2, t0); ctx.lineTo(rb0, tt); ctx.stroke();
+    const fs = Math.round(clamp(s0 * 4.5, 7, 34));
+    if (fs >= 8) {
+      ctx.fillStyle = '#ffc23d'; ctx.font = `${fs}px 'Lilita One', Rubik, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('FINISH', (lb0 + rb0) / 2, tt - 2);
+    }
+  }
   // deck front face
   const g = ctx.createLinearGradient(0, t0, 0, db);
   g.addColorStop(0, hit ? '#fff' : '#ff5ccb'); g.addColorStop(1, hit ? '#fff' : '#8a1a6e');
@@ -1272,6 +1505,27 @@ function drawBridge(o, hit) {
       ctx.moveTo(xx, t0); ctx.lineTo(xx + s0 * 1.5, (t0 + db) / 2); ctx.lineTo(xx - s0, db);
     }
     ctx.stroke();
+  }
+}
+
+function drawGate(o, s) {
+  const r = river(o.z);
+  const passed = S.checkZ >= o.z;
+  const l = sxOf(r.cx - r.w, s), rr = sxOf(r.cx + r.w, s), top = syOf(WALL_H + 14, s), base = syOf(WALL_H, s);
+  const c = passed ? '#3dffa0' : '#ffc23d';
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = c;
+  for (const [lw, a] of [[Math.max(4, s * 2.4), .25], [Math.max(1.5, s * .7), 1]]) {
+    ctx.lineWidth = lw; ctx.globalAlpha *= a;
+    ctx.beginPath(); ctx.moveTo(l, base); ctx.lineTo(l, top); ctx.lineTo(rr, top); ctx.lineTo(rr, base); ctx.stroke();
+    ctx.globalAlpha /= a;
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  const fs = Math.round(clamp(s * 4, 6, 26));
+  if (fs >= 8) {
+    ctx.fillStyle = c; ctx.font = `${fs}px 'Lilita One', Rubik, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(passed ? 'CHECKPOINT ✓' : 'CHECKPOINT', (l + rr) / 2, top - 3);
   }
 }
 
@@ -1336,7 +1590,7 @@ function drawPlayer() {
 let hud = { fuel: -1, thr: -1, low: null, fill: null, spread: null, shield: null };
 function renderLives() {
   let h = '';
-  for (let i = 0; i < LIVES; i++) h += JET_ICON.replace('<svg', `<svg class="${i < S.lives ? '' : 'lost'}"`);
+  for (let i = 0; i < Math.max(LIVES, S.lives); i++) h += JET_ICON.replace('<svg', `<svg class="${i < S.lives ? '' : 'lost'}"`);
   elLives.innerHTML = h;
 }
 function updateHud() {
@@ -1348,8 +1602,14 @@ function updateHud() {
     elFuelFill.style.width = (f * 100) + '%';
     elNeedle.style.left = `calc(10px + ${f} * (100% - 20px))`;
   }
-  const low = S.fuel < .25 && mode === 'play';
+  const low = S.fuel < .33 && mode === 'play';
   if (low !== hud.low) { hud.low = low; elFuel.classList.toggle('low', low); }
+  // level progress: start -> final bridge
+  const pr = clamp((S.p.z - S.z0) / (S.bridgeZ - S.z0), 0, 1);
+  const prr = Math.round(pr * 400) / 400;
+  if (prr !== hud.prog) { hud.prog = prr; elProgFill.style.width = (prr * 100) + '%'; elProgPlane.style.left = (prr * 100) + '%'; }
+  if (S.refuels !== hud.marks) { hud.marks = S.refuels; buildMarks(); }
+  updateTutorial();
   if (S.refueling !== hud.fill) { hud.fill = S.refueling; elFuel.classList.toggle('filling', S.refueling); }
   const t = Math.round(S.thr * 100);
   if (t !== hud.thr) {
@@ -1362,52 +1622,254 @@ function updateHud() {
   if (sh !== hud.shield) { hud.shield = sh; elShield.style.display = sh ? 'inline-block' : 'none'; }
 }
 
-/* ---------------- Flow ---------------- */
-function bestScore() { return store.get('rr_best', 0); }
-function showBest() { const b = bestScore(); $('bestStart').textContent = b ? 'BEST: ' + b : ''; }
-showBest();
-
-function startGame() {
-  Snd.init();
-  S = newState();
-  camX = 0; camRoll = 0;
-  hud = { fuel: -1, thr: -1, low: null, fill: null, spread: null, shield: null };
-  renderLives();
-  ['startOv', 'resultOv', 'pauseOv'].forEach(id => $(id).classList.remove('show'));
-  mode = 'play';
-  input.fire = false;
-  Snd.start();
-  banner('GO!<small>SECTOR 1</small>');
-  elHint.classList.add('show');
+/* ---------------- Tilt steering ---------------- */
+// pref: what the player chose; active: tilt actually delivering events this level
+const Tilt = { pref: store.get('rr_ctrl', 'tilt'), active: false, listening: false, last: -1e9, gamma: 0, smooth: 0, neutral: null, goAt: 0, denied: false };
+function onOri(e) {
+  if (e.gamma === null || e.gamma === undefined) return;
+  Tilt.last = performance.now();
+  Tilt.gamma = e.gamma;
+  if (Tilt.neutral === null) { Tilt.neutral = e.gamma; Tilt.smooth = e.gamma; }
 }
-function gameOver() {
-  mode = 'over';
-  hideHint();
-  const sc = Math.floor(S.score), best = bestScore();
-  const nb = sc > best;
-  if (nb) store.set('rr_best', sc);
+function listenTilt() { if (!Tilt.listening) { window.addEventListener('deviceorientation', onOri); Tilt.listening = true; } }
+// must run inside a tap (iOS asks for permission)
+function requestTilt() {
+  if (Tilt.pref !== 'tilt') return;
+  Tilt.denied = false;
+  const DOE = window.DeviceOrientationEvent;
+  if (!DOE) { Tilt.denied = true; return; }
+  listenTilt(); // harmless if no permission: no events arrive and we fall back to touch after ~1 s
+  if (typeof DOE.requestPermission === 'function') {
+    try {
+      DOE.requestPermission().then(r => { if (r !== 'granted') Tilt.denied = true; }).catch(() => { Tilt.denied = true; });
+    } catch (e) { Tilt.denied = true; }
+  }
+}
+function ctrlLabel() { return Tilt.active ? '📱 TILT' : '👆 TOUCH'; }
+function setCtrlPref(c, fromTap = true) {
+  Tilt.pref = c; store.set('rr_ctrl', c);
+  document.querySelectorAll('#ctrlSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  $('pauseCtrlBtn').textContent = 'STEERING: ' + (c === 'tilt' ? 'TILT' : 'TOUCH');
+  if (c === 'tilt' && fromTap) requestTilt();
+  if (S && (mode === 'paused' || mode === 'play')) { Tilt.active = false; Tilt.neutral = null; Tilt.goAt = performance.now(); S.ctrlDecided = false; }
+}
+function recenter() { if (Tilt.active) { Tilt.neutral = Tilt.smooth; popup(S.p.x, PLANE_Y + 6, S.p.z + 30, 'CENTERED', '#2ff3ff', 20); } }
+// decide tilt vs touch once per level start; fall back to touch if no sensor data within ~1 s
+function decideCtrl() {
+  if (S.ctrlDecided) return;
+  const now = performance.now();
+  if (Tilt.pref !== 'tilt') { Tilt.active = false; S.ctrlDecided = true; ctrlChanged(); return; }
+  if (Tilt.last > Tilt.goAt) { Tilt.active = true; S.ctrlDecided = true; ctrlChanged(); return; }
+  if (now - Tilt.goAt > (Tilt.denied ? 400 : 1000)) {
+    Tilt.active = false; S.ctrlDecided = true; ctrlChanged();
+    banner('TOUCH TO STEER<small>' + (Tilt.denied ? 'TILT NOT ALLOWED' : 'NO TILT SENSOR FOUND') + ' · THE PLANE FOLLOWS YOUR FINGER</small>');
+  }
+}
+function ctrlChanged() {
+  elSector.textContent = `LEVEL ${S.level} · ${LEVELS[S.level - 1].name.toUpperCase()} · ${ctrlLabel()}`;
+  $('centerBtn').classList.toggle('show', Tilt.active);
+  tutStep = -2;
+}
+
+/* ---------------- One-time enemy labels ---------------- */
+const CALLOUTS = {
+  ship: ['🚤 BOAT', 'Shoot it or fly around it'],
+  heli: ['🚁 HELICOPTER', 'It dodges sideways. Shoot it!'],
+  jet: ['✈️ ENEMY JET!', 'It crosses from the side. Dodge or shoot it'],
+  depot: ['⛽ FUEL', 'Fly over it to refuel'],
+  pick: ['💎 POWER-UP', 'Fly through it: S = spread shot, P = shield'],
+  bridge: ['🌉 BRIDGE', 'Shoot it to finish the level'],
+};
+const seen = store.get('rr_seen', {});
+let calloutT = 0;
+function checkCallouts(dt) {
+  if (S.tut) return;
+  const p = S.p;
+  // an unseen jet always gets its warning label, even over another label
+  const jetFirst = !seen.jet && objs.some(o => o.t === 'jet' && o.alive);
+  if (calloutT > 0 && !jetFirst) { calloutT -= dt; return; }
+  for (const o of objs) {
+    if (jetFirst && o.t !== 'jet') continue;
+    if (!o.alive || !CALLOUTS[o.t] || seen[o.t]) continue;
+    const dz = o.z - p.z;
+    if (dz < 40 || dz > (o.t === 'bridge' ? 700 : 430)) continue;
+    if (o.t === 'jet' && Math.abs(sxOf(o.x, F / (o.z - camZ)) - W / 2) > W * .75) continue; // wait until it is near the screen
+    seen[o.t] = 1; store.set('rr_seen', seen);
+    const c = CALLOUTS[o.t];
+    const el = $('callout');
+    el.innerHTML = c[0] + '<small>' + c[1] + '</small>';
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    o.tagT = 2.6; calloutT = 2.8;
+    Snd.pickup();
+    return;
+  }
+}
+
+/* ---------------- Flow ---------------- */
+const NUM_LEVELS = LEVELS.length;
+function prog() {
+  const d = store.get('rr_prog', null);
+  return d && Array.isArray(d.stars) ? d : { unlocked: 1, stars: [0, 0, 0, 0, 0], best: [0, 0, 0, 0, 0] };
+}
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function nextLevel() { const g = prog(); for (let i = 1; i <= NUM_LEVELS; i++) if (!g.stars[i - 1] && i <= g.unlocked) return i; return 1; }
+let selLevel = 1;
+function renderMenu() {
+  const g = prog();
+  selLevel = nextLevel();
+  let h = '';
+  for (let i = 1; i <= NUM_LEVELS; i++) {
+    const locked = i > g.unlocked;
+    h += `<button class="lvl${i === selLevel ? ' cur' : ''}" data-l="${i}" ${locked ? 'disabled' : ''}>${locked ? '🔒' : i}<span class="st">${locked ? '' : starStr(g.stars[i - 1])}</span></button>`;
+  }
+  $('levels').innerHTML = h;
+  $('levels').querySelectorAll('.lvl').forEach(b => b.onclick = () => { selLevel = +b.dataset.l; renderMenuSel(); });
+  renderMenuSel();
+  const tot = g.best.reduce((a, b) => a + b, 0);
+  $('bestStart').textContent = tot ? 'TOTAL BEST: ' + tot + ' · STARS: ' + g.stars.reduce((a, b) => a + b, 0) + '/15' : '';
+}
+function renderMenuSel() {
+  $('levels').querySelectorAll('.lvl').forEach(b => b.classList.toggle('cur', +b.dataset.l === selLevel));
+  $('playBtn').textContent = 'PLAY LEVEL ' + selLevel;
+}
+function showMenu() {
+  mode = 'menu';
+  S = newState(selLevel || 1); camX = 0;
+  ['resultOv', 'pauseOv', 'introOv'].forEach(id => $(id).classList.remove('show'));
+  elTut.classList.remove('show');
+  renderMenu();
+  $('startOv').classList.add('show');
+}
+
+function buildMarks() {
+  let h = '';
+  const span = S.bridgeZ - S.z0;
+  for (const o of objs) {
+    if (o.t === 'depot') h += `<div class="pm${o.used ? ' used' : ''}" style="left:${clamp((o.z - S.z0) / span, 0, 1) * 100}%"></div>`;
+  }
+  h += `<div class="pm cp" style="left:${(S.gateZ - S.z0) / span * 100}%"></div>`;
+  elProgMarks.innerHTML = h;
+}
+
+function startLevel(n) {
+  Snd.init();
+  selLevel = n;
+  S = newState(n);
+  camX = 0; camRoll = 0;
+  hud = { fuel: -1, thr: -1, low: null, fill: null, spread: null, shield: null, prog: -1, marks: -1 };
+  renderLives();
+  buildMarks();
+  elSector.textContent = `LEVEL ${n} · ${LEVELS[n - 1].name.toUpperCase()}`;
+  ['startOv', 'resultOv', 'pauseOv'].forEach(id => $(id).classList.remove('show'));
+  $('introNum').textContent = `LEVEL ${n} OF ${NUM_LEVELS}`;
+  $('introName').textContent = LEVELS[n - 1].name;
+  $('introGoal').textContent = LEVELS[n - 1].goal;
+  const tiltPref = Tilt.pref === 'tilt';
+  $('introCtrlIc').textContent = tiltPref ? '📱' : '👆';
+  $('introCtrl').innerHTML = tiltPref ? '<b>Tilt your phone</b> to move left / right (or touch). The plane <b>follows the river</b> and guns <b>fire automatically</b>.' : '<b>Touch and slide</b>: the plane goes where your finger is and <b>follows the river</b>. Guns <b>fire automatically</b>.';
+  mode = 'intro';
+  $('introOv').classList.add('show');
+}
+function go() {
+  if (mode !== 'intro') return;
+  Snd.init();
+  $('introOv').classList.remove('show');
+  mode = 'play';
+  S.tut = S.level === 1;
+  if (S.level === 1) S.fuel = 0.8;
+  requestTilt();
+  Tilt.neutral = null; Tilt.goAt = performance.now(); Tilt.active = false; S.ctrlDecided = false;
+  calloutT = 0;
+  S.tutT = 0;
+  Snd.start();
+  banner(`GO!<small>LEVEL ${S.level}${Tilt.pref === 'tilt' ? ' · HOLD THE PHONE LEVEL' : ''}</small>`);
+}
+
+// first-level tutorial: short steps, non-blocking (you can steer right away)
+const TUT = [
+  { t: 0, until: 3.6, cls: 'steer', hand: '👆', html: 'THE PLANE FOLLOWS YOUR FINGER<small>Hold &amp; slide left / right. It follows the river by itself</small>',
+    tilt: { cls: 'tilt', hand: '📱', html: 'TILT TO MOVE LEFT / RIGHT<small>Hold level = middle of the river. It follows bends by itself</small>' } },
+  { t: 3.2, until: 6.0, cls: 'icon', hand: '⛽', html: 'FLY OVER FUEL TO REFUEL<small>Your fuel gauge is at the bottom</small>' },
+  { t: 6.0, until: 8.8, cls: 'icon', hand: '💥', html: 'GUNS FIRE AUTOMATICALLY<small>Shoot boats, helicopters &amp; bridges</small>' },
+  { t: 8.8, until: 11.4, cls: 'icon', hand: '🚫', html: "DON'T TOUCH THE WALLS<small>Reach the bridge at the end of the bar above</small>" },
+];
+let tutStep = -1;
+function updateTutorial() {
+  let step = -1;
+  if (S.tut && (mode === 'play' || mode === 'dying')) {
+    for (let i = 0; i < TUT.length; i++) if (S.t >= TUT[i].t && S.t < TUT[i].until) step = i;
+    if (S.t >= TUT[TUT.length - 1].until) S.tut = false;
+  }
+  if (step === tutStep) return;
+  tutStep = step;
+  if (step < 0) { elTut.className = ''; return; }
+  const st = (TUT[step].tilt && Tilt.active) ? TUT[step].tilt : TUT[step];
+  if (step === 1) { seen.depot = 1; store.set('rr_seen', seen); }
+  elTutText.innerHTML = st.html; elTutHand.textContent = st.hand;
+  elTut.className = 'show ' + st.cls;
+}
+
+function finishRun(cleared) {
+  const n = S.level, g = prog();
+  const sc = Math.floor(S.score);
+  const hitPct = S.targets ? S.stats.targets / S.targets : 1;
+  let stars = 0;
+  const why = [];
+  if (cleared) {
+    stars = 1 + (S.stats.lost <= 1 ? 1 : 0) + (hitPct >= .5 ? 1 : 0);
+    why.push('<b>★</b> Bridge destroyed');
+    why.push(`<b>${S.stats.lost <= 1 ? '★' : '☆'}</b> Crash at most once (${S.stats.lost})`);
+    why.push(`<b>${hitPct >= .5 ? '★' : '☆'}</b> Hit half the boats &amp; choppers (${S.stats.targets}/${S.targets})`);
+  } else {
+    why.push('Destroy the bridge at the end of the bar to clear the level.');
+  }
+  const nb = cleared && sc > g.best[n - 1];
+  if (cleared) {
+    g.stars[n - 1] = Math.max(g.stars[n - 1], stars);
+    if (nb) g.best[n - 1] = sc;
+    g.unlocked = Math.max(g.unlocked, Math.min(NUM_LEVELS, n + 1));
+    store.set('rr_prog', g);
+  }
+  $('resTitle').textContent = cleared ? (n === NUM_LEVELS ? 'ALL LEVELS CLEAR!' : 'LEVEL COMPLETE!') : 'LEVEL FAILED';
+  $('resTitle').style.color = cleared ? 'var(--gold)' : 'var(--warn)';
+  $('stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('');
+  $('stars').style.display = cleared ? 'block' : 'none';
   $('finalScore').textContent = sc;
   $('newBest').style.display = nb ? 'block' : 'none';
-  $('bestEnd').textContent = 'BEST: ' + Math.max(sc, best);
-  $('stBridges').textContent = S.stats.bridges;
+  $('why').innerHTML = why.join('<br>');
   $('stKills').textContent = S.stats.kills;
-  $('stDist').textContent = (S.stats.dist / 1000).toFixed(1) + ' km';
+  $('stLost').textContent = S.stats.lost;
   $('stFuel').textContent = S.stats.refuels;
+  $('stDist').textContent = Math.round(clamp((S.p.z - S.z0) / (S.bridgeZ - S.z0), 0, 1) * 100) + '%';
+  const nextB = $('nextBtn');
+  if (cleared && n < NUM_LEVELS) { nextB.style.display = ''; nextB.textContent = 'NEXT LEVEL ▶'; }
+  else nextB.style.display = 'none';
+  $('retryBtn').textContent = cleared ? 'REPLAY LEVEL ' + n : 'RETRY LEVEL ' + n;
+  $('retryBtn').className = cleared && n < NUM_LEVELS ? 'btn alt' : 'btn';
+  elTut.className = '';
   $('resultOv').classList.add('show');
-  Snd.over();
-  showBest();
 }
+function levelComplete() { mode = 'done'; finishRun(true); }
+function levelFailed() { mode = 'over'; Snd.over(); finishRun(false); }
 function pause() {
-  if (mode !== 'play' && mode !== 'dying') return;
+  if (mode !== 'play' && mode !== 'dying' && mode !== 'clear') return;
   S.pausedFrom = mode; mode = 'paused';
-  input.fire = false; drag = null;
+  drag = null;
   $('pauseOv').classList.add('show');
 }
 function resume() { if (mode !== 'paused') return; mode = S.pausedFrom; $('pauseOv').classList.remove('show'); }
 
-$('playBtn').onclick = startGame;
-$('againBtn').onclick = startGame;
-$('restartBtn').onclick = startGame;
+$('playBtn').onclick = () => startLevel(selLevel);
+$('goBtn').onclick = go;
+document.querySelectorAll('#ctrlSeg button').forEach(b => b.onclick = () => setCtrlPref(b.dataset.c));
+$('pauseCtrlBtn').onclick = () => setCtrlPref(Tilt.pref === 'tilt' ? 'touch' : 'tilt');
+$('centerBtn').onclick = recenter;
+setCtrlPref(Tilt.pref, false);
+$('nextBtn').onclick = () => startLevel(Math.min(NUM_LEVELS, S.level + 1));
+$('retryBtn').onclick = () => startLevel(S.level);
+$('restartBtn').onclick = () => startLevel(S.level);
+$('levelsBtn').onclick = showMenu;
+$('pauseLevelsBtn').onclick = showMenu;
 $('resumeBtn').onclick = resume;
 $('pauseBtn').onclick = () => mode === 'paused' ? resume() : pause();
 $('muteBtn').onclick = () => { Snd.on = !Snd.on; store.set('rr_sound', Snd.on); paintMute(); Snd.init(); };
@@ -1415,53 +1877,56 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 /* ---------------- Input ---------------- */
 let drag = null;
-function hideHint() { elHint.classList.remove('show'); }
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'play') return;
   e.preventDefault();
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  input.fire = true;
-  if (S.t > 1.5) hideHint();
+  fingerSteer(e.clientX);
 });
+// finger position across the screen = position across the river (middle 80% of the width covers it all)
+function fingerSteer(cx) {
+  const r = cv.getBoundingClientRect();
+  S.steer = clamp(((cx - r.left) / r.width - 0.5) / 0.4, -1, 1);
+}
 window.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id || mode !== 'play') return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX; drag.y = e.clientY;
-  S.p.tx += dx * (PLAYER_DZ / F) * 1.2;
-  S.thr = clamp(S.thr - dy / 300, 0, 1);
+  fingerSteer(e.clientX);
 });
-const endDrag = e => { if (drag && e.pointerId === drag.id) { drag = null; input.fire = false; } };
+const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
 window.addEventListener('pointerup', endDrag);
 window.addEventListener('pointercancel', endDrag);
 window.addEventListener('keydown', e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k)) e.preventDefault();
-  if (mode === 'menu' && (k === ' ' || k === 'Enter')) { startGame(); return; }
+  if (mode === 'menu' && (k === ' ' || k === 'Enter')) { startLevel(selLevel); return; }
+  if (mode === 'intro' && (k === ' ' || k === 'Enter')) { go(); return; }
   if (k === 'p' || k === 'Escape') { mode === 'paused' ? resume() : pause(); return; }
   input.keys[k] = true;
-  if (mode === 'play' && S.t > 1.5) hideHint();
 });
 window.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; input.keys[k] = false; });
 window.addEventListener('resize', resize);
 
 /* ---------------- Loop ---------------- */
-const api = { start: startGame, river, channel, params, get objs() { return objs; }, get sections() { return sections; }, SEG, PHW, crash, kill, respawn, get mode() { return mode; } };
+const api = { fToX, xToF, tilt: Tilt, setCtrl: c => setCtrlPref(c), start: () => { startLevel(1); go(); }, startLevel: n => { startLevel(n); go(); }, river, channel, params, get objs() { return objs; }, get sections() { return sections; }, SEG, PHW, crash, kill, respawn, get mode() { return mode; } };
 window.__rr = { api, get S() { return S; }, bot: null, get mode() { return mode; } };
 
 let last = 0;
 function loop(t) {
   const dt = last ? Math.min(.033, (t - last) / 1000) : .016;
   last = t;
-  if (S && (mode === 'play' || mode === 'dying')) update(dt);
+  if (S && (mode === 'play' || mode === 'dying' || mode === 'clear')) update(dt);
   else if (Snd.eng) Snd.engine(0, false);
   if (S && mode !== 'menu') updateHud();
+  else if (mode === 'menu') elTut.className = '';
   draw();
   requestAnimationFrame(loop);
 }
 resize();
 // idle attract: show a canyon behind the start card
-S = newState(); mode = 'menu';
-function attract(t) { if (mode === 'menu') { S.p.z += 1.6; camZ = S.p.z - PLAYER_DZ; while (sections[sections.length - 1].end * SEG < S.p.z + DRAW * SEG + 600) genSection(sections.length); const r = river(S.p.z + 60); S.p.x += (r.cx - S.p.x) * .05; camX = S.p.x; } requestAnimationFrame(attract); }
+renderMenu();
+S = newState(selLevel); mode = 'menu';
+function attract(t) { if (mode === 'menu') { S.p.z += 1.6; if (S.p.z > S.bridgeZ - 200) S.p.z = S.z0; camZ = S.p.z - PLAYER_DZ; const r = river(S.p.z + 60); S.p.x += (r.cx - S.p.x) * .05; camX = S.p.x; } requestAnimationFrame(attract); }
 requestAnimationFrame(attract);
 requestAnimationFrame(loop);
 })();
