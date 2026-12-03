@@ -113,9 +113,9 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up right down left
    what makes them block each other. */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function levelSize(n) { const c = Math.min(5 + n, 14); return { cols: c, rows: Math.min(Math.round(c * 1.45), 21) }; }
-function generate(n) {
+function generate(n, seed) {
   const { cols, rows } = levelSize(n);
-  const R = rng(n * 7919 + 13);
+  const R = rng(seed != null ? seed : n * 7919 + 13);
   const occ = new Int16Array(cols * rows).fill(-1);
   const lines = [];
   const maxLen = Math.min(4 + n, 16);
@@ -155,6 +155,13 @@ function generate(n) {
   return { cols, rows, lines };
 }
 
+/* ---------- daily challenge (?daily=YYYY-MM-DD) ---------- */
+const DAILY = (q => /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : null)(new URLSearchParams(location.search).get('daily'));
+const DAILY_N = 7; // board size for daily puzzles
+const dailySeed = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+const dailyLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('en', { month: 'short', day: 'numeric' });
+const gen = n => DAILY ? generate(DAILY_N, dailySeed(DAILY)) : generate(n);
+
 /* ---------- state ---------- */
 const prog = () => { const p = store.get('sl_prog', null); return p && p.level ? p : { level: 1, best: 0, stars: {} }; };
 let L, occ, alive, anims = [], hearts, level, flash = 0, state = 'menu';
@@ -162,12 +169,12 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 let cell = 20, ox = 0, oy = 0, dpr = 1;
 
 function startLevel(n) {
-  level = n; L = generate(n);
+  level = n; L = gen(n);
   occ = new Int16Array(L.cols * L.rows).fill(-1);
   L.lines.forEach(l => l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id));
   alive = L.lines.length; anims = []; hearts = 3; state = 'play';
   L.lines.forEach(l => { l.gone = false; l.s = 0; });
-  $('lvl').textContent = 'LEVEL ' + n;
+  $('lvl').textContent = DAILY ? 'DAILY · ' + dailyLabel(DAILY).toUpperCase() : 'LEVEL ' + n;
   hud(); resize();
   ['startOv', 'winOv', 'failOv', 'pauseOv'].forEach(o => $(o).classList.remove('show'));
 }
@@ -235,12 +242,17 @@ function step(dt) {
 
 function win() {
   state = 'over';
-  const p = prog(), st = hearts;
-  p.stars[level] = Math.max(p.stars[level] || 0, st);
-  p.level = Math.max(p.level, level + 1); p.best = Math.max(p.best || 0, level);
-  store.set('sl_prog', p);
+  const st = hearts;
+  if (DAILY) {
+    const dd = store.get('sl_daily', {}); dd[DAILY] = Math.max(dd[DAILY] || 0, st); store.set('sl_daily', dd);
+  } else {
+    const p = prog();
+    p.stars[level] = Math.max(p.stars[level] || 0, st);
+    p.level = Math.max(p.level, level + 1); p.best = Math.max(p.best || 0, level);
+    store.set('sl_prog', p);
+  }
   $('winStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
-  $('winTag').textContent = `Level ${level} · ${L.lines.length} lines untangled`;
+  $('winTag').textContent = `${DAILY ? 'Daily ' + dailyLabel(DAILY) : 'Level ' + level} · ${L.lines.length} lines untangled`;
   setTimeout(() => $('winOv').classList.add('show'), 200);
   [660, 880, 1100].forEach((f, i) => setTimeout(() => sfx(f, .12), i * 90)); buzz(20);
 }
@@ -310,11 +322,12 @@ function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) 
 /* ---------- menus ---------- */
 function menu() {
   const p = prog();
-  $('playBtn').textContent = 'PLAY LEVEL ' + p.level;
-  $('bestStart').textContent = p.best ? 'BEST: LEVEL ' + p.best + ' CLEARED' : '';
+  $('playBtn').textContent = DAILY ? 'PLAY DAILY' : 'PLAY LEVEL ' + p.level;
+  $('bestStart').textContent = DAILY ? 'Daily challenge · ' + dailyLabel(DAILY) : p.best ? 'BEST: LEVEL ' + p.best + ' CLEARED' : '';
+  if (DAILY) { $('nextBtn').textContent = 'CALENDAR'; }
 }
 $('playBtn').onclick = () => startLevel(prog().level);
-$('nextBtn').onclick = () => startLevel(level + 1);
+$('nextBtn').onclick = () => DAILY ? (location.href = 'index.html#calendar') : startLevel(level + 1);
 $('replayBtn').onclick = () => startLevel(level);
 $('retryBtn').onclick = () => startLevel(level);
 $('resetBtn').onclick = () => { if (L) startLevel(level); };
@@ -323,8 +336,9 @@ $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'paused'; 
 $('resumeBtn').onclick = () => { state = 'play'; $('pauseOv').classList.remove('show'); };
 menu();
 // draw the next board faintly behind the start card
-L = generate(prog().level); occ = new Int16Array(L.cols * L.rows).fill(-1); L.lines.forEach(l => { l.s = 0; l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id); }); level = prog().level; $('lvl').textContent = 'LEVEL ' + level; hearts = 3; alive = L.lines.length; hud(); resize();
+L = gen(prog().level); occ = new Int16Array(L.cols * L.rows).fill(-1); L.lines.forEach(l => { l.s = 0; l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id); }); level = prog().level; $('lvl').textContent = DAILY ? 'DAILY · ' + dailyLabel(DAILY).toUpperCase() : 'LEVEL ' + level; hearts = 3; alive = L.lines.length; hud(); resize();
 </script>
+<script>if (DAILY) window.LOBBY_HOME = 'index.html#calendar';</script>
 <script src="lobby.js"></script>
 </body>
 </html>

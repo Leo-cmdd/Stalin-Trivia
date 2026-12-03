@@ -3,7 +3,7 @@
    (start, pause, results), so nothing covers the play area. Pages without
    those cards get a small floating pill instead. */
 (function () {
-  var HOME = 'index.html';
+  var HOME = window.LOBBY_HOME || 'index.html';
 
   var css = document.createElement('style');
   css.textContent =
