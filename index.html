@@ -53,6 +53,7 @@
   .tagline { margin-top: 10px; color: var(--muted); font-weight: 700; font-size: 14px; letter-spacing: .5px; }
 
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 619px) { .game:first-child { grid-column: 1 / -1; } }
   @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 
   .game {
@@ -93,11 +94,6 @@
   }
   .badge.last { color: #2a1600; background: var(--gold); box-shadow: 0 0 10px rgba(255, 216, 74, .7); }
 
-  details { margin-top: 26px; text-align: center; }
-  summary { display: inline-block; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 13px; letter-spacing: 1px; list-style: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .15); }
-  summary::-webkit-details-marker { display: none; }
-  .older { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-  .older a { color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .18); }
 
   @media (prefers-reduced-motion: reduce) { .game { animation: none; } }
 </style>
@@ -111,37 +107,23 @@
 
   <main class="grid" id="grid"></main>
 
-  <details>
-    <summary>Older versions ▾</summary>
-    <div class="older" id="older"></div>
-  </details>
 </div>
 
 <script>
 const GAMES = [
-  { file: 'river-run.html', title: 'Neon River', art: '🛩️', c1: '#ff3dbb', c2: '#2ff3ff', isNew: true,
+  { file: 'slip-lines.html', title: 'Slip Lines', art: '➰', c1: '#2ff3ff', c2: '#ff3dbb', isNew: true,
+    desc: 'Tap lines to slide them out. Don\'t get tangled.', best: () => {
+      const g = get('sl_prog', null); return g && g.best ? 'LEVEL ' + g.best : ''; } },
+  { file: 'river-run.html', title: 'Neon River', art: '🛩️', c1: '#ff3dbb', c2: '#2ff3ff',
     desc: 'Fly the canyon, refuel and blow up the bridge. 5 levels.', best: () => {
       const g = get('rr_prog', null); if (!g || !Array.isArray(g.stars)) return '';
       const s = g.stars.reduce((a, b) => a + b, 0); return s ? '★ ' + s + ' / 15' : ''; } },
-  { file: 'aim-stream.html', title: 'Pee Pressure', art: '💦', c1: '#ffe94a', c2: '#ff5ad1', isNew: true,
-    desc: 'Five places. One bladder. Zero aim.', best: () => num(get('pp_best', 0)) },
-  { file: 'morro-bootcamp.html', title: 'Morro Boot Camp', art: '🪖', c1: '#1fd65f', c2: '#ffd84a', isNew: true,
+  { file: 'morro-bootcamp.html', title: 'Morro Boot Camp', art: '🪖', c1: '#1fd65f', c2: '#ffd84a',
     desc: 'Paintball shoot / don\'t-shoot drill on a hillside village.', best: () => num(get('mbc_best', 0)) },
-  { file: 'shatter-blast-v2.html', title: 'Glass Cannon', art: '🥤', c1: '#b04dff', c2: '#2ff3ff', isNew: true,
-    desc: 'Bank shots off the walls. 13 cups, 8 shots.', best: () => num(get('gc_best', 0)) },
-  { file: 'paintball-range.html', title: 'Neon Splat Range', art: '🎨', c1: '#ff3dbb', c2: '#7ff8ff',
-    desc: 'Paintball reflex training. 3 stages. Paint fast.', best: () => num(get('nsr_best', 0)) },
   { file: 'shatter-blast.html', title: 'Shatter Blast', art: '💥', c1: '#ffa630', c2: '#4ab8ff',
     desc: 'Pull back, let fly, smash every jar.', best: () => num(get('sb_best', 0)) },
   { file: 'brick-blitz.html', title: 'Brick Blitz', art: '🧱', c1: '#2f7dff', c2: '#ffd84a',
     desc: 'One long run. Keep scoring, keep the clock alive.', best: () => num(get('bb_best', 0)) },
-  { file: 'stalin-trivia.html', title: 'Stalin Trivia', art: '⚡', c1: '#8a63ff', c2: '#f093fb',
-    desc: '15 timed questions, in Hebrew. Beat the clock.', best: () => {
-      const lb = get('stalinLeaderboard', []); return Array.isArray(lb) && lb.length ? num(lb[0].score) : ''; } },
-];
-const OLDER = [
-  { file: 'morro-bootcamp-v1.html', title: 'Morro Boot Camp v1' },
-  { file: 'paintball-range-v1.html', title: 'Neon Splat Range v1' },
 ];
 
 function get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -161,7 +143,6 @@ function render() {
       <div class="best${b ? '' : ' empty'}">${b ? esc(b) : 'NOT PLAYED YET'}</div>
     </a>`;
   }).join('');
-  document.getElementById('older').innerHTML = OLDER.map(g => `<a href="${g.file}" data-file="${g.file}">${esc(g.title)}</a>`).join('');
 }
 
 document.addEventListener('click', e => {
