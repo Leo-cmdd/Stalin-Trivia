@@ -108,8 +108,9 @@ Android phones in 2025; it now only covers Fire tablets.
   "king") is fine. His look, name, voice, catchphrases or songs are DreamWorks IP and could get the app pulled.
   Make it a lion with its own design.
 - **Morro Boot Camp** has realistic pistols aimed at human cut-outs in a favela setting. This probably means
-  a 12+/Teen rating, may lower ad fill from brand-safety-sensitive advertisers, and the favela framing could
-  read badly. Consider a stylized paintball or cartoon reskin in Task 6.
+  a 12+/Teen rating and may lower ad fill from brand-safety-sensitive advertisers. **The setting itself is a
+  keeper:** the user loves the colourful hillside art (`hill.webp`). The risk is in the realistic guns aimed
+  at people, so consider making the targets and weapons cartoon/paintball in Task 6 and keeping the village.
 - **"Neon Arcade" is generic.** It can't be trademarked and it's hard to find in store search.
 - **"100 Floors-style"** means the genre (a tower where each floor is a puzzle). The puzzles, art and name
   must be our own.
@@ -165,6 +166,10 @@ The waves are ordered by dependency. Tasks inside a wave can run in parallel cha
   (Home / Games / Road / Shop / Profile).
 - First-time-user flow that gets the player into a game within 10 s.
 - Shared UI kit for in-game menus.
+- **Illustrated thumbnails instead of emoji game icons.** The user's reference is
+  `neon-arcade/morro-assets/hill.webp`: a sunny, colourful hillside village. Use it as Morro Boot Camp's
+  card art, and match that style for every other game: bright, one readable scene, depth, an eye-catching
+  colour. The same art doubles as store screenshots and ad creative.
 
 **Task 6: Polish pass on the kept games and progression hookup.**
 - Slip Lines, Brick Blitz, Morro Boot Camp (including the reskin decision).
