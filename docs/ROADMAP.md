@@ -29,7 +29,7 @@ A free mini-games hub, live on Google Play and the App Store, paid for by ads. S
    then add progression and things to collect. It shows up in the first 3–5 sessions. Hybrid-casual is the
    segment that grew in 2026 while mobile spending as a whole was flat.
 3. **Retention is the revenue multiplier.** Ad revenue = DAU × ARPDAU, so every extra day a player stays
-   pays twice. Rough targets: D1 40%+, D7 15%+, D30 6%+.
+   pays twice. Rough targets: D1 ~30%, D7 ~8% (2026 median is ~22% / 4%; top 10% ~40% / 12%; see research/3).
 4. **Rewarded ads that the player chooses to watch** carry the money: double the reward, revive, open a chest
    now, get an extra spin. Interstitials come in only after a few sessions, are frequency-capped, and never
    appear mid-run. Pushing ads too early lowers lifetime value.
