@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Slip Lines</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0b0420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b0420; --muted: #a99bd6; --pink: #ff3dbb; --cyan: #2ff3ff; --gold: #ffd84a; --good: #3dff9a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; background: var(--bg); color: #fff; font-family: Rubik, system-ui, sans-serif; overflow: hidden; touch-action: none; }
+  body { background: radial-gradient(120% 60% at 50% -10%, rgba(255, 61, 187, .22), transparent 60%), var(--bg); }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
+  #top { display: flex; align-items: center; gap: 8px; }
+  .ib { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; font: 900 18px Rubik, sans-serif; cursor: pointer; }
+  .ib:active { transform: scale(.92); }
+  #mid { flex: 1; text-align: center; }
+  #lvl { font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--cyan); text-shadow: 0 0 10px rgba(47,243,255,.7); }
+  #hearts { font-size: 18px; letter-spacing: 3px; margin-top: 1px; }
+  #hearts .off { opacity: .2; filter: grayscale(1); }
+  #bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin: 10px 4px 0; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--cyan)); box-shadow: 0 0 10px var(--pink); transition: width .25s; }
+  #board { flex: 1; position: relative; margin-top: 10px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #board.shake { animation: shake .3s; }
+  @keyframes shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(8,3,22,.8); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 10; }
+  .overlay.show { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .card { width: 100%; max-width: 380px; text-align: center; background: linear-gradient(#22093f, #120526); border: 2px solid var(--cyan); border-radius: 18px; padding: 24px 20px;
+    box-shadow: 0 0 40px rgba(47,243,255,.35), inset 0 0 30px rgba(255,61,187,.08); animation: pop .35s cubic-bezier(.2,1.4,.4,1); max-height: 100%; overflow-y: auto; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .logo { font-family: 'Lilita One', Rubik, sans-serif; font-size: 60px; line-height: .92;
+    background: linear-gradient(180deg, #fff 10%, #7ff8ff 50%, #2fb8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #1a0630) drop-shadow(0 0 16px rgba(47,243,255,.6)); }
+  .logo span { display: block; background: linear-gradient(180deg, #fff 10%, #ff9be0 50%, #ff3dbb); -webkit-background-clip: text; background-clip: text; }
+  .tag { color: var(--muted); font-weight: 700; font-size: 14px; margin: 10px 0 16px; }
+  .how { text-align: left; list-style: none; margin-bottom: 18px; }
+  .how li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 500; line-height: 1.35; margin-bottom: 10px; }
+  .how li b { color: var(--cyan); }
+  .how i { font-style: normal; flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.07); }
+  .btn { font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; letter-spacing: 1px; width: 100%; padding: 14px; border: none; border-radius: 14px; color: #00262a;
+    background: linear-gradient(#a8fbff, #2fd4ff); box-shadow: 0 5px 0 #0f6b8a, 0 0 22px rgba(47,243,255,.5); cursor: pointer; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f6b8a; }
+  .btn.alt { margin-top: 12px; color: #3a0024; background: linear-gradient(#ff9be0, #ff3dbb); box-shadow: 0 5px 0 #8f1468; font-size: 20px; }
+  .hd { font-family: 'Lilita One', Rubik, sans-serif; font-size: 40px; color: var(--gold); text-shadow: 0 4px 0 #1a0630; }
+  .stars { font-size: 38px; letter-spacing: 6px; color: var(--gold); margin: 8px 0 6px; text-shadow: 0 0 14px rgba(255,216,74,.7); }
+  .best { margin-top: 14px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="ib" id="pauseBtn" aria-label="Pause">II</button>
+    <div id="mid"><div id="lvl">LEVEL 1</div><div id="hearts"></div></div>
+    <button class="ib" id="resetBtn" aria-label="Restart level">↻</button>
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="board"><canvas id="cv"></canvas></div>
+</div>
+
+<div id="startOv" class="overlay show"><div class="card">
+  <div class="logo">SLIP<span>LINES</span></div>
+  <div class="tag">Untangle the board, one line at a time.</div>
+  <ul class="how">
+    <li><i>👆</i><span><b>Tap a line</b> and it slides out the way its arrow points.</span></li>
+    <li><i>🚧</i><span>If another line is in the way, it bounces back and you <b>lose a heart</b>.</span></li>
+    <li><i>❤️</i><span>3 hearts per level. Clear every line to win. Boards keep getting bigger.</span></li>
+  </ul>
+  <button class="btn" id="playBtn">PLAY LEVEL 1</button>
+  <div class="best" id="bestStart"></div>
+</div></div>
+
+<div id="pauseOv" class="overlay"><div class="card">
+  <div class="hd">PAUSED</div>
+  <div class="tag" id="pauseTag"></div>
+  <button class="btn" id="resumeBtn">RESUME</button>
+  <button class="btn alt" id="restartBtn">RESTART LEVEL</button>
+</div></div>
+
+<div id="winOv" class="overlay"><div class="card">
+  <div class="hd">CLEARED!</div>
+  <div class="stars" id="winStars"></div>
+  <div class="tag" id="winTag"></div>
+  <button class="btn" id="nextBtn">NEXT LEVEL</button>
+  <button class="btn alt" id="replayBtn">REPLAY</button>
+</div></div>
+
+<div id="failOv" class="overlay"><div class="card">
+  <div class="hd" style="color:var(--pink)">TANGLED</div>
+  <div class="tag">Out of hearts. Look before you tap!</div>
+  <button class="btn" id="retryBtn">TRY AGAIN</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up right down left
+
+/* ---------- level generator ----------
+   Lines are placed one at a time; each new line's exit ray must be clear of every
+   line already placed. Removing lines newest-first therefore always works, so
+   every board is solvable. Later lines may sit in earlier lines' rays: that's
+   what makes them block each other. */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function levelSize(n) { const c = Math.min(5 + n, 14); return { cols: c, rows: Math.min(Math.round(c * 1.45), 21) }; }
+function generate(n, seed) {
+  const { cols, rows } = levelSize(n);
+  const R = rng(seed != null ? seed : n * 7919 + 13);
+  const occ = new Int16Array(cols * rows).fill(-1);
+  const lines = [];
+  const maxLen = Math.min(4 + n, 16);
+  const inB = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+  const tries = cols * rows * 120;
+  for (let t = 0; t < tries && lines.length < 400; t++) {
+    const hx = R() * cols | 0, hy = R() * rows | 0;
+    if (occ[hy * cols + hx] >= 0) continue;
+    const d = R() * 4 | 0, [dx, dy] = DIRS[d];
+    const ray = new Set(); let ok = true;
+    for (let x = hx + dx, y = hy + dy; inB(x, y); x += dx, y += dy) { if (occ[y * cols + x] >= 0) { ok = false; break; } ray.add(y * cols + x); }
+    if (!ok) continue;
+    // body grows backwards from the head; the cell right behind the head fixes the arrow direction
+    const bx = hx - dx, by = hy - dy;
+    if (!inB(bx, by) || occ[by * cols + bx] >= 0) continue;
+    const cells = [[hx, hy], [bx, by]], own = new Set([hy * cols + hx, by * cols + bx]);
+    const target = 2 + (R() * (maxLen - 1) | 0);
+    let cd = [-dx, -dy];
+    while (cells.length < target) {
+      const [cx, cy] = cells[cells.length - 1];
+      const opts = [];
+      for (const [ox, oy] of DIRS) {
+        const nx = cx + ox, ny = cy + oy, k = ny * cols + nx;
+        if (!inB(nx, ny) || occ[k] >= 0 || own.has(k) || ray.has(k)) continue;
+        opts.push([ox, oy]);
+      }
+      if (!opts.length) break;
+      const straight = opts.find(o => o[0] === cd[0] && o[1] === cd[1]);
+      cd = straight && R() < .45 ? straight : opts[R() * opts.length | 0];
+      const nx = cx + cd[0], ny = cy + cd[1];
+      cells.push([nx, ny]); own.add(ny * cols + nx);
+    }
+    const id = lines.length;
+    for (const k of own) occ[k] = id;
+    lines.push({ id, cells: cells.reverse(), d });   // tail ... head
+  }
+  return { cols, rows, lines };
+}
+
+/* ---------- daily challenge (?daily=YYYY-MM-DD) ---------- */
+const DAILY = (q => /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : null)(new URLSearchParams(location.search).get('daily'));
+const DAILY_N = 7; // board size for daily puzzles
+const dailySeed = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+const dailyLabel = d => new Date(d + 'T12:00:00').toLocaleDateString('en', { month: 'short', day: 'numeric' });
+const gen = n => DAILY ? generate(DAILY_N, dailySeed(DAILY)) : generate(n);
+
+/* ---------- state ---------- */
+const prog = () => { const p = store.get('sl_prog', null); return p && p.level ? p : { level: 1, best: 0, stars: {} }; };
+let L, occ, alive, anims = [], hearts, level, flash = 0, state = 'menu';
+const cv = $('cv'), ctx = cv.getContext('2d');
+let cell = 20, ox = 0, oy = 0, dpr = 1;
+
+function startLevel(n) {
+  level = n; L = gen(n);
+  occ = new Int16Array(L.cols * L.rows).fill(-1);
+  L.lines.forEach(l => l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id));
+  alive = L.lines.length; anims = []; hearts = 3; state = 'play';
+  L.lines.forEach(l => { l.gone = false; l.s = 0; });
+  $('lvl').textContent = DAILY ? 'DAILY · ' + dailyLabel(DAILY).toUpperCase() : 'LEVEL ' + n;
+  hud(); resize();
+  ['startOv', 'winOv', 'failOv', 'pauseOv'].forEach(o => $(o).classList.remove('show'));
+}
+function hud() {
+  $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">❤️</span>`).join('');
+  $('fill').style.width = (100 * (1 - alive / L.lines.length)) + '%';
+}
+
+function resize() {
+  const r = $('board').getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  if (!L) return;
+  cell = Math.min(r.width / L.cols, r.height / L.rows);
+  ox = (r.width - cell * L.cols) / 2; oy = (r.height - cell * L.rows) / 2;
+}
+addEventListener('resize', resize);
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  const r = cv.getBoundingClientRect();
+  const fx = (e.clientX - r.left - ox) / cell, fy = (e.clientY - r.top - oy) / cell;
+  // nearest live cell within ~0.8 cell of the touch (fingers are fat)
+  let best = -1, bd = .8 * .8;
+  for (let y = Math.floor(fy - 1); y <= fy + 1; y++) for (let x = Math.floor(fx - 1); x <= fx + 1; x++) {
+    if (x < 0 || y < 0 || x >= L.cols || y >= L.rows) continue;
+    const id = occ[y * L.cols + x]; if (id < 0) continue;
+    const dd = (x + .5 - fx) ** 2 + (y + .5 - fy) ** 2;
+    if (dd < bd) { bd = dd; best = id; }
+  }
+  if (best >= 0) tapLine(L.lines[best]);
+});
+
+function tapLine(l) {
+  if (l.gone || l.busy) return;
+  const [dx, dy] = DIRS[l.d], [hx, hy] = l.cells[l.cells.length - 1];
+  let free = 0, x = hx + dx, y = hy + dy, blocked = false;
+  for (; x >= 0 && y >= 0 && x < L.cols && y < L.rows; x += dx, y += dy, free++) if (occ[y * L.cols + x] >= 0) { blocked = true; break; }
+  l.busy = true;
+  if (!blocked) {
+    l.cells.forEach(([cx, cy]) => occ[cy * L.cols + cx] = -1);
+    l.gone = true; alive--; hud(); sfx(520 + Math.random() * 200, .08); buzz(8);
+    anims.push({ l, kind: 'out', to: free + l.cells.length + 2 });
+  } else {
+    anims.push({ l, kind: 'bump', to: free + .35, back: false });
+    sfx(140, .18, 'sawtooth'); buzz([30, 40, 30]);
+  }
+}
+
+function step(dt) {
+  for (const a of anims) {
+    const sp = a.kind === 'out' ? 26 : 14;
+    if (a.kind === 'out') { a.l.s = Math.min(a.to, a.l.s + sp * dt); if (a.l.s >= a.to) a.done = true; }
+    else if (!a.back) { a.l.s = Math.min(a.to, a.l.s + sp * dt); if (a.l.s >= a.to) { a.back = true; a.l.hit = 1; hearts--; hud(); $('board').classList.remove('shake'); void $('board').offsetWidth; $('board').classList.add('shake'); } }
+    else { a.l.s = Math.max(0, a.l.s - sp * dt); if (a.l.s <= 0) { a.done = true; a.l.busy = false; } }
+  }
+  anims = anims.filter(a => !a.done);
+  L.lines.forEach(l => { if (l.hit) l.hit = Math.max(0, l.hit - dt * 1.5); });
+  if (state === 'play') {
+    if (hearts <= 0 && !anims.some(a => a.kind === 'bump')) { state = 'over'; setTimeout(() => $('failOv').classList.add('show'), 250); sfx(110, .4, 'sawtooth'); }
+    else if (alive === 0 && !anims.length) win();
+  }
+}
+
+function win() {
+  state = 'over';
+  const st = hearts;
+  if (DAILY) {
+    const dd = store.get('sl_daily', {}); dd[DAILY] = Math.max(dd[DAILY] || 0, st); store.set('sl_daily', dd);
+  } else {
+    const p = prog();
+    p.stars[level] = Math.max(p.stars[level] || 0, st);
+    p.level = Math.max(p.level, level + 1); p.best = Math.max(p.best || 0, level);
+    store.set('sl_prog', p);
+  }
+  $('winStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('winTag').textContent = `${DAILY ? 'Daily ' + dailyLabel(DAILY) : 'Level ' + level} · ${L.lines.length} lines untangled`;
+  setTimeout(() => $('winOv').classList.add('show'), 200);
+  [660, 880, 1100].forEach((f, i) => setTimeout(() => sfx(f, .12), i * 90)); buzz(20);
+}
+
+/* ---------- draw ---------- */
+function pt(l, t) {
+  // position along the line's path extended forward along its arrow
+  const n = l.cells.length, [dx, dy] = DIRS[l.d];
+  const at = i => i < n ? l.cells[i] : [l.cells[n - 1][0] + dx * (i - n + 1), l.cells[n - 1][1] + dy * (i - n + 1)];
+  const i = Math.floor(t), f = t - i, a = at(i), b = at(i + 1);
+  return [ox + (a[0] + (b[0] - a[0]) * f + .5) * cell, oy + (a[1] + (b[1] - a[1]) * f + .5) * cell];
+}
+function drawLine(l) {
+  const n = l.cells.length, s = l.s, e = s + n - 1;
+  ctx.beginPath();
+  let p = pt(l, s); ctx.moveTo(p[0], p[1]);
+  for (let i = Math.ceil(s + 1e-6); i < e; i++) { p = pt(l, i); ctx.lineTo(p[0], p[1]); }
+  p = pt(l, e); ctx.lineTo(p[0], p[1]);
+  ctx.stroke();
+  // arrowhead
+  const [dx, dy] = DIRS[l.d], h = cell * .38, w = cell * .26;
+  ctx.beginPath();
+  ctx.moveTo(p[0] + dx * h * .55, p[1] + dy * h * .55);
+  ctx.lineTo(p[0] - dx * h * .45 - dy * w, p[1] - dy * h * .45 + dx * w);
+  ctx.lineTo(p[0] - dx * h * .45 + dy * w, p[1] - dy * h * .45 - dx * w);
+  ctx.closePath(); ctx.fill();
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!L) return;
+  ctx.fillStyle = 'rgba(169,155,214,.16)';
+  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) if (occ[y * L.cols + x] < 0) { ctx.beginPath(); ctx.arc(ox + (x + .5) * cell, oy + (y + .5) * cell, Math.max(1, cell * .05), 0, 7); ctx.fill(); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2, cell * .16);
+  // resting lines: one batch with a soft glow
+  ctx.shadowColor = 'rgba(255,61,187,.55)'; ctx.shadowBlur = cell * .35;
+  ctx.strokeStyle = ctx.fillStyle = '#f1e9ff';
+  for (const l of L.lines) if (!l.busy && !l.hit && !l.gone) drawLine(l);
+  // moving / hit lines on top
+  ctx.shadowColor = 'rgba(47,243,255,.9)';
+  for (const l of L.lines) {
+    if (!(l.busy || l.hit)) continue;
+    ctx.strokeStyle = ctx.fillStyle = l.hit ? `rgb(255,${90 - 40 * l.hit | 0},${120 - 60 * l.hit | 0})` : '#2ff3ff';
+    drawLine(l);
+  }
+  ctx.shadowBlur = 0;
+}
+
+let last = performance.now();
+function loop(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; if (L && (state === 'play' || state === 'over')) step(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* ---------- sound ---------- */
+let AC = null;
+function sfx(f, dur, type = 'triangle') {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, AC.currentTime); o.frequency.exponentialRampToValueAtTime(f * (type === 'sawtooth' ? .6 : 1.6), AC.currentTime + dur);
+    g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + dur);
+    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+  } catch (e) {}
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+/* ---------- menus ---------- */
+function menu() {
+  const p = prog();
+  $('playBtn').textContent = DAILY ? 'PLAY DAILY' : 'PLAY LEVEL ' + p.level;
+  $('bestStart').textContent = DAILY ? 'Daily challenge · ' + dailyLabel(DAILY) : p.best ? 'BEST: LEVEL ' + p.best + ' CLEARED' : '';
+  if (DAILY) { $('nextBtn').textContent = 'CALENDAR'; }
+}
+$('playBtn').onclick = () => startLevel(prog().level);
+$('nextBtn').onclick = () => DAILY ? (location.href = 'index.html#calendar') : startLevel(level + 1);
+$('replayBtn').onclick = () => startLevel(level);
+$('retryBtn').onclick = () => startLevel(level);
+$('resetBtn').onclick = () => { if (L) startLevel(level); };
+$('restartBtn').onclick = () => startLevel(level);
+$('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'paused'; $('pauseTag').textContent = `Level ${level} · ${alive} lines left`; $('pauseOv').classList.add('show'); };
+$('resumeBtn').onclick = () => { state = 'play'; $('pauseOv').classList.remove('show'); };
+menu();
+// draw the next board faintly behind the start card
+L = gen(prog().level); occ = new Int16Array(L.cols * L.rows).fill(-1); L.lines.forEach(l => { l.s = 0; l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id); }); level = prog().level; $('lvl').textContent = DAILY ? 'DAILY · ' + dailyLabel(DAILY).toUpperCase() : 'LEVEL ' + level; hearts = 3; alive = L.lines.length; hud(); resize();
+</script>
+<script>if (DAILY) window.LOBBY_HOME = 'index.html#calendar';</script>
+<script src="lobby.js"></script>
+</body>
+</html>
