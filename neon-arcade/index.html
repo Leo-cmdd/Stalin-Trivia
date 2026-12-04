@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neon Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title></title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -11,252 +11,94 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Neon Arcade">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<style>
-  :root { --bg: #0b0420; --muted: #a99bd6; --pink: #ff3dbb; --cyan: #2ff3ff; --gold: #ffd84a; }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { background: var(--bg); color: #fff; font-family: Rubik, system-ui, sans-serif; min-height: 100%; }
-  body {
-    padding: calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 96px);
-    background:
-      radial-gradient(120% 60% at 50% -10%, rgba(255, 61, 187, .28), transparent 60%),
-      radial-gradient(90% 50% at 100% 100%, rgba(47, 243, 255, .14), transparent 60%),
-      var(--bg);
-    background-attachment: fixed;
-  }
-  body::before { /* synthwave floor grid */
-    content: ''; position: fixed; left: -50%; right: -50%; bottom: 0; height: 45vh; z-index: -1; pointer-events: none;
-    background:
-      repeating-linear-gradient(90deg, rgba(255, 61, 187, .22) 0 2px, transparent 2px 60px),
-      repeating-linear-gradient(0deg, rgba(255, 61, 187, .22) 0 2px, transparent 2px 40px);
-    transform: perspective(300px) rotateX(60deg); transform-origin: bottom;
-    mask-image: linear-gradient(transparent, #000 70%); -webkit-mask-image: linear-gradient(transparent, #000 70%);
-  }
-  .wrap { max-width: 760px; margin: 0 auto; }
-
-  header { text-align: center; margin-bottom: 22px; }
-  .logo {
-    font-family: 'Lilita One', Rubik, sans-serif; font-size: clamp(52px, 15vw, 84px); line-height: .9; letter-spacing: 1px;
-    background: linear-gradient(180deg, #fff 8%, #ff9be0 45%, #ff3dbb 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 4px 0 #2a0a50) drop-shadow(0 0 18px rgba(255, 61, 187, .65));
-  }
-  .logo span {
-    display: block; font-size: .62em; letter-spacing: 6px;
-    background: linear-gradient(180deg, #e9feff, #7ff8ff 50%, #2fb8ff);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 14px rgba(47, 243, 255, .6));
-  }
-  .tagline { margin-top: 10px; color: var(--muted); font-weight: 700; font-size: 14px; letter-spacing: .5px; }
-
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 619px) { .game:first-child { grid-column: 1 / -1; } }
-  @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-
-  .game {
-    --c1: #ff3dbb; --c2: #2ff3ff;
-    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
-    padding: 16px 10px 14px; border-radius: 18px; text-decoration: none; color: #fff;
-    background: linear-gradient(170deg, color-mix(in srgb, var(--c1) 22%, #1a0836), #10041f 70%);
-    border: 2px solid color-mix(in srgb, var(--c1) 75%, transparent);
-    box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 35%, transparent), inset 0 0 24px color-mix(in srgb, var(--c2) 10%, transparent);
-    transition: transform .12s ease, box-shadow .2s ease;
-    animation: pop .4s cubic-bezier(.2, 1.4, .4, 1) both;
-  }
-  .game:hover { box-shadow: 0 0 34px color-mix(in srgb, var(--c1) 60%, transparent), inset 0 0 24px color-mix(in srgb, var(--c2) 14%, transparent); }
-  .game:active { transform: scale(.96); }
-  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
-
-  .art {
-    width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-size: 40px;
-    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c2) 55%, #fff 10%), color-mix(in srgb, var(--c1) 60%, #12042a) 75%);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, .12), 0 0 22px color-mix(in srgb, var(--c2) 55%, transparent);
-    margin-bottom: 10px;
-  }
-  .title {
-    font-family: 'Lilita One', Rubik, sans-serif; font-size: 22px; line-height: 1; letter-spacing: .5px;
-    background: linear-gradient(180deg, #fff 15%, var(--c2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 0 #1a0630);
-  }
-  .desc { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.35; flex: 1; }
-  .best {
-    margin-top: 10px; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: var(--gold);
-    padding: 4px 10px; border-radius: 999px; background: rgba(255, 216, 74, .1); border: 1px solid rgba(255, 216, 74, .35);
-  }
-  .best.empty { color: var(--muted); background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .14); }
-  .badge {
-    position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 900; letter-spacing: 1px;
-    padding: 3px 7px; border-radius: 999px; color: #001c1f; background: var(--cyan); box-shadow: 0 0 10px rgba(47, 243, 255, .7);
-  }
-  .badge.last { color: #2a1600; background: var(--gold); box-shadow: 0 0 10px rgba(255, 216, 74, .7); }
-
-
-  @media (prefers-reduced-motion: reduce) { .game { animation: none; } }
-
-  /* bottom menu bar */
-  .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 8px;
-    padding: 8px 16px calc(env(safe-area-inset-bottom) + 8px);
-    background: rgba(14, 5, 34, .86); border-top: 1px solid rgba(255, 61, 187, .35);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  }
-  .tab {
-    flex: 0 1 150px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border: none; border-radius: 14px;
-    background: none; color: var(--muted); font: 900 11px Rubik, sans-serif; letter-spacing: 1px; cursor: pointer;
-  }
-  .tab svg { width: 24px; height: 24px; }
-  .tab.on { color: var(--cyan); background: rgba(47, 243, 255, .1); text-shadow: 0 0 8px rgba(47, 243, 255, .6); }
-  .tab.on svg { filter: drop-shadow(0 0 6px rgba(47, 243, 255, .8)); }
-  .view[hidden] { display: none; }
-
-  /* calendar */
-  .cal { max-width: 420px; margin: 0 auto; padding: 18px 14px; border-radius: 20px; border: 2px solid rgba(47, 243, 255, .6);
-    background: linear-gradient(170deg, #1d0a3c, #10041f 70%); box-shadow: 0 0 26px rgba(47, 243, 255, .25); }
-  .calhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .calhead b { font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; font-weight: 400; letter-spacing: 1px; }
-  .nav { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05); color: #fff; font: 900 16px Rubik; cursor: pointer; }
-  .nav:disabled { opacity: .25; }
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-  .dow { font-size: 11px; font-weight: 900; color: var(--muted); letter-spacing: 1px; padding-bottom: 4px; }
-  .day { aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    font: 900 15px Rubik, sans-serif; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
-  .day small { font-size: 9px; letter-spacing: 0; color: var(--gold); line-height: 1; }
-  .day.done { background: linear-gradient(#3dff9a33, #3dff9a14); border-color: rgba(61, 255, 154, .6); }
-  .day.today { border: 2px solid var(--pink); box-shadow: 0 0 14px rgba(255, 61, 187, .6); }
-  .day.future { opacity: .25; pointer-events: none; }
-  .day.blank { visibility: hidden; }
-  .streak { margin-top: 14px; display: flex; justify-content: space-around; text-align: center; }
-  .streak div { font-family: 'Lilita One', Rubik, sans-serif; font-size: 28px; color: var(--gold); text-shadow: 0 0 12px rgba(255, 216, 74, .6); }
-  .streak span { display: block; font: 900 10px Rubik; letter-spacing: 1px; color: var(--muted); }
-  .playtoday { display: block; margin-top: 16px; padding: 14px; border-radius: 14px; text-align: center; text-decoration: none;
-    font-family: 'Lilita One', Rubik, sans-serif; font-size: 22px; letter-spacing: 1px; color: #3a0024;
-    background: linear-gradient(#ff9be0, #ff3dbb); box-shadow: 0 5px 0 #8f1468, 0 0 22px rgba(255, 61, 187, .55); }
-  .playtoday.cleared { color: #00262a; background: linear-gradient(#a8fbff, #2fd4ff); box-shadow: 0 5px 0 #0f6b8a; }
-</style>
+<meta name="apple-mobile-web-app-title" content="">
+<link rel="preload" href="hub/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hub/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hub/hub.css">
+<script src="brand/brand.js"></script>
+<script src="progression.js"></script>
+<script src="hub/na-mock.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 class="logo">NEON<span>ARCADE</span></h1>
-    <p class="tagline" id="tagline">Pick a game. Beat your best.</p>
+<div id="app">
+  <div class="bg"></div>
+
+  <header class="topbar">
+    <button class="crown-btn press" id="crownBtn" aria-label="Crown level">
+      <span class="crown-ring">
+        <svg viewBox="0 0 50 50"><circle class="trk" cx="25" cy="25" r="22" fill="none" stroke-width="5"/><circle class="bar" id="xpRing" cx="25" cy="25" r="22" fill="none" stroke-width="5" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
+        <span class="core"><i data-icon="crown"></i><b id="crownLvl">1</b></span>
+      </span>
+      <span class="crown-meta"><small>CROWN</small><span id="xpTxt">0/50</span></span>
+    </button>
+    <span class="spacer"></span>
+    <button class="pill press" id="coinPill" aria-label="Coins"><i class="ic" data-icon="coin"></i><span class="num" id="coinNum">0</span><span class="plus"><i>+</i></span></button>
+    <button class="pill gem press" id="gemPill" aria-label="Gems"><i class="ic" data-icon="gem"></i><span class="num" id="gemNum">0</span></button>
+    <button class="icon-btn press" id="gearBtn" aria-label="Settings" data-icon="gear"></button>
   </header>
 
-  <section class="view" id="homeView"><main class="grid" id="grid"></main></section>
-
-  <section class="view" id="calView" hidden>
-    <div class="cal">
-      <div class="calhead"><button class="nav" id="prevM" aria-label="Previous month">‹</button><b id="monthLbl"></b><button class="nav" id="nextM" aria-label="Next month">›</button></div>
-      <div class="days" id="days"></div>
-      <div class="streak">
-        <div id="stStreak">0<span>DAY STREAK</span></div>
-        <div id="stDone">0<span>DAYS CLEARED</span></div>
-        <div id="stStars">0<span>STARS</span></div>
+  <main class="views">
+    <!-- PLAY (home) -->
+    <section class="view" id="v-play" data-view="play">
+      <div class="stage" id="stage">
+        <div class="bubble hide" id="bubble"></div>
+        <div class="rail l">
+          <button class="rb press" id="streakRb" aria-label="Streak"><span class="disc" data-icon="flame"></span><span class="lab" id="streakLab">0 days</span></button>
+          <button class="rb press" id="dailyRb" aria-label="Daily puzzle"><span class="disc" data-icon="calendar"></span><span class="lab">Daily</span></button>
+        </div>
+        <div class="rail r">
+          <button class="rb press" id="giftRb" aria-label="Lion's Gift"><span class="disc" data-icon="gift"></span><span class="lab" id="giftLab">Gift</span></button>
+          <button class="rb press" id="meterRb" aria-label="Chest meter"><span class="disc" data-icon="chestSmall"></span><span class="meter" id="meter"><i></i><i></i><i></i></span></button>
+        </div>
+        <div class="podium"></div>
+        <button class="leo-wrap" id="leoBtn" aria-label="King Leo"><div class="leo" id="leo"><img id="leoImg" alt=""></div></button>
       </div>
-      <a class="playtoday" id="playToday" href="#">PLAY TODAY'S PUZZLE</a>
-    </div>
-  </section>
 
+      <div class="hero" id="hero"></div>
+
+      <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.2-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="#3a2200"/></svg><span class="lbl">PLAY</span><small id="playSub"></small></button>
+
+      <div class="qhead"><span>DAILY QUESTS <b id="qCount">0/3</b></span><span id="qReset"></span></div>
+      <div class="quests" id="quests"></div>
+      <div class="chests" id="chests"></div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="view scroll" id="v-games" data-view="games">
+      <div class="vh"><h2>Games</h2><p id="gamesSub"></p></div>
+      <a class="daily press" id="dailyCard" href="#"></a>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- ROAD -->
+    <section class="view scroll" id="v-road" data-view="road">
+      <div class="vh"><h2>Roads</h2><p>One road per game</p></div>
+      <div class="road-tabs" id="roadTabs"></div>
+      <div id="roadBody"></div>
+    </section>
+
+    <!-- SHOP -->
+    <section class="view scroll" id="v-shop" data-view="shop">
+      <div class="vh"><h2>Shop</h2><p id="shopSub">Royal outfitter</p></div>
+      <div id="shopBody"></div>
+    </section>
+
+    <!-- ME -->
+    <section class="view scroll" id="v-me" data-view="me">
+      <div class="vh"><h2>Me</h2><p id="meSub"></p></div>
+      <div id="meBody"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-tab="shop"><span data-icon="shop"></span>SHOP</button>
+    <button class="tab" data-tab="games"><span data-icon="games"></span>GAMES<i class="dot" id="gamesDot" hidden></i></button>
+    <button class="tab mid" data-tab="play"><span class="orb" data-icon="playTab"></span>PLAY</button>
+    <button class="tab" data-tab="road"><span data-icon="road"></span>ROAD</button>
+    <button class="tab" data-tab="me"><span data-icon="me"></span>ME</button>
+  </nav>
 </div>
-
-<nav class="tabbar">
-  <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>HOME</button>
-  <button class="tab" data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>CALENDAR</button>
-</nav>
-
-<script>
-const GAMES = [
-  { file: 'slip-lines.html', title: 'Slip Lines', art: '➰', c1: '#2ff3ff', c2: '#ff3dbb', isNew: true,
-    desc: 'Tap lines to slide them out. Don\'t get tangled.', best: () => {
-      const g = get('sl_prog', null); return g && g.best ? 'LEVEL ' + g.best : ''; } },
-  { file: 'river-run.html', title: 'Neon River', art: '🛩️', c1: '#ff3dbb', c2: '#2ff3ff',
-    desc: 'Fly the canyon, refuel and blow up the bridge. 5 levels.', best: () => {
-      const g = get('rr_prog', null); if (!g || !Array.isArray(g.stars)) return '';
-      const s = g.stars.reduce((a, b) => a + b, 0); return s ? '★ ' + s + ' / 15' : ''; } },
-  { file: 'morro-bootcamp.html', title: 'Morro Boot Camp', art: '🪖', c1: '#1fd65f', c2: '#ffd84a',
-    desc: 'Paintball shoot / don\'t-shoot drill on a hillside village.', best: () => num(get('mbc_best', 0)) },
-  { file: 'shatter-blast.html', title: 'Shatter Blast', art: '💥', c1: '#ffa630', c2: '#4ab8ff',
-    desc: 'Pull back, let fly, smash every jar.', best: () => num(get('sb_best', 0)) },
-  { file: 'brick-blitz.html', title: 'Brick Blitz', art: '🧱', c1: '#2f7dff', c2: '#ffd84a',
-    desc: 'One long run. Keep scoring, keep the clock alive.', best: () => num(get('bb_best', 0)) },
-];
-
-function get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-function num(n) { n = +n || 0; return n ? 'BEST ' + n.toLocaleString() : ''; }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-function render() {
-  const last = get('arcade_last', null);
-  document.getElementById('grid').innerHTML = GAMES.map((g, i) => {
-    let b = ''; try { b = g.best(); } catch (e) {}
-    const badge = g.file === last ? '<span class="badge last">LAST PLAYED</span>' : g.isNew ? '<span class="badge">NEW</span>' : '';
-    return `<a class="game" href="${g.file}" data-file="${g.file}" style="--c1:${g.c1};--c2:${g.c2};animation-delay:${i * 45}ms">
-      ${badge}
-      <div class="art" aria-hidden="true">${g.art}</div>
-      <div class="title">${esc(g.title)}</div>
-      <div class="desc">${esc(g.desc)}</div>
-      <div class="best${b ? '' : ' empty'}">${b ? esc(b) : 'NOT PLAYED YET'}</div>
-    </a>`;
-  }).join('');
-}
-
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-file]');
-  if (a) try { localStorage.setItem('arcade_last', JSON.stringify(a.dataset.file)); } catch (err) {}
-});
-// Re-read scores when coming back from a game (including back-button / bfcache returns).
-/* ---------- daily calendar ---------- */
-const pad = n => String(n).padStart(2, '0');
-const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
-let calM = null;
-function renderCal() {
-  const t = today(), tk = key(t), done = get('sl_daily', {}) || {};
-  if (!calM) calM = new Date(t.getFullYear(), t.getMonth(), 1, 12);
-  document.getElementById('monthLbl').textContent = calM.toLocaleDateString('en', { month: 'long', year: 'numeric' });
-  document.getElementById('nextM').disabled = calM.getFullYear() === t.getFullYear() && calM.getMonth() === t.getMonth();
-  const first = (calM.getDay() + 6) % 7; // Monday first
-  const dim = new Date(calM.getFullYear(), calM.getMonth() + 1, 0).getDate();
-  let h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="dow">${d}</div>`).join('');
-  for (let i = 0; i < first; i++) h += '<div class="day blank"></div>';
-  for (let d = 1; d <= dim; d++) {
-    const k = calM.getFullYear() + '-' + pad(calM.getMonth() + 1) + '-' + pad(d);
-    const st = done[k] || 0, cls = (k > tk ? ' future' : '') + (k === tk ? ' today' : '') + (st ? ' done' : '');
-    h += `<a class="day${cls}" href="slip-lines.html?daily=${k}" data-file="slip-lines.html">${d}${st ? `<small>${'★'.repeat(st)}</small>` : ''}</a>`;
-  }
-  document.getElementById('days').innerHTML = h;
-  // streak: consecutive cleared days ending today (or yesterday if today isn't done yet)
-  let s = 0; const c = new Date(t); if (!done[tk]) c.setDate(c.getDate() - 1);
-  while (done[key(c)]) { s++; c.setDate(c.getDate() - 1); }
-  const vals = Object.values(done);
-  document.getElementById('stStreak').firstChild.nodeValue = s;
-  document.getElementById('stDone').firstChild.nodeValue = vals.length;
-  document.getElementById('stStars').firstChild.nodeValue = vals.reduce((a, b) => a + b, 0);
-  const pt = document.getElementById('playToday');
-  pt.href = 'slip-lines.html?daily=' + tk; pt.dataset.file = 'slip-lines.html';
-  pt.textContent = done[tk] ? "✓ CLEARED · REPLAY" : "PLAY TODAY'S PUZZLE";
-  pt.classList.toggle('cleared', !!done[tk]);
-}
-document.getElementById('prevM').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); renderCal(); };
-document.getElementById('nextM').onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); renderCal(); };
-
-/* ---------- tabs ---------- */
-function showTab(tab) {
-  const cal = tab === 'calendar';
-  document.getElementById('homeView').hidden = cal;
-  document.getElementById('calView').hidden = !cal;
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  document.getElementById('tagline').textContent = cal ? 'Daily Slip Lines. A new puzzle every day.' : 'Pick a game. Beat your best.';
-  history.replaceState(null, '', cal ? '#calendar' : location.pathname);
-  if (cal) renderCal();
-}
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-
-window.addEventListener('pageshow', () => { render(); showTab(location.hash === '#calendar' ? 'calendar' : 'home'); });
-render();
-</script>
+<div id="fx"></div>
+<script src="hub/hub.js"></script>
 </body>
 </html>
