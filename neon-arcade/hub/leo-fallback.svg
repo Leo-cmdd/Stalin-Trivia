@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 200 242" width="200" height="242">
+<defs>
+<radialGradient id="m" cx=".5" cy=".45" r=".6"><stop offset=".55" stop-color="#ffd84a"/><stop offset="1" stop-color="#ff9a2e"/></radialGradient>
+<linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b4dff"/><stop offset="1" stop-color="#5a1fc0"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff09a"/><stop offset="1" stop-color="#f0b000"/></linearGradient>
+</defs>
+<!-- body + cape -->
+<path d="M44 222 C46 176 66 154 100 154 C134 154 154 176 156 222 Z" fill="#ff3dbb" stroke="#2a0e3f" stroke-width="5" stroke-linejoin="round"/>
+<path d="M56 222 C58 182 74 162 100 162 C126 162 142 182 144 222 Z" fill="url(#cape)"/>
+<path d="M80 168 C84 190 116 190 120 168 L120 222 L80 222Z" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="4"/>
+<circle cx="100" cy="190" r="13" fill="url(#gold)" stroke="#2a0e3f" stroke-width="4"/>
+<text x="100" y="196" font-family="Arial Black,Arial" font-weight="900" font-size="15" text-anchor="middle" fill="#8a5a00">L</text>
+<!-- mane -->
+<g fill="#2a0e3f" transform="translate(0 0)"><circle cx="100.0" cy="25.5" r="24"/><circle cx="130.4" cy="32.1" r="24"/><circle cx="154.7" cy="50.5" r="24"/><circle cx="168.2" cy="77.2" r="24"/><circle cx="168.2" cy="106.8" r="24"/><circle cx="154.7" cy="133.5" r="24"/><circle cx="130.4" cy="151.9" r="24"/><circle cx="100.0" cy="158.5" r="24"/><circle cx="69.6" cy="151.9" r="24"/><circle cx="45.3" cy="133.5" r="24"/><circle cx="31.8" cy="106.8" r="24"/><circle cx="31.8" cy="77.2" r="24"/><circle cx="45.3" cy="50.5" r="24"/><circle cx="69.6" cy="32.1" r="24"/><circle cx="100" cy="92" r="70"/></g>
+<g fill="url(#m)"><circle cx="100.0" cy="25.5" r="19.5"/><circle cx="130.4" cy="32.1" r="19.5"/><circle cx="154.7" cy="50.5" r="19.5"/><circle cx="168.2" cy="77.2" r="19.5"/><circle cx="168.2" cy="106.8" r="19.5"/><circle cx="154.7" cy="133.5" r="19.5"/><circle cx="130.4" cy="151.9" r="19.5"/><circle cx="100.0" cy="158.5" r="19.5"/><circle cx="69.6" cy="151.9" r="19.5"/><circle cx="45.3" cy="133.5" r="19.5"/><circle cx="31.8" cy="106.8" r="19.5"/><circle cx="31.8" cy="77.2" r="19.5"/><circle cx="45.3" cy="50.5" r="19.5"/><circle cx="69.6" cy="32.1" r="19.5"/><circle cx="100" cy="92" r="68"/></g>
+<!-- ears -->
+<circle cx="58" cy="62" r="13" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="4.5"/><circle cx="58" cy="62" r="6" fill="#ff9ab8"/>
+<circle cx="142" cy="62" r="13" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="4.5"/><circle cx="142" cy="62" r="6" fill="#ff9ab8"/>
+<!-- face -->
+<ellipse cx="100" cy="102" rx="46" ry="42" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="5"/>
+<!-- muzzle -->
+<ellipse cx="100" cy="120" rx="25" ry="17" fill="#fff1d8"/>
+<path d="M92 110 Q100 106 108 110 Q104 118 100 118 Q96 118 92 110Z" fill="#2a0e3f"/>
+<path d="M100 118 L100 124 M88 126 Q100 136 112 126" stroke="#2a0e3f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<!-- eyes -->
+<g class="eyes">
+<ellipse cx="82" cy="96" rx="7.5" ry="9.5" fill="#2a0e3f"/><circle cx="85" cy="92" r="3" fill="#2ff3ff"/><circle cx="80" cy="99" r="1.6" fill="#fff"/>
+<ellipse cx="118" cy="96" rx="7.5" ry="9.5" fill="#2a0e3f"/><circle cx="121" cy="92" r="3" fill="#2ff3ff"/><circle cx="116" cy="99" r="1.6" fill="#fff"/>
+</g>
+<path d="M72 82 Q82 76 90 82 M110 82 Q118 76 128 82" stroke="#2a0e3f" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="70" cy="114" r="7" fill="#ff7aa8" opacity=".5"/><circle cx="130" cy="114" r="7" fill="#ff7aa8" opacity=".5"/>
+<!-- star shades pushed up on the mane -->
+<g transform="translate(100 52) rotate(-4)">
+<path d="M-6 0 L6 0" stroke="#2a0e3f" stroke-width="4"/>
+<path transform="translate(-20 0)" d="M0 -14 L4 -5 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -5Z" fill="url(#gold)" stroke="#2a0e3f" stroke-width="3.5" stroke-linejoin="round"/>
+<path transform="translate(20 0)" d="M0 -14 L4 -5 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -5Z" fill="url(#gold)" stroke="#2a0e3f" stroke-width="3.5" stroke-linejoin="round"/>
+</g>
+<!-- crown with disco ball, tilted -->
+<g transform="translate(112 22) rotate(12)">
+<path d="M-28 14 L-30 -10 L-15 2 L0 -16 L15 2 L30 -10 L28 14 Z" fill="url(#gold)" stroke="#2a0e3f" stroke-width="4.5" stroke-linejoin="round"/>
+<rect x="-29" y="10" width="58" height="9" rx="3" fill="#f0b000" stroke="#2a0e3f" stroke-width="4"/>
+<circle cx="0" cy="2" r="8" fill="#dfe7ff" stroke="#2a0e3f" stroke-width="3"/>
+<path d="M-7 0 H7 M-6 5 H6 M0 -6 V10 M-4 -5 V9 M4 -5 V9" stroke="#8b96c8" stroke-width="1.2"/>
+<circle cx="-30" cy="-10" r="3.5" fill="#ff3dbb" stroke="#2a0e3f" stroke-width="2.5"/><circle cx="30" cy="-10" r="3.5" fill="#ff3dbb" stroke="#2a0e3f" stroke-width="2.5"/>
+<circle cx="0" cy="-17" r="3.5" fill="#2ff3ff" stroke="#2a0e3f" stroke-width="2.5"/>
+</g>
+</svg>
