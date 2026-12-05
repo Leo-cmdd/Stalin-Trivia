@@ -107,7 +107,7 @@
   .knob { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c9fdff, #2ff3ff 45%, #0a6a8a); box-shadow: 0 0 14px rgba(47, 243, 255, .8); }
   #steerGhost { position: absolute; left: 40px; width: 160px; height: 44px; bottom: calc(var(--sab) + 88px); opacity: 0; transition: opacity .4s; }
   #steerGhost.show { opacity: .45; }
-  #steerGhost span { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font: 900 10px Rubik, sans-serif; letter-spacing: 3px; color: var(--cyan); }
+  #steerGhost span { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font: 900 10px Rubik, sans-serif; letter-spacing: 3px; color: var(--cyan); }
   #steerGhost .knob { animation: ghostSlide 2.2s ease-in-out infinite; }
   @keyframes ghostSlide { 0%, 100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
   #steerLive { position: absolute; width: 160px; height: 44px; display: none; }
@@ -540,7 +540,7 @@ function sectorDef(n) {
     island: n < 11 ? 0 : 0.14 + Math.min(0.1, (n - 11) * 0.008),
     slope: 0.8 + d * 0.33,
     enemies: Math.round((boss ? 22 : dur) * (n <= 2 ? 0.1 : 0.12 + d * 0.032)),
-    buoyGap: 12 + (zone - 1) * 2,
+    buoyGap: 12 + (zone - 1) * 1.5,
     crates: zone < 3 ? 2 : 3,
     boosts: n < 2 ? 0 : zone < 3 ? 1 : 2,
     patch: n >= 3 ? 1 : 0,
@@ -874,7 +874,7 @@ function genSector(D) {
   // ammo crates, more often in the risky lane next to a bank
   for (let j = 0; j < D.crates; j++) objs.push(makePick('ammo', lo + (j + srand(.2, .8)) * (hi - lo) / D.crates, D, false, true));
   // a guaranteed crate before the end-of-sector set-piece / dam / boss
-  objs.push(makePick('ammo', lastZ - (D.boss ? 2 : 8) * sp, D, true));
+  if (D.set) objs.push(makePick('ammo', lastZ - (D.boss ? 2 : 8) * sp, D, true));
   if (D.patch) objs.push(makePick('patch', srand(lo + (hi - lo) * .45, hi), D));
   const bk = [['rapid', 1], ['spread', 1], ['shield', .7]];
   if (D.n >= 21) bk.push(['burn', .5]);
@@ -893,11 +893,11 @@ function genSector(D) {
   for (const g of gates) objs.push({ t: 'gate', x: 0, z: g, hw: 0, len: 2, alive: true, flash: 0, phase: 0 });
   // dams
   damZs.forEach((z, i) => {
-    const hp = D.n === 5 ? 12 : D.n === 10 ? 9 : D.n === 15 ? 6 : D.n === 25 ? 14 : D.damHp;
+    const hp = D.n === 5 ? 12 : D.n === 10 ? 9 : D.n === 15 ? 6 : D.n === 25 ? 12 : D.damHp;
     const o = { t: 'dam', x: segCx[Math.round(z / SEG)], z, hw: 999, len: 8, hp, hp0: hp, alive: true, flash: 0, phase: 0, final: i === damZs.length - 1, idx: i, shutter: D.n === 15 };
     if (D.n === 25) { // guards go first in the list so shots test them before the shielded dam
       o.guards = [makeEnemy('turret', z - 4, D, -1), makeEnemy('turret', z - 4, D, 1)];
-      o.guards.forEach(g => { g.hp = g.hp0 = 3; g.guard = true; objs.push(g); });
+      o.guards.forEach(g => { g.hp = g.hp0 = 2; g.guard = true; objs.push(g); });
     }
     objs.push(o);
   });
@@ -1146,7 +1146,7 @@ function fan(x, y, z, n, gap) {
   Snd.orb(); Snd.orb();
 }
 function canShoot(o, dz, need) {
-  return mode === 'play' && S.p.alive && S.t > 2 && S.noFire <= 0 && calloutT <= 0 && dz >= 150 && dz <= 480 && S.eb.length + S.pend + need <= D.cap + (o.t === 'carrier' || o.t === 'boss' ? 4 : 0);
+  return mode === 'play' && S.p.alive && S.t > 2 && S.noFire <= 0 && calloutT <= 0 && dz >= (o.t === 'boss' ? 110 : 150) && dz <= 480 && S.eb.length + S.pend + need <= D.cap + (o.t === 'carrier' || o.t === 'boss' ? 4 : 0);
 }
 function enemyShooting(o, dz, dt) {
   const e = E[o.t];
@@ -1251,15 +1251,15 @@ function collect(o) {
 /* ---- bosses ---- */
 function spawnBoss() {
   const p = S.p, kind = D.boss;
-  const o = { t: 'boss', kind, x: river(p.z + 600).cx, z: p.z + 900, hw: 20, len: 16, alive: true, flash: 0, phase: 0, t0: 0, keep: true, hold: 165,
-    fanT: 3, launchT: 2, aimT: 4, swarm: 0, leaving: false, pend: 0, shots: 0 };
+  const o = { t: 'boss', kind, x: river(p.z + 600).cx, z: p.z + 900, hw: 20, len: 16, alive: true, flash: 0, phase: 0, t0: 0, keep: true, hold: 135,
+    fanT: 3, launchT: 2, aimT: 4, swarm: 0, leaving: false, pend: 0, shots: 0, k: 1.35 };
   if (kind === 'carrier') {
     o.name = 'THE CARRIER';
-    o.parts = [{ dx: -13, hw: 4.2, hp: 6, hp0: 6, alive: true, bay: true, flash: 0 }, { dx: 13, hw: 4.2, hp: 6, hp0: 6, alive: true, bay: true, flash: 0 }, { dx: 0, hw: 6, hp: 16, hp0: 16, alive: true, core: true, flash: 0 }];
+    o.parts = [{ dx: -13, hw: 4.2, hp: 8, hp0: 8, alive: true, bay: true, flash: 0 }, { dx: 13, hw: 4.2, hp: 8, hp0: 8, alive: true, bay: true, flash: 0 }, { dx: 0, hw: 6, hp: 22, hp0: 22, alive: true, core: true, flash: 0 }];
     o.limit = 90;
   } else {
     o.name = 'THE WARDEN';
-    o.parts = [{ dx: -15, hw: 4.6, hp: 9, hp0: 9, alive: true, pod: true, flash: 0 }, { dx: 15, hw: 4.6, hp: 9, hp0: 9, alive: true, pod: true, flash: 0 }, { dx: 0, hw: 6.5, hp: 24, hp0: 24, alive: true, core: true, flash: 0 }];
+    o.parts = [{ dx: -15, hw: 4.6, hp: 11, hp0: 11, alive: true, pod: true, flash: 0 }, { dx: 15, hw: 4.6, hp: 11, hp0: 11, alive: true, pod: true, flash: 0 }, { dx: 0, hw: 6.5, hp: 24, hp0: 24, alive: true, core: true, flash: 0 }];
     o.wphase = 1;
   }
   objs.push(o);
@@ -1348,7 +1348,7 @@ function updateBoss(o, dt) {
   // fans (telegraphed by a 0.5 s glow)
   if (o.wind >= 0) {
     o.wind -= dt;
-    if (o.wind <= 0) { o.wind = -1; S.pend = Math.max(0, S.pend - 5); fan(o.x + o.fanDx, PLANE_Y + 6, o.z - 6, 5, 13); }
+    if (o.wind <= 0) { o.wind = -1; S.pend = Math.max(0, S.pend - 5); fan(o.x + o.fanDx * o.k, PLANE_Y + 8, o.z - 6, 5, 13); }
   } else {
     o.fanT -= dt;
     const pods = o.parts.filter(q => (q.pod || q.bay) && q.alive);
@@ -1401,7 +1401,17 @@ function update(dt) {
     p.tx = fToX(S.steer, p.z + 18);
     const r0 = river(p.z);
     p.tx = clamp(p.tx, r0.cx - r0.w - 8, r0.cx + r0.w + 8);
-    const target = D.speed * (p.burn > 0 ? 1.6 : 1);
+    { // islands are solid: you can only change channel where the river is open
+      const ri = river(p.z + 6);
+      if (ri.iw > 0.5 || r0.iw > 0.5) {
+        const iw = Math.max(ri.iw, r0.iw) + WALL_HW + 1.2, cx = ri.cx;
+        if (p.x < cx && p.tx > cx - iw) p.tx = cx - iw;
+        if (p.x >= cx && p.tx < cx + iw) p.tx = cx + iw;
+      }
+    }
+    let target = D.speed * (p.burn > 0 ? 1.6 : 1);
+    // Shielded Dam: its tractor field slows you while the rim turrets stand, so there is time to take them out
+    for (const o of objs) if (o.t === 'dam' && o.alive && o.guards && o.guards.some(g => g.alive) && o.z - p.z < 750 && o.z > p.z) { target *= .45; break; }
     p.speed += (target - p.speed) * Math.min(1, dt * 3);
     const ox = p.x;
     let mv = (p.tx - p.x) * Math.min(1, dt * 13);
@@ -1675,7 +1685,7 @@ function update(dt) {
         }
         if (o.t === 'boss') {
           if (s.pz <= o.z + 4 && s.z >= o.z - 4) {
-            for (const q of o.parts) if (q.alive && Math.abs(s.x - (o.x + q.dx)) < q.hw) { dead = true; hit = true; bossHit(o, q, 1, 'shot'); break; }
+            for (const q of o.parts) if (q.alive && Math.abs(s.x - (o.x + q.dx * o.k)) < q.hw * o.k) { dead = true; hit = true; bossHit(o, q, 1, 'shot'); break; }
           }
           if (dead) break;
           continue;
@@ -2187,8 +2197,9 @@ function drawDart(o, s) {
 // Carrier: hex hull with two drone bays and a core lens. Used by the mini-boss too.
 function drawCarrier(o, s, hit) {
   const boss = o.t === 'boss';
-  const y = (boss ? PLANE_Y + 6 : E.carrier.y) + Math.sin(o.phase * 1.4) * .8;
-  const x = sxOf(o.x, s), yy = syOf(y, s), u = s;
+  const y = (boss ? PLANE_Y + 8 : E.carrier.y) + Math.sin(o.phase * 1.4) * .8;
+  const x = sxOf(o.x, s), yy = syOf(y, s), u = s * (o.k || 1);
+  if (boss) glow(x, yy, 22 * u, '#c48cff', .18);
   const span = boss ? 18 : 11;
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, syOf(0, s), span * u, 2 * u, 0, 0, TAU); ctx.fill();
   ctx.beginPath();
@@ -2215,7 +2226,7 @@ function drawCarrier(o, s, hit) {
   }
   if (!boss) { ctx.fillStyle = '#b6ff3d'; for (const d of [-1, 1]) ctx.fillRect(x + d * 7 * u - 2 * u, yy + .8 * u, 4 * u, .7 * u); }
   windGlow(o, x + (o.fanDx || 0) * u, yy + 2 * u, u * 1.4);
-  if (!boss && o.parts[0].hp < o.parts[0].hp0) hpBar(x, yy - 6 * u, 12 * u, o.parts[0].hp / o.parts[0].hp0);
+  if (!boss && o.hp < o.hp0) hpBar(x, yy - 6 * u, 12 * u, o.hp / o.hp0);
 }
 function hpBar(x, y, w, k) {
   w = Math.max(30, w);
@@ -2226,8 +2237,9 @@ function hpBar(x, y, w, k) {
 
 // The Warden: core sphere with two weapon pods on arms
 function drawWarden(o, s) {
-  const y = PLANE_Y + 6 + Math.sin(o.phase * 1.2) * .8;
-  const x = sxOf(o.x, s), yy = syOf(y, s), u = s;
+  const y = PLANE_Y + 8 + Math.sin(o.phase * 1.2) * .8;
+  const x = sxOf(o.x, s), yy = syOf(y, s), u = s * o.k;
+  glow(x, yy, 24 * u, '#ff3dbb', .15);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 20 * u, 2.2 * u, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#ff3dbb'; ctx.lineWidth = Math.max(2, u * .9);
   ctx.beginPath(); ctx.moveTo(x - 15 * u, yy + u); ctx.lineTo(x, yy - 2 * u); ctx.lineTo(x + 15 * u, yy + u); ctx.stroke();
