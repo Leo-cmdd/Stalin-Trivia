@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=585">
+<title>Roarcade, Royal Disco style board</title>
+<style>
+@font-face{font-family:'Lilita One';src:url(../../hub/fonts/lilita-one-latin.woff2) format('woff2');}
+@font-face{font-family:'Rubik';font-weight:300 900;src:url(../../hub/fonts/rubik-latin.woff2) format('woff2');}
+/* ===== tokens (copy of docs/DESIGN.md §13) ===== */
+:root{
+  --plum:#2a0e3f; --pink:#ff3dbb; --cyan:#2ff3ff; --gold:#ffd84a; --royal:#6b2bd9; --mane:#ff9a2e;
+  --fur:#ffd9a0; --cream:#fff6e0; --ruby:#ff3b5c; --green:#2fcf5b;
+  --scrim:rgba(26,8,48,.72);
+  --panel:linear-gradient(180deg,#7b3ae8,#4c1a9e); --panel-lip:0 8px 0 var(--plum);
+  --frame-gold:linear-gradient(180deg,#fff2a8,#ffd84a 40%,#e39a12);
+  --inset:#2c0f5c; --inset-sh:inset 0 3px 0 rgba(0,0,0,.35);
+  --tile:linear-gradient(180deg,#fff6e0,#ffe3a8); --tile-lip:0 4px 0 #c98a2a;
+  --ribbon:linear-gradient(180deg,#ff6fd0,#ff3dbb 50%,#d61f95); --ribbon-tail:#9a0e6a;
+  --btn-gold:linear-gradient(180deg,#fff08a,#ffd84a 45%,#ffb21a); --btn-gold-lip:#b86a00;
+  --btn-royal:linear-gradient(180deg,#a06bff,#7b3ae8 50%,#6b2bd9); --btn-royal-lip:#3a1580;
+  --btn-green:linear-gradient(180deg,#7cf06a,#2fcf5b 50%,#17a344); --btn-green-lip:#0d6b2c;
+  --btn-ruby:linear-gradient(180deg,#ff7a8f,#ff3b5c 50%,#d81e46); --btn-ruby-lip:#8a0f2a;
+  --btn-off:linear-gradient(180deg,#b9aecb,#8e82a6); --btn-off-lip:#5b4f72;
+  --text:#fff; --text-dim:#c9b5ff;
+  --acc-slip:#2ff3ff; --acc-river:#ff3dbb; --acc-brick:#ff9a2e; --acc-hill:#ff6b5a; --acc-morro:#a6e22e;
+  --font-display:'Lilita One',Rubik,system-ui,sans-serif; --font-ui:Rubik,system-ui,sans-serif;
+  --r-s:12px; --r-m:18px; --r-l:24px; --r-xl:28px; --ol:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:585px;font-family:var(--font-ui);color:#fff;
+  background:
+    radial-gradient(120% 40% at 50% 0%,#ff9a5a 0%,#e0508f 35%,transparent 70%),
+    linear-gradient(180deg,#c8478f 0%,#6b2bd9 22%,#3a1580 60%,#2a0e3f 100%);}
+img{display:block}
+/* outlined chunky display text */
+.t{font-family:var(--font-display);color:#fff;letter-spacing:.02em;line-height:1;
+  -webkit-text-stroke:var(--st,5px) var(--plum);paint-order:stroke fill;text-shadow:0 var(--dr,4px) 0 var(--plum);}
+.t-gold{background:linear-gradient(#fff6b8 10%,#ffd84a 48%,#ff9a2e 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;filter:drop-shadow(0 4px 0 var(--plum));}
+.sec{position:relative;margin:26px 16px 0;padding:44px 18px 22px;border-radius:var(--r-xl);
+  background:var(--panel);box-shadow:0 0 0 5px #e9a91c,0 0 0 8px var(--plum),0 12px 0 4px var(--plum);}
+.sec::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 30%);}
+.stud{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd84a 45%,#c47a0a);box-shadow:0 0 0 2px var(--plum)}
+.stud.a{left:10px;top:10px}.stud.b{right:10px;top:10px}.stud.c{left:10px;bottom:10px}.stud.d{right:10px;bottom:10px}
+/* ribbon */
+.rib{position:absolute;left:50%;top:-24px;transform:translateX(-50%);height:50px;min-width:62%;padding:0 30px;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  background:var(--ribbon);border-radius:10px;box-shadow:0 0 0 3px #ffd84a,0 0 0 6px var(--plum),0 6px 0 3px var(--plum);z-index:2}
+.rib::before,.rib::after{content:"";position:absolute;top:12px;width:34px;height:42px;background:var(--ribbon-tail);z-index:-1;
+  box-shadow:0 0 0 3px var(--plum)}
+.rib::before{left:-24px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,30% 50%)}
+.rib::after{right:-24px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.rib .t{font-size:26px;--st:5px;--dr:3px}
+.rib.gold{background:linear-gradient(180deg,#fff2a8,#ffd84a 50%,#f0a81e)}
+.rib.gold::before,.rib.gold::after{background:#b86a00}
+.cap{font:900 11px/1 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin:14px 0 8px}
+.cap:first-child{margin-top:0}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+/* swatches */
+.sw{width:76px}.sw small{font-size:9px!important;word-break:break-all}
+.sw i{display:block;height:58px;border-radius:16px;box-shadow:0 0 0 3px var(--plum),0 4px 0 3px var(--plum);position:relative;overflow:hidden}
+.sw i::after{content:"";position:absolute;left:5px;right:5px;top:4px;height:40%;border-radius:12px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+.sw b{display:block;font:900 11px/1.2 var(--font-ui);margin-top:9px;text-transform:uppercase;letter-spacing:.05em}
+.sw small{display:block;font:500 10px/1.2 var(--font-ui);color:var(--text-dim)}
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:var(--h,60px);min-width:var(--w,150px);padding:0 22px;border-radius:var(--rad,20px);
+  background:var(--f);box-shadow:0 0 0 var(--ol) var(--plum),0 6px 0 var(--ol) var(--plum),inset 0 -6px 0 var(--lip);}
+.btn::before{content:"";position:absolute;left:7px;right:7px;top:5px;height:42%;border-radius:calc(var(--rad,20px) - 6px);
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.08));}
+.btn .t{position:relative;font-size:var(--fs,24px);--st:5px;--dr:3px;top:-2px}
+.btn.gold{--f:var(--btn-gold);--lip:var(--btn-gold-lip)}
+.btn.royal{--f:var(--btn-royal);--lip:var(--btn-royal-lip)}
+.btn.green{--f:var(--btn-green);--lip:var(--btn-green-lip)}
+.btn.ruby{--f:var(--btn-ruby);--lip:var(--btn-ruby-lip)}
+.btn.off{--f:var(--btn-off);--lip:var(--btn-off-lip)}
+.btn.off::before{opacity:.25}.btn.off .t{color:#ece6f5;opacity:.85}
+.btn.pressed{transform:translateY(5px) scale(.97);box-shadow:0 0 0 var(--ol) var(--plum),0 1px 0 var(--ol) var(--plum),inset 0 -2px 0 var(--lip);filter:brightness(.93)}
+/* generated gold skin as a 9-slice */
+.skin{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:var(--h,64px);min-width:var(--w,180px);
+  border-style:solid;border-width:0 calc(var(--h,64px)*.47);border-image:url(img/btn-gold.png) 0 170 fill / 0 calc(var(--h,64px)*.47) stretch;}
+.skin .t{font-size:var(--fs,26px);--st:5px;--dr:3px;position:relative;top:-3px;white-space:nowrap}
+.skin.pressed{transform:translateY(5px);filter:brightness(.92)}
+.adpill{position:relative;background:#fff;color:#17a344;font:900 12px/1 var(--font-ui);padding:5px 7px;border-radius:8px;box-shadow:0 0 0 2px var(--plum);top:-2px}
+.lbl{font:700 10px/1 var(--font-ui);color:var(--text-dim);text-align:center;margin-top:12px;text-transform:uppercase;letter-spacing:.06em}
+.cell{display:flex;flex-direction:column;align-items:center}
+.round{width:52px;height:52px;border-radius:50%;--rad:26px;min-width:0;padding:0}
+/* tiles */
+.tile{position:relative;width:96px;height:104px;border-radius:18px;background:var(--tile);box-shadow:0 0 0 3px var(--plum),var(--tile-lip),0 4px 0 3px var(--plum);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--plum)}
+.tile img{height:52px}
+.tile .t{font-size:20px;--st:4px;--dr:2px}
+.well{background:var(--inset);box-shadow:var(--inset-sh);border-radius:16px}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;align-items:end;justify-items:center}
+.icons .cell img{height:84px;filter:drop-shadow(0 5px 0 rgba(42,14,63,.55))}
+.badge{display:inline-block;font:900 11px/1 var(--font-ui);letter-spacing:.08em;padding:6px 10px;border-radius:999px;box-shadow:0 0 0 2px var(--plum),0 3px 0 2px var(--plum)}
+/* ===== phone ===== */
+.phone{position:relative;width:390px;height:844px;margin:0 auto;border-radius:48px;overflow:hidden;
+  box-shadow:0 0 0 10px #1a0b2e,0 0 0 13px #ffd84a,0 0 0 16px var(--plum),0 22px 0 14px rgba(0,0,0,.35);
+  background:url(img/bg-home.jpg) center/cover;}
+.ph-top{position:absolute;left:0;right:0;top:0;height:104px;padding:50px 12px 0;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,rgba(42,14,63,.85),rgba(42,14,63,0));}
+.lvl{position:relative;display:flex;align-items:center}
+.lvl img{height:56px;position:relative;z-index:2;filter:drop-shadow(0 3px 0 rgba(42,14,63,.6))}
+.lvl .n{position:absolute;left:0;width:47px;top:34px;text-align:center;z-index:3;font-size:15px;--st:4px;--dr:1px}
+.xp{margin-left:-10px;width:62px;height:20px;border-radius:999px;background:var(--inset);box-shadow:0 0 0 3px var(--plum),inset 0 3px 0 rgba(0,0,0,.4);overflow:hidden;position:relative}
+.xp i{position:absolute;left:0;top:0;bottom:0;width:62%;background:linear-gradient(#a8fbff,#2ff3ff 55%,#0ab3d0);border-radius:999px}
+.xp i::after{content:"";position:absolute;left:4px;right:4px;top:3px;height:4px;border-radius:9px;background:rgba(255,255,255,.6)}
+.pill{position:relative;height:30px;min-width:96px;border-radius:999px;background:var(--inset);box-shadow:0 0 0 3px var(--plum),inset 0 2px 0 rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:flex-end;padding:0 30px 0 28px;margin-left:16px}
+.pill img{position:absolute;left:-14px;top:-7px;height:40px;filter:drop-shadow(0 2px 0 rgba(42,14,63,.6))}
+.pill .t{font-size:17px;--st:4px;--dr:2px}
+.plus{position:absolute;right:-6px;top:-1px;width:30px;height:30px;--h:30px;--rad:10px;padding:0;min-width:0}
+.plus .t{font-size:20px;top:-2px}
+.gear{margin-left:auto;--h:40px;width:40px;--rad:20px}
+.gear svg{position:relative;width:24px}
+.rail{position:absolute;top:124px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.rail.l{left:10px}.rail.r{right:10px}
+.med{position:relative;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#9a62ff,#4c1a9e);
+  box-shadow:0 0 0 3px #ffd84a,0 0 0 6px var(--plum),0 5px 0 5px var(--plum);display:flex;align-items:center;justify-content:center}
+.med img{height:42px}
+.med .t{font-size:20px;--st:4px;--dr:2px}
+.med small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
+.dot{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--ruby);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--plum);font:900 11px/20px var(--font-ui);text-align:center}
+.leo{position:absolute;left:50%;top:190px;width:210px;transform:translateX(-50%);z-index:2}
+.stage{position:absolute;left:50%;top:372px;width:250px;height:58px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 35%,#c23a9a,#7a1a7a 60%,#4c1060);box-shadow:0 0 0 4px #ffd84a,0 0 0 7px var(--plum),0 10px 0 4px #b86a00,0 10px 0 7px var(--plum),0 0 60px 20px rgba(255,216,74,.35)}
+.bubble{position:absolute;left:84px;top:132px;width:222px;background:#fff;color:var(--plum);border-radius:18px;padding:9px 12px;text-align:center;
+  font:800 14px/1.2 var(--font-ui);box-shadow:0 0 0 3px var(--plum),0 4px 0 3px var(--plum)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-13px;width:20px;height:20px;background:#fff;transform:translateX(-50%) rotate(45deg);
+  box-shadow:3px 3px 0 0 var(--plum)}
+.hero{position:absolute;left:14px;right:14px;top:430px;height:112px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:10px;
+  background:var(--panel);box-shadow:0 0 0 4px #e9a91c,0 0 0 7px var(--plum),0 7px 0 6px var(--plum)}
+.hero .art{width:76px;height:92px;border-radius:14px;background:url(../../morro-assets/hill.webp) center 70%/cover;box-shadow:0 0 0 3px #ffd84a,0 0 0 5px var(--plum)}
+.hero .t{font-size:24px;--st:5px;--dr:3px}
+.hero p{font:900 12px/1 var(--font-ui);color:var(--gold);margin:6px 0 8px;letter-spacing:.04em}
+.bar{height:14px;border-radius:999px;background:var(--inset);box-shadow:0 0 0 2px var(--plum),inset 0 2px 0 rgba(0,0,0,.4);position:relative;overflow:hidden;width:180px}
+.bar i{position:absolute;inset:0 auto 0 0;width:var(--v,60%);background:linear-gradient(#ffb0a6,var(--acc,#ff6b5a) 60%);border-radius:999px}
+.hero .bt{position:absolute;right:10px;top:-11px}
+.play-xl{position:absolute;left:24px;right:24px;top:562px;--h:78px;--fs:38px}
+.play-xl .t{--st:6px;--dr:4px}
+.quests{position:absolute;left:14px;right:14px;top:660px;display:flex;gap:8px}
+.q{flex:1;height:48px;border-radius:14px;background:var(--tile);box-shadow:0 0 0 3px var(--plum),0 3px 0 3px var(--plum);display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--plum);font:800 11px/1.15 var(--font-ui)}
+.q img{height:28px}
+.q .mini{height:6px;border-radius:9px;background:#e7c98f;margin-top:4px;overflow:hidden}.q .mini i{display:block;height:100%;width:var(--v);background:#2fcf5b}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:92px;padding:10px 6px 22px;display:flex;align-items:flex-end;justify-content:space-around;
+  background:linear-gradient(180deg,#6b2bd9,#3a1580);box-shadow:0 -4px 0 #ffd84a,0 -7px 0 var(--plum)}
+.tab{width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;font:900 10px/1 var(--font-ui);letter-spacing:.08em;position:relative}
+.tab img{height:36px;filter:drop-shadow(0 3px 0 rgba(42,14,63,.7))}
+.tab.on{transform:translateY(-2px)}
+.tab.on::before{content:"";position:absolute;top:-6px;width:58px;height:48px;border-radius:14px;background:linear-gradient(#ffe98a,#e39a12);box-shadow:0 0 0 3px var(--plum);z-index:-1}
+.tab.on img{height:42px}
+.tab.mid .orb{width:76px;height:76px;margin-top:-34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--btn-gold);box-shadow:0 0 0 4px var(--plum),0 0 0 8px #6b2bd9,0 0 0 11px var(--plum),inset 0 -6px 0 #b86a00;position:relative}
+.tab.mid .orb::before{content:"";position:absolute;left:9px;right:9px;top:6px;height:40%;border-radius:40px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05))}
+.tab.mid svg{width:34px;position:relative;left:3px}
+.notch{position:absolute;left:50%;top:10px;width:120px;height:32px;border-radius:20px;background:#000;transform:translateX(-50%)}
+/* ===== result card ===== */
+.scene{position:relative;width:390px;height:700px;margin:0 auto;border-radius:36px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,138,90,.92) 0%,rgba(232,80,150,.55) 38%,rgba(42,14,63,.7) 100%),url(../../morro-assets/hill.webp) center 75%/cover;
+  box-shadow:0 0 0 4px #ffd84a,0 0 0 7px var(--plum)}
+.rays{position:absolute;left:50%;top:330px;width:900px;height:900px;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,236,150,.35) 0 9deg,rgba(255,236,150,0) 9deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 52%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 52%)}
+.rcard{position:absolute;left:24px;top:60px;width:342px;height:500px;background:url(img/panel.png) center/100% 100% no-repeat}
+.rcard .rt{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:36px;--st:7px;--dr:4px}
+.stars{position:absolute;left:0;right:0;top:92px;display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.stars svg{width:72px}.stars svg.mid{width:92px;margin-bottom:12px}
+.score{position:absolute;left:0;right:0;top:205px;text-align:center}
+.score .t{font-size:52px;--st:7px;--dr:5px}
+.score small{display:inline-block;margin-top:8px;font:900 13px/1 var(--font-ui);letter-spacing:.08em;background:var(--inset);padding:7px 12px;border-radius:999px;color:var(--gold);box-shadow:0 0 0 2px var(--plum)}
+.rewards{position:absolute;left:0;right:0;top:306px;display:flex;justify-content:center;gap:10px}
+.rewards .tile{width:80px;height:84px}.rewards .tile img{height:40px}.rewards .tile .t{font-size:18px}
+.rbtns{position:absolute;left:0;right:0;top:584px;display:flex;justify-content:center;gap:12px}
+.leo-r{position:absolute;left:-26px;top:452px;width:132px}
+.newbest{position:absolute;right:22px;top:190px;transform:rotate(10deg)}
+footer{padding:30px 20px 34px;text-align:center;font:700 11px/1.5 var(--font-ui);color:var(--text-dim)}
+</style>
+</head>
+<body>
+
+<!-- ===== header ===== -->
+<header style="padding:36px 20px 6px;text-align:center;position:relative">
+  <img src="../../brand/logo.svg" style="width:330px;margin:0 auto">
+  <div class="t t-gold" style="font-size:54px;margin-top:10px;--st:0">ROYAL DISCO</div>
+  <div class="t" style="font-size:18px;--st:4px;--dr:2px;margin-top:10px">Design language · style board v1</div>
+  <p style="font:700 13px/1.45 var(--font-ui);margin:12px auto 0;max-width:470px;color:#ffe9f6">
+    King Leo's party palace at golden hour: warm painted scenes, royal-purple panels with gold trim,
+    and glossy toy buttons. One chrome for all five games; each game keeps one accent colour.</p>
+</header>
+
+<!-- ===== colour ===== -->
+<section class="sec" style="margin-top:46px">
+  <i class="stud a"></i><i class="stud b"></i><i class="stud c"></i><i class="stud d"></i>
+  <div class="rib"><span class="t">COLOUR ROLES</span></div>
+  <div class="cap">Surfaces</div>
+  <div class="row">
+    <div class="sw"><i style="background:linear-gradient(#ff9a5a,#c83c8f 50%,#4a1890)"></i><b>Scene</b><small>painted WebP</small></div>
+    <div class="sw"><i style="background:var(--panel)"></i><b>Panel</b><small>#6b2bd9</small></div>
+    <div class="sw"><i style="background:#2c0f5c"></i><b>Inset</b><small>#2c0f5c</small></div>
+    <div class="sw"><i style="background:var(--tile)"></i><b>Cream tile</b><small>#fff6e0</small></div>
+    <div class="sw"><i style="background:var(--frame-gold)"></i><b>Gold</b><small>#ffd84a</small></div>
+    <div class="sw"><i style="background:#2a0e3f;box-shadow:0 0 0 3px #ffd84a,0 4px 0 3px #ffd84a"></i><b>Plum line</b><small>#2a0e3f</small></div>
+  </div>
+  <div class="cap" style="margin-top:20px">Actions and rewards</div>
+  <div class="row">
+    <div class="sw"><i style="background:var(--btn-gold)"></i><b>Primary</b><small>gold</small></div>
+    <div class="sw"><i style="background:var(--btn-royal)"></i><b>Secondary</b><small>royal</small></div>
+    <div class="sw"><i style="background:var(--btn-green)"></i><b>Ad / bonus</b><small>#2fcf5b</small></div>
+    <div class="sw"><i style="background:var(--btn-ruby)"></i><b>Danger</b><small>#ff3b5c</small></div>
+    <div class="sw"><i style="background:var(--ribbon)"></i><b>Ribbon</b><small>#ff3dbb</small></div>
+    <div class="sw"><i style="background:linear-gradient(#a8fbff,#2ff3ff 55%,#0ab3d0)"></i><b>New / XP</b><small>#2ff3ff</small></div>
+  </div>
+  <div class="cap" style="margin-top:20px">Game accents (ribbons, HUD rims, progress only, never buttons)</div>
+  <div class="row" style="gap:8px">
+    <span class="badge" style="background:var(--acc-slip);color:var(--plum)">SLIP LINES</span>
+    <span class="badge" style="background:var(--acc-river)">NEON RIVER</span>
+    <span class="badge" style="background:var(--acc-brick);color:var(--plum)">BRICK BLITZ</span>
+    <span class="badge" style="background:var(--acc-hill)">PARTY HILL</span>
+    <span class="badge" style="background:var(--acc-morro);color:var(--plum)">MORRO</span>
+  </div>
+</section>
+
+<!-- ===== type ===== -->
+<section class="sec" style="margin-top:50px">
+  <i class="stud a"></i><i class="stud b"></i><i class="stud c"></i><i class="stud d"></i>
+  <div class="rib"><span class="t">TYPE</span></div>
+  <div style="display:grid;grid-template-columns:88px 1fr;gap:14px 10px;align-items:center">
+    <div class="cap" style="margin:0">Hero 56</div><div class="t t-gold" style="font-size:56px;--st:0">VICTORY!</div>
+    <div class="cap" style="margin:0">H1 40</div><div class="t" style="font-size:40px;--st:7px;--dr:5px">12,400</div>
+    <div class="cap" style="margin:0">H2 28</div><div class="t" style="font-size:28px;--st:5px;--dr:4px">Daily Quests</div>
+    <div class="cap" style="margin:0">H3 22</div><div class="t" style="font-size:22px;--st:4px;--dr:3px">Morro Boot Camp</div>
+    <div class="cap" style="margin:0">Num 20</div><div class="t" style="font-size:20px;--st:4px;--dr:2px">1,240 · 3/5 · 0:45</div>
+    <div class="cap" style="margin:0">Body 16</div><div style="font:700 16px/1.35 var(--font-ui)">Tap a line and it slides out the way its arrow points.</div>
+    <div class="cap" style="margin:0">Small 13</div><div style="font:700 13px/1.3 var(--font-ui);color:var(--text-dim)">Best streak 6 days · Crown 4</div>
+    <div class="cap" style="margin:0">Micro 11</div><div><span class="badge" style="background:var(--cyan);color:var(--plum)">NEW</span> <span class="badge" style="background:var(--pink)">QUEST 1/3</span> <span class="badge" style="background:var(--gold);color:var(--plum)">CONTINUE</span></div>
+  </div>
+  <p style="font:700 12px/1.4 var(--font-ui);color:var(--text-dim);margin-top:16px">Lilita One · white fill · plum outer stroke (paint-order) · hard plum drop. Rubik 700/900 for UI.</p>
+</section>
+
+<!-- ===== buttons ===== -->
+<section class="sec" style="margin-top:50px">
+  <i class="stud a"></i><i class="stud b"></i><i class="stud c"></i><i class="stud d"></i>
+  <div class="rib"><span class="t">BUTTONS</span></div>
+  <div class="cap">Primary gold (generated skin, 9-slice)</div>
+  <div class="row" style="justify-content:space-between">
+    <div class="cell"><span class="skin" style="--w:220px"><span class="t">PLAY</span></span><div class="lbl">Idle</div></div>
+    <div class="cell"><span class="skin pressed" style="--w:220px"><span class="t">PLAY</span></span><div class="lbl">Pressed (y+5, lip 1px)</div></div>
+  </div>
+  <div class="cap" style="margin-top:22px">Variants · L 60</div>
+  <div class="row" style="justify-content:space-between">
+    <div class="cell"><span class="btn royal" style="--w:160px"><span class="t">OPTIONS</span></span><div class="lbl">Secondary</div></div>
+    <div class="cell"><span class="btn green" style="--w:160px"><span class="adpill">▶ AD</span><span class="t">×2</span></span><div class="lbl">Ad / bonus</div></div>
+    <div class="cell"><span class="btn ruby" style="--w:160px"><span class="t">QUIT</span></span><div class="lbl">Danger</div></div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:18px">
+    <div class="cell"><span class="btn royal pressed" style="--w:160px"><span class="t">OPTIONS</span></span><div class="lbl">Secondary pressed</div></div>
+    <div class="cell"><span class="btn off" style="--w:160px"><span class="t">LOCKED</span></span><div class="lbl">Disabled</div></div>
+    <div class="cell"><span class="btn gold" style="--w:160px"><img src="img/coin.png" style="height:30px;position:relative"><span class="t">250</span></span><div class="lbl">Price (CSS gold)</div></div>
+  </div>
+  <div class="cap" style="margin-top:22px">Sizes · XL 76 · L 60 · M 48 · S 36 · Round 52</div>
+  <div class="row" style="align-items:center;gap:14px">
+    <span class="skin" style="--h:76px;--w:190px;--fs:32px"><span class="t">PLAY</span></span>
+    <span class="btn gold" style="--h:48px;--w:96px;--fs:20px;--rad:16px"><span class="t">CLAIM</span></span>
+    <span class="btn royal" style="--h:36px;--w:60px;--fs:16px;--rad:12px;padding:0 10px"><span class="t">INFO</span></span>
+    <span class="btn royal round"><svg viewBox="0 0 24 24" width="22" style="position:relative"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="#fff" stroke="#2a0e3f" stroke-width="2"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="#fff" stroke="#2a0e3f" stroke-width="2"/></svg></span>
+    <span class="btn ruby round"><span class="t" style="font-size:24px">✕</span></span>
+  </div>
+</section>
+
+<!-- ===== panel + icons ===== -->
+<section class="sec" style="margin-top:50px">
+  <i class="stud a"></i><i class="stud b"></i><i class="stud c"></i><i class="stud d"></i>
+  <div class="rib"><span class="t">ICONS</span></div>
+  <div class="icons">
+    <div class="cell"><img src="img/coin.png"><div class="lbl">Coin</div></div>
+    <div class="cell"><img src="img/gem.png"><div class="lbl">Gem</div></div>
+    <div class="cell"><img src="img/chest.png" style="height:92px"><div class="lbl">Chest</div></div>
+    <div class="cell"><img src="img/crown.png" style="height:96px"><div class="lbl">Crown badge</div></div>
+    <div class="cell"><img src="img/tab-games.png" style="height:64px"><div class="lbl">Tab: games</div></div>
+    <div class="cell"><svg viewBox="0 0 100 96" style="width:78px"><use href="#star"/></svg><div class="lbl">Star</div></div>
+    <div class="cell"><svg viewBox="0 0 100 96" style="width:78px"><use href="#star-empty"/></svg><div class="lbl">Star empty</div></div>
+    <div class="cell"><svg viewBox="0 0 80 96" style="width:62px"><use href="#lock"/></svg><div class="lbl">Lock</div></div>
+  </div>
+  <div class="cap" style="margin-top:22px">Reward tiles (cream) in an inset well</div>
+  <div class="well" style="padding:16px;display:flex;gap:12px;justify-content:center">
+    <div class="tile"><img src="img/coin.png"><span class="t">+250</span></div>
+    <div class="tile"><img src="img/gem.png"><span class="t">+10</span></div>
+    <div class="tile"><img src="img/chest.png" style="height:58px"><span class="t">GOLD</span></div>
+    <div class="tile" style="filter:saturate(.25) brightness(.8)"><svg viewBox="0 0 80 96" style="width:38px"><use href="#lock"/></svg><span class="t" style="font-size:16px">CROWN 5</span></div>
+  </div>
+</section>
+
+<!-- ===== home mock ===== -->
+<div style="text-align:center;margin:44px 0 16px"><span class="t" style="font-size:30px;--st:6px;--dr:4px">HOME · 390 × 844</span></div>
+<div class="phone">
+  <div class="ph-top">
+    <div class="lvl"><img src="img/crown.png"><span class="t n">4</span><div class="xp"><i></i></div></div>
+    <div class="pill"><img src="img/coin.png"><span class="t">1,240</span><span class="btn green plus"><span class="t">+</span></span></div>
+    <div class="pill" style="min-width:62px"><img src="img/gem.png"><span class="t">36</span><span class="btn green plus"><span class="t">+</span></span></div>
+    <span class="btn royal gear" style="min-width:0;padding:0"><svg viewBox="0 0 24 24"><path fill="#fff" stroke="#2a0e3f" stroke-width="1.6" d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L1.5 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8z"/><circle cx="12" cy="12" r="3.4" fill="#6b2bd9" stroke="#2a0e3f" stroke-width="1.6"/></svg></span>
+  </div>
+  <div class="notch"></div>
+  <div class="rail l">
+    <div class="med"><img src="img/chest.png" style="height:38px"><i class="dot">1</i><small class="t" style="--st:3px;--dr:1px">FREE</small></div>
+    <div class="med" style="margin-top:12px"><svg viewBox="0 0 40 48" style="width:30px"><path d="M20 3c3 9 14 14 14 27a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-1-9 0-16 2-22z" fill="#ff9a2e" stroke="#2a0e3f" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 24c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4z" fill="#ffd84a"/></svg><small class="t" style="--st:3px;--dr:1px">6 DAYS</small></div>
+  </div>
+  <div class="rail r">
+    <div class="med" style="background:radial-gradient(circle at 50% 35%,#7cf06a,#17a344)"><span class="t" style="font-size:22px">×2</span><small class="t" style="--st:3px;--dr:1px">BOOST</small></div>
+    <div class="med" style="margin-top:12px"><img src="img/gem.png" style="height:34px"><small class="t" style="--st:3px;--dr:1px">DAILY</small></div>
+  </div>
+  <div class="bubble">Your chest is ready, loyal subject!</div>
+  <div class="stage"></div><img class="leo" src="../../brand/leo-idle.svg">
+  <div class="hero">
+    <div class="art"></div>
+    <div style="flex:1">
+      <div class="t">Party Hill</div>
+      <p>DISTRICT 2 · ★ 11/15</p>
+      <div class="bar" style="--acc:#ff6b5a;--v:66%"><i></i></div>
+      <p style="color:#fff;margin:6px 0 0;font-size:11px">2/3 TO <img src="img/chest.png" style="height:16px;display:inline;vertical-align:-4px"></p>
+    </div>
+    <span class="badge bt" style="background:var(--pink)">QUEST</span>
+  </div>
+  <span class="skin play-xl"><svg viewBox="0 0 24 24" style="width:34px;position:relative;top:-3px"><path d="M6 3.5v17l14-8.5z" fill="#fff" stroke="#2a0e3f" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="t">PLAY</span></span>
+  <div class="quests">
+    <div class="q"><img src="img/tab-games.png"><div style="flex:1">Play 3 games<div class="mini" style="--v:66%"><i></i></div></div></div>
+    <div class="q"><svg viewBox="0 0 100 96" style="width:28px"><use href="#star"/></svg><div style="flex:1">Earn 5 stars<div class="mini" style="--v:40%"><i></i></div></div></div>
+    <div class="q"><img src="img/coin.png"><div style="flex:1">Win 500 coins<div class="mini" style="--v:85%"><i></i></div></div></div>
+  </div>
+  <div class="tabbar">
+    <div class="tab"><img src="img/chest.png"><span>SHOP</span></div>
+    <div class="tab"><img src="img/tab-games.png"><span>GAMES</span><i class="dot" style="top:-6px;right:6px;width:14px;height:14px"></i></div>
+    <div class="tab mid"><div class="orb"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z" fill="#fff" stroke="#2a0e3f" stroke-width="2.4" stroke-linejoin="round"/></svg></div><span style="margin-top:6px">PLAY</span></div>
+    <div class="tab"><img src="img/crown.png"><span>ROAD</span></div>
+    <div class="tab"><img src="../../brand/leo-head.svg"><span>ME</span></div>
+  </div>
+</div>
+
+<!-- ===== result mock ===== -->
+<div style="text-align:center;margin:56px 0 16px"><span class="t" style="font-size:30px;--st:6px;--dr:4px">SHARED RESULT CARD</span>
+  <div style="font:700 12px/1.4 var(--font-ui);color:var(--text-dim);margin-top:8px">Same card in all 5 games; Party Hill's coral accent on the progress fill</div></div>
+<div class="scene">
+  <div class="rays"></div>
+  <div class="rcard">
+    <div class="t t-gold rt" style="--st:0">VICTORY!</div>
+    <div class="stars">
+      <svg viewBox="0 0 100 96"><use href="#star"/></svg>
+      <svg viewBox="0 0 100 96" class="mid"><use href="#star"/></svg>
+      <svg viewBox="0 0 100 96"><use href="#star"/></svg>
+    </div>
+    <div class="score"><div class="t">12,400</div><small>BEST 11,900</small></div>
+    <span class="badge newbest" style="background:var(--cyan);color:var(--plum);font-size:13px">NEW BEST!</span>
+    <div class="rewards">
+      <div class="tile"><img src="img/coin.png"><span class="t">+120</span></div>
+      <div class="tile"><img src="img/crown.png"><span class="t">+40</span></div>
+      <div class="tile"><img src="img/chest.png"><span class="t">+1</span></div>
+    </div>
+    <div style="position:absolute;left:96px;right:46px;top:418px">
+      <div class="bar" style="width:100%;height:16px;--acc:#ff6b5a;--v:80%"><i></i></div>
+      <div style="font:900 11px/1 var(--font-ui);letter-spacing:.08em;margin-top:7px;text-align:center">4/5 TO NEXT CHEST</div>
+    </div>
+  </div>
+  <img class="leo-r" src="../../brand/leo-happy.svg">
+  <div class="rbtns">
+    <span class="btn green" style="--w:136px"><span class="adpill">▶ AD</span><span class="t">×2</span></span>
+    <span class="skin" style="--h:60px;--w:178px;--fs:24px"><span class="t">CONTINUE</span></span>
+  </div>
+  <div style="position:absolute;left:0;right:0;top:666px;text-align:center;font:700 14px/1 var(--font-ui);opacity:.75">Lobby</div>
+</div>
+
+<footer>Generated pieces: panel, gold button skin, coin, gem, chest, crown badge, games tab icon, home scene (gpt-image-2).<br>
+Leo art: BRAND.md placeholder SVGs. Spec: docs/DESIGN.md.</footer>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7b0"/><stop offset=".45" stop-color="#ffd84a"/><stop offset="1" stop-color="#f08a12"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#d98a0a"/></linearGradient>
+    <symbol id="star" viewBox="0 0 100 96">
+      <path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="url(#gs)" stroke="#2a0e3f" stroke-width="7" stroke-linejoin="round" transform="translate(0 4)"/>
+      <path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="url(#gs)" stroke="#2a0e3f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M50 17l8 17 18 3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>
+      <path d="M36 70l2-12" stroke="#c46a00" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    </symbol>
+    <symbol id="star-empty" viewBox="0 0 100 96">
+      <path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="#3b1a66" stroke="#2a0e3f" stroke-width="7" stroke-linejoin="round" transform="translate(0 4)"/>
+      <path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="#3b1a66" stroke="#2a0e3f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M50 22l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#22093f"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 80 96">
+      <path d="M20 44V30a20 20 0 0 1 40 0v14" fill="none" stroke="#2a0e3f" stroke-width="16"/>
+      <path d="M20 44V30a20 20 0 0 1 40 0v14" fill="none" stroke="#d0d6e6" stroke-width="8"/>
+      <rect x="6" y="40" width="68" height="52" rx="14" fill="#2a0e3f"/>
+      <rect x="10" y="44" width="60" height="44" rx="11" fill="url(#gl)"/>
+      <rect x="15" y="48" width="50" height="12" rx="6" fill="#fff" opacity=".55"/>
+      <path d="M32 62l3 5 5-6 5 6 3-5-2 14H34z" fill="#2a0e3f"/>
+    </symbol>
+  </defs>
+</svg>
+</body>
+</html>
