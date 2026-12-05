@@ -960,5 +960,6 @@
   if (isFirstLaunch()) { paintTop(); renderHome(); ftue(); }
   else arrive(true);
   window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(false); });
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h === 'calendar') showTab('me', { scrollTo: 'calSec' }); else if (RENDER[h] && h !== curTab) showTab(h); });
   window.__hub = { theatre: theatre, collectPending: collectPending, showTab: showTab, reveal: reveal, renderAll: renderAll, state: function () { return S; } };
 })();
