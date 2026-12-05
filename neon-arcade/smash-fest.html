@@ -38,7 +38,7 @@
   <div class="tag">Blast the wall from behind the festival cannon and knock every tin can off its stand.</div>
   <ul class="how">
     <li><i></i><span><b>Tap or hold</b> on the wall to aim and fire snowballs.</span></li>
-    <li><i></i><span>Ice and crates <b>shatter</b>. Stone takes 3 hits.</span></li>
+    <li><i></i><span>Knock blocks <b>off the stands</b>. Stone takes 3 hits.</span></li>
     <li><i></i><span>Knock down <b>every can</b> before you run out of balls.</span></li>
   </ul>
   <button class="btn" id="playBtn">PLAY LEVEL 1</button>
@@ -81,12 +81,12 @@ const PEDS = [66, 180, 294];
 
 /* ---------- level: three pedestals; the middle one carries stacks of tin cans (the targets) ---------- */
 function layout(n) {
-  const R = rng(n * 7717 + 5), rows = Math.min(4 + Math.floor(n / 4), 8), colsCan = Math.min(2 + (n > 6) + (n > 14), 4), hc = Math.min(rows, 2 + Math.floor(n / 6)), stoneP = Math.min(.4, .03 * n), out = [];
+  const R = rng(n * 7717 + 5), rows = Math.min(4 + Math.floor(n / 4), 8), colsCan = Math.min(2 + (n > 6) + (n > 14), 4), hc = Math.min(rows, 2 + Math.floor(n / 6)), stoneP = Math.min(.22, .012 * n), out = [];
   PEDS.forEach((px, pi) => { for (let c = 0; c < 4; c++) {
     const x = px - 54 + BLK / 2 + c * BLK; const midCan = pi === 1 && c >= (4 - colsCan) / 2 && c < (4 - colsCan) / 2 + colsCan;
     for (let r = 0; r < rows; r++) {
       const y = PY - BLK / 2 - r * (BLK + .3); let t;
-      if (midCan && r < hc) t = 'can'; else { const q = R(); t = q < stoneP ? 'stone' : q < .35 + stoneP / 2 ? 'crate' : 'ice'; }
+      if (midCan && r < hc) t = 'can'; else { const q = R(); t = q < stoneP ? 'stone' : q < stoneP + .22 ? 'crate' : 'ice'; }
       out.push({ t, x, y, top: t === 'can' && r === hc - 1 });
     } } });
   const cans = out.filter(o => o.t === 'can').length;
@@ -94,21 +94,24 @@ function layout(n) {
 }
 
 /* ---------- state ---------- */
-let eng, bodies = [], parts = [], flying = [], level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', tgt = null, holdT = 0, endT = 0, shake = 0, aimA = 0, scale = 1, ox = 0, oy = 0;
+// Two layers: the WALL (blocks still on the stands) and LOOSE pieces (knocked out toward the camera, they fall on the snow in front).
+const WALL = 1, LOOSE = 2, PED = 4, GRND = 8, FRONT = 548;
+let eng, bodies = [], parts = [], flying = [], balls = [], level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', tgt = null, holdT = 0, endT = 0, shake = 0, aimA = 0, scale = 1, ox = 0, oy = 0;
 const cv = $('cv'), ctx = cv.getContext('2d');
 function resize() { const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); scale = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * scale) / 2; oy = cv.height - H * scale; }
 addEventListener('resize', resize);
 function toWorld(e) { const r = cv.getBoundingClientRect(), d = cv.width / r.width; return { x: ((e.clientX - r.left) * d - ox) / scale, y: ((e.clientY - r.top) * d - oy) / scale }; }
 const NA_haptic = k => { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} };
-const alive = () => bodies.filter(b => b.label === 'can' && !b.gone).length;
+const alive = () => bodies.filter(b => b.label === 'can' && !b.gone && !b.loose).length;
 
 function build(n) {
-  level = n; const L = layout(n); frame = 0; score = 0; parts = []; flying = []; tgt = null; endT = 0; shake = 0; bodies = [];
-  eng = Engine.create({ gravity: { x: 0, y: 1 } });
-  World.add(eng.world, Bodies.rectangle(W / 2, GY + 60, 2000, 120, { isStatic: true, friction: .9 }));
-  PEDS.forEach(px => World.add(eng.world, Bodies.rectangle(px, PY + 7, 112, 14, { isStatic: true, friction: 1 })));
+  level = n; const L = layout(n); frame = 0; score = 0; parts = []; flying = []; balls = []; tgt = null; endT = 0; shake = 0; bodies = [];
+  eng = Engine.create({ gravity: { x: 0, y: 1.15 }, positionIterations: 10, velocityIterations: 8 });
+  World.add(eng.world, Bodies.rectangle(W / 2, FRONT + 60, 2000, 120, { isStatic: true, friction: 1, collisionFilter: { category: GRND, mask: LOOSE } }));
+  PEDS.forEach(px => World.add(eng.world, Bodies.rectangle(px, PY + 7, 112, 14, { isStatic: true, friction: 1, collisionFilter: { category: PED, mask: WALL } })));
   L.items.forEach(it => {
-    const can = it.t === 'can', b = Bodies.rectangle(it.x, it.y, can ? CAN_W : BLK - .6, can ? CAN_H : BLK - .6, { density: it.t === 'stone' ? .004 : .0012, friction: .8, frictionStatic: 1.2, restitution: .05, label: it.t });
+    const can = it.t === 'can', b = Bodies.rectangle(it.x, it.y, can ? CAN_W : BLK - .6, can ? CAN_H : BLK - .6,
+      { density: it.t === 'stone' ? .006 : can ? .0016 : .003, friction: .9, frictionStatic: 1.5, frictionAir: .012, restitution: 0, label: it.t, collisionFilter: { category: WALL, mask: WALL | PED } });
     b.hp = it.t === 'stone' ? 3 : 1; b.cone = it.top; bodies.push(b); World.add(eng.world, b);
   });
   shotsMax = shotsLeft = L.shots; hud();
@@ -126,24 +129,30 @@ cv.addEventListener('pointerdown', e => { if (state !== 'play') return; cv.setPo
 cv.addEventListener('pointermove', e => { if (down) tgt = toWorld(e); });
 const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
-function impact(x, y) {
-  shake = 6; let hits = 0;
-  bodies.forEach(b => { if (b.gone) return; const dx = b.position.x - x, dy = b.position.y - y, d = Math.hypot(dx, dy);
-    if (d < 38) { // direct hit
-      if (b.label === 'ice' || b.label === 'crate') { kill(b); hits++; }
-      else if (b.label === 'can') { b.hp--; Body.setVelocity(b, { x: dx / (d || 1) * 7, y: dy / (d || 1) * 7 - 4 }); if (b.hp <= 0 || d < 14) kill(b); }
-      else if (b.label === 'stone') { b.hp--; if (b.hp <= 0) kill(b); else Body.setVelocity(b, { x: dx / (d || 1) * 3, y: -2 }); }
-    }
-    if (!b.gone && d < 95) { const f = 1 - d / 95, k = 6 * f; Body.setVelocity(b, { x: b.velocity.x + dx / (d || 1) * k, y: b.velocity.y + dy / (d || 1) * k - 1.5 * f }); }
-  });
-  for (let i = 0; i < 10; i++) parts.push({ x, y, vx: (Math.random() - .5) * 8, vy: (Math.random() - .8) * 6, r: 2 + Math.random() * 3, a: Math.random() * 6, life: 25 + Math.random() * 15, c: '#ffffff' });
-  NA_haptic(hits ? 'medium' : 'light');
+function loosen(b, fx, fy, spin) { // knock a piece out of the wall: it keeps its shape and tumbles down in front
+  if (b.gone || b.loose) return; b.loose = true; b.lt = frame; b.collisionFilter = { category: LOOSE, mask: LOOSE | GRND };
+  Body.setVelocity(b, { x: fx, y: fy }); Body.setAngularVelocity(b, spin); if (b.label === 'can') { score += 300; NA_haptic('medium'); } else score += 25; hud();
 }
-function kill(b) {
-  if (b.gone) return; b.gone = true; World.remove(eng.world, b);
+function impact(x, y) {
+  shake = 5; let best = null, bd = 1e9;
+  bodies.forEach(b => { if (b.gone || b.loose) return; const d = Math.hypot(b.position.x - x, b.position.y - y); if (d < bd) { bd = d; best = b; } });
+  if (best && bd < 24) {
+    const side = Math.sign(best.position.x - x) || (Math.random() < .5 ? -1 : 1);
+    if (best.label === 'stone' && --best.hp > 0) { Body.setVelocity(best, { x: side * 1.2, y: -.6 }); best.flash = 8; }
+    else loosen(best, side * (1 + Math.random() * 2.2), -2.5 - Math.random() * 2, side * (.08 + Math.random() * .12));
+  }
+  bodies.forEach(b => { if (b.gone || b.loose || b === best) return; const dx = b.position.x - x, dy = b.position.y - y, d = Math.hypot(dx, dy);
+    if (best && d < 33 && b.label !== 'stone' && Math.random() < .45) { const sd = Math.sign(dx) || 1; loosen(b, sd * (1.5 + Math.random() * 2), -1.5 - Math.random() * 2.5, sd * (.06 + Math.random() * .14)); return; } // the blast pops out a neighbour or two
+    if (d < 64) { const f = 1 - d / 58, m = b.label === 'stone' ? .35 : 1; Body.setVelocity(b, { x: b.velocity.x + dx / (d || 1) * 2.4 * f * m, y: b.velocity.y + (dy / (d || 1) * 1.4 - 1.2) * f * m }); Body.setAngularVelocity(b, b.angularVelocity + (Math.random() - .5) * .08 * f); } });
+  const ball = Bodies.circle(x, y, 9, { density: .004, restitution: .45, friction: .2, label: 'ball', collisionFilter: { category: LOOSE, mask: LOOSE | GRND } });
+  Body.setVelocity(ball, { x: (Math.random() - .5) * 3, y: -1.5 - Math.random() * 1.5 }); ball.lt = frame; balls.push(ball); World.add(eng.world, ball);
+  for (let i = 0; i < 6; i++) parts.push({ x, y, vx: (Math.random() - .5) * 5, vy: (Math.random() - .8) * 4, r: 1.5 + Math.random() * 2, a: 0, life: 18 + Math.random() * 10, c: '#ffffff' });
+  NA_haptic(best ? 'medium' : 'light');
+}
+function shatter(b) { // only debris that has landed on the snow breaks up
+  b.gone = true; World.remove(eng.world, b);
   const col = { ice: '#9fe8ff', crate: '#ff9a2e', stone: '#8a90a8', can: '#dfe6f5' }[b.label];
-  for (let i = 0; i < 9; i++) parts.push({ x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, r: 2 + Math.random() * 4, a: Math.random() * 6, life: 35 + Math.random() * 25, c: col });
-  score += b.label === 'can' ? 300 : b.label === 'stone' ? 60 : 25; if (b.label === 'can') NA_haptic('medium'); hud();
+  for (let i = 0; i < 8; i++) parts.push({ x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 4, vy: -Math.random() * 3.5, r: 2 + Math.random() * 3, a: Math.random() * 6, life: 30 + Math.random() * 20, c: col });
 }
 
 /* ---------- loop ---------- */
@@ -152,24 +161,36 @@ function step() {
     Engine.update(eng, 1000 / 60); frame++;
     if (down && tgt && ++holdT % 14 === 0) fireAt(tgt);
     flying.forEach(f => f.t++); const arrived = flying.filter(f => f.t >= 12); flying = flying.filter(f => f.t < 12); arrived.forEach(f => impact(f.x1, f.y1));
-    bodies.forEach(b => { if (!b.gone && b.label === 'can' && (b.position.y > PY + 26 || b.position.x < -30 || b.position.x > W + 30)) kill(b); else if (!b.gone && b.position.y > H + 50) { b.gone = true; World.remove(eng.world, b); } });
-    if (state === 'play' && !alive()) { state = 'won'; endT = 55; }
-    else if (state === 'play' && shotsLeft <= 0 && !flying.length && !endT) endT = 110;
+    bodies.forEach(b => { if (b.gone) return;
+      if (!b.loose && (b.position.y > PY + 22 || b.position.x < -20 || b.position.x > W + 20)) loosen(b, b.velocity.x, b.velocity.y, b.angularVelocity); // slid off a stand
+      if (b.loose) { const sp = Math.hypot(b.velocity.x, b.velocity.y), age = frame - b.lt;
+        if ((age > 50 && sp < .6 && !b.rest) ) b.rest = frame;
+        if ((b.rest && frame - b.rest > 30 + (b.label === 'can' ? 60 : 0)) || age > 400 || b.position.y > H + 60) shatter(b); } });
+    balls = balls.filter(bl => { if (frame - bl.lt > 150 || bl.position.y > H + 40) { World.remove(eng.world, bl); return false; } return true; });
+    if (state === 'play' && !alive()) { state = 'won'; endT = 70; }
+    else if (state === 'play' && shotsLeft <= 0 && !flying.length && !endT) endT = 130;
     if (endT > 0 && --endT === 0) { if (state === 'won') win(); else if (alive()) lose(); else { state = 'won'; endT = 20; } }
   }
   shake *= .85; parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .3; p.life--; p.a += .2; }); parts = parts.filter(p => p.life > 0);
   draw(); requestAnimationFrame(step);
 }
 function spr(img, x, y, w, h, a) { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore(); }
+function drawPiece(b, k) {
+  const t = b.label;
+  if (t === 'can') { spr(IMG.can, b.position.x, b.position.y, (CAN_W + 2) * k, (CAN_H + 1) * k, b.angle); if (b.cone) { ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.drawImage(IMG.cone, -9 * k, (-CAN_H / 2 - 19) * k, 18 * k, 22 * k); ctx.restore(); } }
+  else { spr(IMG[t], b.position.x, b.position.y, (BLK + 1.5) * k, (BLK + 1.5) * k, b.angle); if (b.flash) { b.flash--; ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#fff'; ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.fillRect(-BLK / 2, -BLK / 2, BLK, BLK); ctx.restore(); } }
+}
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   const bg = IMG.bg; if (bg.complete && bg.naturalWidth) { const s = Math.max(cv.width / bg.naturalWidth, cv.height / bg.naturalHeight); ctx.drawImage(bg, (cv.width - bg.naturalWidth * s) / 2, cv.height - bg.naturalHeight * s, bg.naturalWidth * s, bg.naturalHeight * s); }
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake; ctx.setTransform(scale, 0, 0, scale, ox + sx, oy + sy);
   PEDS.forEach(px => { spr(IMG.pedestal, px, PY + 45, 124, 104); });
-  bodies.forEach(b => { if (b.gone) return; const t = b.label;
-    if (t === 'can') { spr(IMG.can, b.position.x, b.position.y, CAN_W + 2, CAN_H + 1, b.angle); if (b.cone) { ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.drawImage(IMG.cone, -9, -CAN_H / 2 - 19, 18, 22); ctx.restore(); } }
-    else spr(IMG[t], b.position.x, b.position.y, BLK + 1.5, BLK + 1.5, b.angle); });
-  flying.forEach(f => { const k = f.t / 12, e = 1 - (1 - k) * (1 - k), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, r = 20 - 11 * e; spr(IMG.ball, x, y, r * 2, r * 2, f.t * .4); });
+  bodies.forEach(b => { if (!b.gone && !b.loose) drawPiece(b, 1); });
+  // loose pieces come toward the camera: they grow a little and cast a soft shadow on the snow
+  bodies.forEach(b => { if (b.gone || !b.loose) return; const k = 1 + .32 * Math.min(1, (frame - b.lt) / 22);
+    ctx.fillStyle = 'rgba(40,40,90,.18)'; ctx.beginPath(); ctx.ellipse(b.position.x, FRONT + 2, 16 * k, 4, 0, 0, 7); ctx.fill(); drawPiece(b, k); });
+  balls.forEach(bl => spr(IMG.ball, bl.position.x, bl.position.y, 20, 20, bl.angle));
+  flying.forEach(f => { const k = f.t / 12, e = 1 - (1 - k) * (1 - k), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, r = 20 - 10 * e; spr(IMG.ball, x, y, r * 2, r * 2, f.t * .4); });
   parts.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, p.life / 18); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); ctx.restore(); });
   ctx.setTransform(scale, 0, 0, scale, ox, oy);
   if (tgt && down && state === 'play') { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 13, 0, 7); ctx.moveTo(tgt.x - 19, tgt.y); ctx.lineTo(tgt.x + 19, tgt.y); ctx.moveTo(tgt.x, tgt.y - 19); ctx.lineTo(tgt.x, tgt.y + 19); ctx.stroke(); }
@@ -196,7 +217,7 @@ $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'pause'; $
 $('resumeBtn').onclick = () => { state = 'play'; show(null); };
 $('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 8; shotsMax = Math.max(shotsMax, 8); state = 'play'; endT = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
 resize(); build(prog().level); state = 'menu'; menu(); requestAnimationFrame(step);
-window.__SF = { begin, get state() { return state; }, kill: () => bodies.filter(b => b.label === 'can' && !b.gone).forEach(kill), fire: (x, y) => fireAt({ x, y }) };
+window.__SF = { begin, get state() { return state; }, kill: () => bodies.filter(b => b.label === 'can' && !b.gone && !b.loose).forEach(b => loosen(b, 1, -3, .1)), fire: (x, y) => fireAt({ x, y }) };
 </script>
 <script src="ui/ui.js"></script>
 <script>if (window.UI && UI.game) UI.game('#9fe3ff', '#2a7fb8');</script>
