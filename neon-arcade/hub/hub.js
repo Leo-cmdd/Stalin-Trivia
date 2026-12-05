@@ -48,7 +48,7 @@
     coin: IMG('coin'), gem: IMG('gem'), crown: IMG('crown'), gear: IMG('gear'), flame: IMG('flame'), flameOff: IMG('flame', 'dim'), calendar: IMG('calendar'),
     gift: IMG('gift'), games: IMG('tab-games'), shop: IMG('tab-shop'), road: IMG('tab-road'), me: IMG('tab-me'), lock: IMG('lock'), star: IMG('star'), starOff: IMG('star-empty'),
     trophy: IMG('trophy'), check: '<i class="u-check"></i>', info: IMG('tab-road'), swap: '<i class="chev"></i>', adPlay: IMG('ad', 'adi'), xp: IMG('star'),
-    sound: IMG('sound'), music: IMG('music'), haptic: IMG('haptic'), hand: IMG('tab-me'), motion: IMG('bolt'), bolt: IMG('bolt'), trash: '', noads: IMG('ad'), outfit: IMG('outfit'), home: IMG('home')
+    sound: IMG('sound'), music: IMG('music'), haptic: IMG('haptic'), hand: IMG('tab-me'), motion: IMG('bolt'), bolt: IMG('bolt'), trash: '', noads: IMG('noads'), outfit: IMG('outfit'), home: IMG('home')
   };
   var TIER_IMG = { wooden: 'chest-wood', silver: 'chest-silver', gold: 'chest-gold', royal: 'chest-royal' };
   function chestSVG(tier, cls) { return IMG(TIER_IMG[tier] || 'chest-wood', 'chest' + (cls ? ' ' + cls : '')); }
@@ -221,7 +221,7 @@
       '</div>' + (list.length > 1 ? '<button class="swap u-btn purple press" id="swapBtn" aria-label="Next game">' + I.swap + '</button>' : '');
     el.style.setProperty('--accent', g.c1); el.style.setProperty('--accent-deep', g.deep);
     if (anim) { el.classList.remove('swapping'); void el.offsetWidth; el.classList.add('swapping'); }
-    $('playSub').textContent = '';
+
   }
   function renderRails() {
     var st = S.streak || { n: 0 };
@@ -326,39 +326,41 @@
       '<div class="u-bar accent"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></div></div></div>' +
       (unlocked(roadGame) ? '' : '<p class="foot-note" style="margin:0 0 8px">Unlocks at Crown ' + unlockAt(roadGame) + '. Peek at the prizes!</p>');
     var html = '<div class="rmap" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '"><i class="axis"></i>';
-    for (var i = 1; i <= 50; i++) {
+    for (var i = 50; i >= 1; i--) {   // the road climbs: step 1 sits at the bottom
       var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1;
-      if ((i - 1) % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
+      if (i % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
       var cls = i <= step ? 'done' : i === step + 1 ? 'cur' : '';
       html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
-        (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i < 50 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
+        (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i > 1 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
     }
-    $('roadBody').innerHTML = head + html + '</div>';
+    html += '</div>';
+    $('roadBody').innerHTML = head + html;
   }
   function scrollRoadToCurrent() {
-    var cur = document.querySelector('#roadBody .rstep.cur') || document.querySelector('#roadBody .rstep.done:last-of-type');
-    var v = $('v-road'); if (cur) v.scrollTop += cur.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight * 0.4;
+    var cur = document.querySelector('#roadBody .rstep.cur') || document.querySelector('#roadBody .rstep.done');
+    var v = $('v-road'); if (cur) v.scrollTop += cur.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight * 0.55;
   }
 
   /* ---------------- render: shop ---------------- */
+  var SOON = '<span class="u-pill soonp">' + IMG('lock') + 'Soon</span>';
   var ITEMS = [
-    { n: 'Party Crown', r: 'common', p: 500, a: IMG('crown') },
-    { n: 'Star Shades', r: 'common', p: 500, a: IMG('star') },
-    { n: 'Neon Mane', r: 'rare', p: 1500, a: IMG('flame') },
-    { n: 'Aviator Goggles', r: 'rare', p: 1500, a: IMG('bolt') },
-    { n: 'Disco Cape', r: 'epic', p: 4000, a: IMG('outfit') },
-    { n: 'Golden Mane', r: 'leg', p: 300, gem: 1, a: IMG('trophy') }
+    { n: 'Party Crown', r: 'common', p: 500, a: IMG('it-crown') },
+    { n: 'Star Shades', r: 'common', p: 500, a: IMG('it-shades') },
+    { n: 'Neon Mane', r: 'rare', p: 1500, a: IMG('it-neonmane') },
+    { n: 'Aviator Goggles', r: 'rare', p: 1500, a: IMG('it-goggles') },
+    { n: 'Disco Cape', r: 'epic', p: 4000, a: IMG('it-cape') },
+    { n: 'Golden Mane', r: 'leg', p: 300, gem: 1, a: IMG('it-goldmane') }
   ];
   function renderShop() {
     var gift = S.gift || {};
     var h = '<div class="gift-card u-card"><span class="gi">' + I.gift + '</span><div><b class="u-txt u-h3">Lion\'s Gift</b><span class="u-small">' + (gift.ready ? 'A free chest from the King. Every 4 hours!' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
       (gift.ready ? '<button class="btn press" id="shopGift">Open</button>' : '') + '</div>';
-    h += '<div class="sec-t u-txt u-h3">Royal wardrobe <span class="u-pill">Coming soon</span></div><div class="items">' + ITEMS.map(function (it) {
-      return '<button class="item u-card press r-' + it.r + '" data-soon="1"><span class="u-cost">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + it.r + '</span></button>';
+    h += '<div class="sec-t u-txt u-h3">Royal wardrobe ' + SOON + '</div><div class="items">' + ITEMS.map(function (it) {
+      return '<button class="item u-card press r-' + it.r + '" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="sec-t u-txt u-h3">No more breaks <span class="u-pill">Coming soon</span></div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No more breaks between runs. Bonus rewards stay. Plus a 5th chest slot.</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
-    h += '<div class="sec-t u-txt u-h3">Gem packs <span class="u-pill">Coming soon</span></div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
-      return '<button class="item u-card press r-rare" data-soon="1"><span class="u-cost">' + p[1] + '</span><span class="ia">' + I.gem + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
+    h += '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No more breaks between runs. Bonus rewards stay. Plus a 5th chest slot.</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
+      return '<button class="item u-card press r-rare" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
     $('shopBody').innerHTML = h;
   }
