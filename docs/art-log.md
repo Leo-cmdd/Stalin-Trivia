@@ -67,3 +67,16 @@ Model gpt-image-2, quality high, 16 image calls (budget 35). No `background:"tra
 | 15 | generations | backdrop party (rooftop party) | 1024x1536 | none |
 | 16 | generations | tower-map | 1024x1536 | none |
 
+
+## UI kit and venues (Roarcade UI pass)
+
+Model gpt-image-2, quality high, 10 image calls (budget 40). No transparent bg: sheets on flat #00ff00, keyed and despilled locally, sliced by connected component to `neon-arcade/ui/kit/*.webp`. All results viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | generations | sheet A: coin, gem, crown badge, star, empty star, trophy, lock, gift, flame | 1024x1024 | none |
+| 2 | edits | sheet B: 4 chest tiers (wood, silver, gold, royal) | 1024x1024 | sheet A |
+| 3 | edits | sheet C: tab icons shop, games, play, road, me | 1024x1024 | sheet A |
+| 4 | generations | seamless royal-purple disco-floor lattice tile | 1024x1024 | none |
+| 5 | edits | sheet D: gear, calendar, sound, music, haptic, bolt, home, outfit, ad | 1024x1024 | sheet A |
+| 6-10 | generations | venue dioramas: garage, rink, nightclub, rooftop, palace (no Leo) | 1536x1024 | none |

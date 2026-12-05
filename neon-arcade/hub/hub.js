@@ -41,59 +41,17 @@
     return s;
   }
 
-  /* ---------------- icons (inline SVG, no emoji) ---------------- */
+  /* ---------------- icons: ONE rendered kit (ui/kit/*.webp), no SVG line icons, no emoji ---------------- */
+  var KIT = 'ui/kit/';
+  function IMG(n, cls) { return '<img class="ki' + (cls ? ' ' + cls : '') + '" src="' + KIT + n + '.webp" alt="">'; }
   var I = {
-    coin: '<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="13" fill="#b86e00"/><circle cx="16" cy="15" r="13" fill="#ffd84a"/><circle cx="16" cy="15" r="9.5" fill="#ffc21a" stroke="#e09a00" stroke-width="1.6"/><path d="M11 18.5h10l1.2-7-3.6 2.6L16 9.6l-2.6 4.5-3.6-2.6z" fill="#fff3b0"/><path d="M7 10a10 10 0 0 1 6-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".8"/></svg>',
-    gem: '<svg viewBox="0 0 32 32"><path d="M9 6h14l6 8-13 15L3 14z" fill="#0a8fb0"/><path d="M9 5h14l6 8-13 15L3 13z" fill="#2ff3ff"/><path d="M3 13h26M9 5l3 8 4 15M23 5l-3 8-4 15M12 13l4-8 4 8" stroke="#0b6f8c" stroke-width="1.3" fill="none"/><path d="M9 5h14l-3 8h-8z" fill="#bdfcff"/></svg>',
-    crown: '<svg viewBox="0 0 26 18"><path d="M2 15 1 3l6 5 6-7 6 7 6-5-1 12z" fill="#ffd84a" stroke="#2a0e3f" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="10" r="2.6" fill="#ff3dbb"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
-    flame: '<svg viewBox="0 0 32 32"><path d="M16 3c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2.5 2 3.5 3 3.5C14 10 15 7 16 3z" fill="#ff5a1f"/><path d="M16 12c.8 3 4 5 4 8.5a4 4 0 0 1-8 0c0-2 1-3.2 1.6-4 .3 1.2 1 1.8 1.6 1.8-.6-2.3 0-4.3.8-6.3z" fill="#ffd84a"/></svg>',
-    flameOff: '<svg viewBox="0 0 32 32"><path d="M16 3c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2.5 2 3.5 3 3.5C14 10 15 7 16 3z" fill="#6a5a8a"/><path d="M16 12c.8 3 4 5 4 8.5a4 4 0 0 1-8 0c0-2 1-3.2 1.6-4 .3 1.2 1 1.8 1.6 1.8-.6-2.3 0-4.3.8-6.3z" fill="#9d8fc4"/></svg>',
-    calendar: '<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="5" fill="#fff"/><path d="M4 12a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v1H4z" fill="#ff3dbb"/><rect x="9" y="3.5" width="3" height="7" rx="1.5" fill="#2a0e3f"/><rect x="20" y="3.5" width="3" height="7" rx="1.5" fill="#2a0e3f"/><path d="M11 20l3.5 3.5L21 17" stroke="#6b2bd9" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    gift: '<svg viewBox="0 0 32 32"><rect x="5" y="13" width="22" height="15" rx="3" fill="#ff3dbb"/><rect x="3" y="9" width="26" height="7" rx="2.5" fill="#ff6fd0"/><rect x="14" y="9" width="4" height="19" fill="#ffd84a"/><path d="M16 9c-3-6-9-5-8-1 .6 2 5 1 8 1zm0 0c3-6 9-5 8-1-.6 2-5 1-8 1z" fill="#ffd84a" stroke="#b86e00" stroke-width="1.2"/></svg>',
-    games: '<svg viewBox="0 0 28 28"><rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor"/><rect x="15" y="3" width="10" height="10" rx="3" fill="currentColor" opacity=".7"/><rect x="3" y="15" width="10" height="10" rx="3" fill="currentColor" opacity=".7"/><rect x="15" y="15" width="10" height="10" rx="3" fill="currentColor"/></svg>',
-    shop: '<svg viewBox="0 0 28 28"><path d="M4 10h20l-1.6 13.2A3 3 0 0 1 19.4 26H8.6a3 3 0 0 1-3-2.8z" fill="currentColor"/><path d="M9.5 12V8a4.5 4.5 0 0 1 9 0v4" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
-    road: '<svg viewBox="0 0 28 28"><path d="M6 25c0-6 16-5 16-11S8 9 9 3" stroke="currentColor" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M6 25c0-6 16-5 16-11S8 9 9 3" stroke="#1a0840" stroke-width="1.4" stroke-dasharray="2.5 3" fill="none"/><path d="M20 2v8M20 2h6l-2 2 2 2h-6" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-    me: '<svg viewBox="0 0 28 28"><circle cx="14" cy="10" r="6" fill="currentColor"/><path d="M3.5 26a10.5 10.5 0 0 1 21 0z" fill="currentColor"/></svg>',
-    playTab: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.2-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="#3a2200"/></svg>',
-    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg>',
-    lock: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3" fill="#ffd84a"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ffd84a" stroke-width="2.6" fill="none"/><circle cx="12" cy="15.5" r="2" fill="#2a0e3f"/></svg>',
-    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#003318" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    info: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 17c0-5 16-4 16-9"/><circle cx="4" cy="17" r="1.6" fill="#fff"/><circle cx="20" cy="8" r="1.6" fill="#fff"/></svg>',
-    adPlay: '<svg viewBox="0 0 16 16"><rect x="1" y="2.5" width="14" height="11" rx="3" fill="#fff"/><path d="M6.5 5.5v5l4-2.5z" fill="#13a35c"/></svg>',
-    star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd84a" stroke="#b86e00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-    xp: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#6b2bd9" stroke="#2ff3ff" stroke-width="2.5"/><text x="16" y="21" text-anchor="middle" font-family="Lilita One,Arial Black" font-size="13" fill="#fff">XP</text></svg>',
-    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
-    music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2.2" fill="none"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg>',
-    haptic: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg>',
-    hand: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4a1.5 1.5 0 0 1 3 0v8m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L4 16a1.6 1.6 0 0 1 2.5-2L8 15.5"/></svg>',
-    motion: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="12" r="5"/><path d="M3 8h5M2 12h5M3 16h5"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffd84a"/></svg>',
-    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-    noads: '<svg viewBox="0 0 56 56"><rect x="6" y="12" width="44" height="32" rx="8" fill="#fff"/><text x="28" y="34" text-anchor="middle" font-family="Lilita One,Arial Black" font-size="16" fill="#6b2bd9">AD</text><circle cx="28" cy="28" r="22" fill="none" stroke="#ff3b5c" stroke-width="5"/><path d="M12.5 12.5l31 31" stroke="#ff3b5c" stroke-width="5"/></svg>',
-    chestSmall: ''
+    coin: IMG('coin'), gem: IMG('gem'), crown: IMG('crown'), gear: IMG('gear'), flame: IMG('flame'), flameOff: IMG('flame', 'dim'), calendar: IMG('calendar'),
+    gift: IMG('gift'), games: IMG('tab-games'), shop: IMG('tab-shop'), road: IMG('tab-road'), me: IMG('tab-me'), lock: IMG('lock'), star: IMG('star'), starOff: IMG('star-empty'),
+    trophy: IMG('trophy'), check: '<i class="u-check"></i>', info: IMG('tab-road'), swap: '<i class="chev"></i>', adPlay: IMG('ad', 'adi'), xp: IMG('star'),
+    sound: IMG('sound'), music: IMG('music'), haptic: IMG('haptic'), hand: IMG('tab-me'), motion: IMG('bolt'), bolt: IMG('bolt'), trash: '', noads: IMG('ad'), outfit: IMG('outfit'), home: IMG('home')
   };
-  function chestSVG(tier, cls) {
-    var P = {
-      wooden: ['#c87a3a', '#8a4a1c', '#5a2d0c', '#ffcf7a', '#e8a85a'],
-      silver: ['#e6eefa', '#9fb2cc', '#5b6f8f', '#2ff3ff', '#ffffff'],
-      gold: ['#ffe066', '#e0a400', '#8a5a00', '#ff3dbb', '#fff3a6'],
-      royal: ['#a070ff', '#5a1fc0', '#2a0e3f', '#ffd84a', '#d7c2ff']
-    }[tier] || ['#c87a3a', '#8a4a1c', '#5a2d0c', '#ffcf7a', '#e8a85a'];
-    var body = P[0], dark = P[1], band = P[2], gem = P[3], hi = P[4];
-    var trim = tier === 'royal' ? '#ffd84a' : tier === 'gold' ? '#fff3a6' : band;
-    return '<svg viewBox="0 0 100 86" class="' + (cls || '') + '">' +
-      '<ellipse cx="50" cy="82" rx="40" ry="4" fill="#000" opacity=".25"/>' +
-      '<g><rect x="10" y="38" width="80" height="44" rx="8" fill="#2a0e3f"/><rect x="13" y="40" width="74" height="38" rx="6" fill="' + body + '"/>' +
-      '<rect x="13" y="64" width="74" height="14" rx="5" fill="' + dark + '"/>' +
-      '<rect x="22" y="40" width="9" height="38" fill="' + trim + '"/><rect x="69" y="40" width="9" height="38" fill="' + trim + '"/></g>' +
-      '<g class="lid"><path d="M8 40 C8 14 92 14 92 40 Z" fill="#2a0e3f"/><path d="M12 38 C12 18 88 18 88 38 Z" fill="' + body + '"/>' +
-      '<path d="M16 27 C26 20 74 20 84 27" stroke="' + hi + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>' +
-      '<path d="M22 37 V24 M78 37 V24" stroke="' + trim + '" stroke-width="9"/>' +
-      '<rect x="8" y="35" width="84" height="8" rx="4" fill="' + band + '"/></g>' +
-      '<rect x="40" y="36" width="20" height="22" rx="5" fill="#2a0e3f"/><rect x="43" y="39" width="14" height="16" rx="4" fill="' + trim + '"/>' +
-      '<path d="M50 42 l4 5 -4 5 -4 -5z" fill="' + gem + '"/></svg>';
-  }
+  var TIER_IMG = { wooden: 'chest-wood', silver: 'chest-silver', gold: 'chest-gold', royal: 'chest-royal' };
+  function chestSVG(tier, cls) { return IMG(TIER_IMG[tier] || 'chest-wood', 'chest' + (cls ? ' ' + cls : '')); }
   I.chestSmall = chestSVG('gold');
 
   /* ---------------- helpers ---------------- */
@@ -201,14 +159,13 @@
   var disp = { coins: S.coins || 0, gems: S.gems || 0, xp: (S.crown && S.crown.xp) || 0 };
   function need(L) { return NA.xpToNext ? NA.xpToNext(L) : Math.round((50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)) / 10) * 10; }
   function crownOf(xp) { var L = 1, n; while (xp >= (n = need(L))) { xp -= n; L++; } return { level: L, into: xp, need: n }; }
-  var RING_C = 2 * Math.PI * 22;
   function paintTop() {
     $('coinNum').textContent = fmt(disp.coins);
     $('gemNum').textContent = fmt(disp.gems);
     var c = crownOf(disp.xp);
     $('crownLvl').textContent = c.level;
     $('xpTxt').textContent = fmt(c.into) + '/' + fmt(c.need);
-    $('xpRing').style.strokeDashoffset = (RING_C * (1 - c.into / c.need)).toFixed(1);
+    $('xpFill').style.width = Math.round(100 * c.into / c.need) + '%';
   }
   function bump(id) { var e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
 
@@ -233,8 +190,23 @@
     say(ready && Math.random() < 0.4 ? line('chestReady') : line(Math.random() < 0.7 ? 'idle' : 'welcome'));
   }
 
+  /* ---------------- Leo's Venue: the home hero diorama, picked by Crown level ---------------- */
+  var VENUES = [
+    { max: 2, id: 'garage', name: 'Garage Party' }, { max: 4, id: 'rink', name: 'Roller Rink' }, { max: 7, id: 'nightclub', name: 'Neon Nightclub' },
+    { max: 11, id: 'rooftop', name: 'Rooftop Bash' }, { max: 1e9, id: 'palace', name: 'Disco Palace' }
+  ];
+  function venueFor(L) { for (var i = 0; i < VENUES.length; i++) if (L <= VENUES[i].max) return VENUES[i]; return VENUES[4]; }
+  function renderVenue() {
+    var L = (S.crown && S.crown.level) || 1, v = venueFor(L), im = $('venueImg');
+    var src = KIT + 'venue-' + v.id + '.webp';
+    if (im.getAttribute('src') !== src) im.src = src;
+    $('venue').dataset.v = v.id; $('vname').textContent = v.name;
+  }
+  window.__venueFor = venueFor;
+
   /* ---------------- render: home ---------------- */
   var heroIdx = 0, curHero = null;
+  var TAGC = { quest: 'pink', cont: 'gold', 'new': 'cyan', 'try': 'green', feat: '' };
   function renderHero(anim) {
     var list = heroList(); if (!list.length) return;
     var h = list[heroIdx % list.length]; curHero = h;
@@ -243,10 +215,11 @@
     var el = $('hero');
     el.style.setProperty('--c1', g.c1); el.style.setProperty('--c2', g.c2);
     el.innerHTML = '<div class="th"><img src="' + g.thumb + '" alt=""></div><div class="info">' +
-      '<span class="tag ' + h.tag + '">' + h.label + '</span><h3>' + esc(g.title) + '</h3>' +
-      '<div class="stat">' + (q ? esc(questText(q)) + ' · ' + q.p + '/' + q.n : st ? st + (r.zoneName ? ' · ' + esc(r.zoneName) : '') : 'NOT PLAYED YET') + '</div>' +
-      '<div class="road-line"><span>' + step + '/50</span><span class="rbar"><i style="width:' + Math.round(roadFrac(h.id) * 100) + '%"></i></span><span class="rw">' + chestSVG(nc % 10 === 0 ? 'gold' : 'silver') + '</span></div>' +
-      '</div>' + (list.length > 1 ? '<button class="swap press" id="swapBtn" aria-label="Next game">' + I.swap + '</button>' : '');
+      '<span class="u-pill ' + TAGC[h.tag] + '">' + h.label + '</span><h3 class="u-txt u-h2">' + esc(g.title) + '</h3>' +
+      '<div class="stat u-small">' + (q ? esc(questText(q)) + ' · ' + q.p + '/' + q.n : st ? st + (r.zoneName ? ' · ' + esc(r.zoneName) : '') : 'NOT PLAYED YET') + '</div>' +
+      '<div class="road-line"><span class="u-txt u-num">' + step + '/50</span><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(h.id) * 100) + '%"></i></span><span class="rw">' + chestSVG(nc % 10 === 0 ? 'gold' : 'silver') + '</span></div>' +
+      '</div>' + (list.length > 1 ? '<button class="swap u-btn purple press" id="swapBtn" aria-label="Next game">' + I.swap + '</button>' : '');
+    el.style.setProperty('--accent', g.c1); el.style.setProperty('--accent-deep', g.deep);
     if (anim) { el.classList.remove('swapping'); void el.offsetWidth; el.classList.add('swapping'); }
     $('playSub').textContent = '';
   }
@@ -256,7 +229,7 @@
     $('streakLab').textContent = (st.n || 0) + (st.n === 1 ? ' day' : ' days');
     var daily = lsGet('sl_daily', {}) || {};
     var dRb = $('dailyRb'); dRb.querySelector('.cnt') && dRb.querySelector('.cnt').remove();
-    if (!daily[todayKey()]) dRb.insertAdjacentHTML('beforeend', '<span class="cnt">1</span>');
+    if (!daily[todayKey()]) dRb.insertAdjacentHTML('beforeend', '<span class="u-badge cnt">1</span>');
     var gift = S.gift || {}; var grb = $('giftRb');
     grb.classList.toggle('ready', !!gift.ready);
     $('giftLab').textContent = gift.ready ? 'FREE!' : fmtLeft(gift.msLeft || 0);
@@ -268,13 +241,13 @@
     var qs = S.quests || [], done = qs.filter(function (q) { return q.done && pre.indexOf(q.id) < 0; }).length;
     $('qCount').textContent = done + '/' + qs.length;
     var mid = new Date(); mid.setHours(24, 0, 0, 0);
-    $('qReset').textContent = 'NEW IN ' + fmtLeft(mid - Date.now()).toUpperCase();
+    $('qReset').textContent = 'New in ' + fmtLeft(mid - Date.now());
     $('quests').innerHTML = qs.map(function (q, i) {
       var isDone = q.done && pre.indexOf(q.id) < 0, p = isDone ? q.n : Math.min(q.p, q.n - (q.done ? 1 : 0));
-      var ic = q.game && G[q.game] ? '<img src="' + G[q.game].thumb + '" alt="">' : '<span class="qic">' + I.games.replace(/currentColor/g, '#fff') + '</span>';
-      return '<button class="q press' + (isDone ? ' done' : '') + (stamp.indexOf(q.id) >= 0 ? ' stamp' : '') + '" data-q="' + i + '">' +
-        '<span class="qt">' + ic + '<span>' + esc(questText(q)) + '</span></span>' +
-        '<span class="qbar"><span class="rbar"><i style="width:' + Math.round(p / q.n * 100) + '%"></i></span>' + p + '/' + q.n + '</span>' +
+      var ic = q.game && G[q.game] ? '<img src="' + G[q.game].thumb + '" alt="">' : '<span class="qic">' + I.games + '</span>';
+      return '<button class="q u-card press' + (isDone ? ' done' : '') + (stamp.indexOf(q.id) >= 0 ? ' stamp' : '') + '" data-q="' + i + '">' +
+        '<span class="qt">' + ic + '<span class="u-txt u-q">' + esc(questText(q)) + '</span></span>' +
+        '<span class="qbar"><span class="rbar u-bar"><i style="width:' + Math.round(p / q.n * 100) + '%"></i></span><span class="u-txt qn">' + p + '/' + q.n + '</span></span>' +
         (isDone ? '<span class="tick">' + I.check + '</span>' : '') + '</button>';
     }).join('');
   }
@@ -282,15 +255,15 @@
   function renderChests() {
     var slots = (S.chests && S.chests.slots) || [null, null, null, null];
     $('chests').innerHTML = slots.map(function (c, i) {
-      if (!c) return '<button class="slot empty" data-slot="' + i + '"><span class="ch">' + chestSVG('wooden') + '</span><span class="sl">Empty</span></button>';
+      if (!c) return '<button class="slot empty" data-slot="' + i + '" aria-label="Empty chest slot"><span class="ch">' + chestSVG('wooden') + '</span><span class="sl u-txt">Empty</span></button>';
       var lbl = c.status === 'ready' ? 'OPEN!' : c.status === 'unlocking' ? fmtClock(c.msLeft) : (TIER_MS[c.tier] ? fmtLeft(c.msLeft) : 'OPEN!');
-      var ad = (c.status === 'unlocking' || c.status === 'locked') && (c.adsLeft == null || c.adsLeft > 0) ? '<span class="ad">' + I.adPlay + '−1h</span>' : '';
+      var ad = (c.status === 'unlocking' || c.status === 'locked') && (c.adsLeft == null || c.adsLeft > 0) ? '<span class="ad u-txt">' + I.adPlay + '-1h</span>' : '';
       return '<button class="slot ' + c.status + (hiddenSlots.indexOf(i) >= 0 ? ' hidden-new' : '') + '" data-slot="' + i + '" aria-label="' + TIER_NAME[c.tier] + ' chest">' + ad +
-        '<span class="ch">' + chestSVG(c.tier) + '</span><span class="sl">' + lbl + '</span></button>';
+        '<span class="ch">' + chestSVG(c.tier) + '</span><span class="sl u-txt">' + lbl + '</span></button>';
     }).join('');
     lsSet('na_hub_slots', slots.map(function (c) { return c ? c.tier : null; }));
   }
-  function renderHome() { renderHero(); renderRails(); renderQuests(); renderChests(); }
+  function renderHome() { renderVenue(); renderHero(); renderRails(); renderQuests(); renderChests(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {
@@ -301,10 +274,10 @@
   function badgeFor(id) {
     if (!unlocked(id)) return '';
     var last = lsGet('na_hub_last', null);
-    if (!runs(id)) return '<span class="badge new">NEW</span>';
+    if (!runs(id)) return '<span class="u-pill cyan bdg">New</span>';
     var q = (S.quests || []).filter(function (x) { return x.game === id && !x.done; })[0];
-    if (q) return '<span class="badge quest">QUEST ' + q.p + '/' + q.n + '</span>';
-    if (last && last.id === id && Date.now() - last.t < 24 * H) return '<span class="badge cont">CONTINUE</span>';
+    if (q) return '<span class="u-pill pink bdg">Quest ' + q.p + '/' + q.n + '</span>';
+    if (last && last.id === id && Date.now() - last.t < 24 * H) return '<span class="u-pill gold bdg">Continue</span>';
     return '';
   }
   function renderGames() {
@@ -313,15 +286,15 @@
     var daily = lsGet('sl_daily', {}) || {}, tk = todayKey(), dn = daily[tk];
     var dc = $('dailyCard'); dc.href = 'slip-lines.html?daily=' + tk; dc.dataset.game = 'slip-lines';
     dc.innerHTML = '<span class="cal-ic">' + I.calendar + '</span><div><b>Daily Puzzle</b><span>' +
-      new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · Slip Lines</span></div><span class="go">' + (dn ? 'DONE ✓' : 'PLAY') + '</span>';
+      new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · Slip Lines</span></div><span class="go u-btn s ' + (dn ? 'green' : '') + '">' + (dn ? 'Done' : 'Play') + '</span>';
     $('grid').innerHTML = gameOrder().map(function (g) {
       var r = road(g.id), lock = !unlocked(g.id), st = stat(g.id), step = r.step || 0;
       var near = !lock && ((step + 1) * 3 - (r.pts || 0)) <= 1 && (step + 1) % 5 === 0;
-      return '<button class="card press' + (lock ? ' locked' : '') + (near ? ' pulse' : '') + '" data-game="' + g.id + '" style="--c1:' + g.c1 + ';--c2:' + g.c2 + ';--c-deep:' + g.deep + '">' +
+      return '<button class="card u-card press' + (lock ? ' locked' : '') + (near ? ' pulse' : '') + '" data-game="' + g.id + '" style="--c1:' + g.c1 + ';--c2:' + g.c2 + ';--c-deep:' + g.deep + '">' +
         '<div class="art"><img src="' + g.thumb + '" alt="" loading="lazy"><h3>' + esc(g.title) + '</h3></div>' + badgeFor(g.id) +
-        (lock ? '<div class="lock"><i>' + I.lock + '</i><span>Crown ' + unlockAt(g.id) + '</span></div>' : '<span class="info-btn" data-road="' + g.id + '" role="button" aria-label="Road"><i>' + I.info + '</i></span>') +
-        '<div class="foot"><span class="stat' + (st && !lock ? '' : ' muted') + '">' + (lock ? 'LOCKED' : st || 'NOT PLAYED YET') + '</span>' +
-        '<span class="road-line"><span class="rbar"><i style="width:' + Math.round(roadFrac(g.id) * 100) + '%"></i></span><span>' + step + '/50</span></span></div></button>';
+        (lock ? '<div class="lock"><i>' + I.lock + '</i><span class="u-txt u-h3">Crown ' + unlockAt(g.id) + '</span></div>' : '<span class="info-btn" data-road="' + g.id + '" role="button" aria-label="Road"><i>' + I.info + '</i></span>') +
+        '<div class="foot"><span class="stat' + (st && !lock ? '' : ' muted') + '">' + (lock ? 'Locked' : st || 'Not played yet') + '</span>' +
+        '<span class="road-line"><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(g.id) * 100) + '%"></i></span><span class="u-txt u-num">' + step + '</span></span></div></button>';
     }).join('');
     var seenNew = lsGet('na_hub_seen_new', []);
     GAMES.forEach(function (g) { if (unlocked(g.id) && seenNew.indexOf(g.id) < 0) seenNew.push(g.id); });
@@ -335,76 +308,57 @@
   /* ---------------- render: road ---------------- */
   var roadGame = null;
   function rewardIcon(r) {
-    if (r.chest) return '<span class="rw-i">' + chestSVG(r.chest) + '</span><span>' + (r.gems ? '+' + r.gems + ' gems' : TIER_NAME[r.chest]) + '</span>';
-    if (r.coins) return I.coin + '<span>' + r.coins + '</span>';
-    if (r.gems) return I.gem + '<span>' + r.gems + '</span>';
-    return I.xp + '<span>' + (r.xp || 10) + ' XP</span>';
+    if (r.chest) return '<span class="rw-i">' + chestSVG(r.chest) + '</span><span class="u-txt u-num">' + (r.gems ? '+' + r.gems : TIER_NAME[r.chest]) + '</span>';
+    if (r.coins) return '<span class="rw-i">' + I.coin + '</span><span class="u-txt u-num">' + r.coins + '</span>';
+    if (r.gems) return '<span class="rw-i">' + I.gem + '</span><span class="u-txt u-num">' + r.gems + '</span>';
+    return '<span class="rw-i">' + I.star + '</span><span class="u-txt u-num">' + (r.xp || 10) + ' XP</span>';
   }
   function renderRoad() {
     if (!roadGame) roadGame = (curHero && curHero.id) || 'slip-lines';
     $('roadTabs').innerHTML = GAMES.map(function (g) {
-      return '<button class="rt press' + (g.id === roadGame ? ' on' : '') + (unlocked(g.id) ? '' : ' locked') + '" data-rt="' + g.id + '"><img src="' + g.thumb + '" alt="">' + esc(g.title) + '</button>';
+      return '<button class="rt press' + (g.id === roadGame ? ' on' : '') + (unlocked(g.id) ? '' : ' locked') + '" data-rt="' + g.id + '"><img src="' + g.thumb + '" alt=""><span class="u-txt">' + esc(g.title) + '</span></button>';
     }).join('');
     var R = NA.getRoad ? NA.getRoad(roadGame) : null, g = G[roadGame];
     if (!R) { $('roadBody').innerHTML = '<p class="foot-note">Road not available.</p>'; return; }
-    var zn = R.zoneNames || [], step = R.step || 0, zone = R.zone || 1;
-    var head = '<div class="road-head" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '"><div class="big">' + step + '<small>OF 50</small></div><div style="flex:1;min-width:0">' +
-      '<h3>' + esc(g.title) + '</h3><p>Zone ' + zone + ': ' + esc(zn[zone - 1] || '') + (R.ptsToNext ? ' · ' + R.ptsToNext + (R.type === 'tower' ? ' floor' : ' star') + (R.ptsToNext > 1 ? 's' : '') + ' to next step' : '') + '</p>' +
-      '<div class="rbar"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></div></div></div>' +
+    var zn = R.zoneNames || [], step = R.step || 0, zone = R.zone || 1, rewards = R.rewards || [];
+    var head = '<div class="road-head u-card" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '"><div class="big u-txt u-h1">' + step + '<small class="u-txt">of 50</small></div><div style="flex:1;min-width:0">' +
+      '<h3 class="u-txt u-h3">' + esc(g.title) + '</h3><p class="u-small">Zone ' + zone + ': ' + esc(zn[zone - 1] || '') + (R.ptsToNext ? ' · ' + R.ptsToNext + (R.type === 'tower' ? ' floor' : ' star') + (R.ptsToNext > 1 ? 's' : '') + ' to next step' : '') + '</p>' +
+      '<div class="u-bar accent"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></div></div></div>' +
       (unlocked(roadGame) ? '' : '<p class="foot-note" style="margin:0 0 8px">Unlocks at Crown ' + unlockAt(roadGame) + '. Peek at the prizes!</p>');
-    // winding map
-    var W = Math.min(window.innerWidth, 560) - 32, ROW = 76, ZH = 64, y = 10, nodes = [], zones = [];
-    var rewards = R.rewards || [];
+    var html = '<div class="rmap" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '"><i class="axis"></i>';
     for (var i = 1; i <= 50; i++) {
-      if ((i - 1) % 10 === 0) { zones.push({ y: y, z: (i - 1) / 10 + 1 }); y += ZH; }
-      var x = W / 2 + Math.sin((i - 1) * 0.95) * W * 0.27;
-      nodes.push({ i: i, x: x, y: y + ROW / 2, r: rewards[i - 1] || {} }); y += ROW;
+      var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1;
+      if ((i - 1) % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
+      var cls = i <= step ? 'done' : i === step + 1 ? 'cur' : '';
+      html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
+        (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i < 50 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
     }
-    var total = y + 20;
-    function pathD(ns) {
-      if (!ns.length) return '';
-      var d = 'M' + ns[0].x.toFixed(1) + ' ' + ns[0].y.toFixed(1);
-      for (var k = 1; k < ns.length; k++) { var a = ns[k - 1], b = ns[k], my = (a.y + b.y) / 2; d += ' C' + a.x.toFixed(1) + ' ' + my.toFixed(1) + ' ' + b.x.toFixed(1) + ' ' + my.toFixed(1) + ' ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1); }
-      return d;
-    }
-    var svg = '<svg class="path" viewBox="0 0 ' + W + ' ' + total + '" height="' + total + '"><path d="' + pathD(nodes) + '" stroke="#0d0428" stroke-width="22" fill="none" stroke-linecap="round"/>' +
-      '<path d="' + pathD(nodes) + '" stroke="#3a1a7a" stroke-width="14" fill="none" stroke-linecap="round"/>' +
-      '<path d="' + pathD(nodes.slice(0, Math.max(1, step))) + '" stroke="' + g.c1 + '" stroke-width="14" fill="none" stroke-linecap="round"/>' +
-      '<path d="' + pathD(nodes) + '" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 8" fill="none"/></svg>';
-    var html = zones.map(function (z) { return '<div class="zone" style="top:' + z.y + 'px"><span><em>ZONE ' + z.z + '</em>' + esc(zn[z.z - 1] || '') + '</span></div>'; }).join('');
-    html += nodes.map(function (n) {
-      var cls = n.i <= step ? 'done' : n.i === step + 1 ? 'cur' : '';
-      var side = n.x < W / 2 ? 'r' : 'l';
-      return '<div class="node ' + cls + '" style="left:' + n.x.toFixed(0) + 'px;top:' + n.y.toFixed(0) + 'px">' + (n.i <= step ? I.check.replace('#003318', '#fff') : n.i) +
-        '<span class="rw ' + side + '">' + rewardIcon(n.r) + '</span>' + (n.i === step + 1 ? '<span class="me ' + (side === 'r' ? 'l' : 'r') + '"><img src="' + ART.head + '" alt=""></span>' : '') + '</div>';
-    }).join('');
-    $('roadBody').innerHTML = head + '<div class="roadmap" style="height:' + total + 'px">' + svg + html + '</div>';
-    $('roadBody').querySelectorAll('.node svg').forEach(function (s) { if (s.closest('.rw')) return; s.style.width = '24px'; s.style.height = '24px'; });
+    $('roadBody').innerHTML = head + html + '</div>';
   }
   function scrollRoadToCurrent() {
-    var cur = document.querySelector('#roadBody .node.cur') || document.querySelector('#roadBody .node.done:last-of-type');
-    var v = $('v-road'); if (cur) v.scrollTop = Math.max(0, cur.offsetTop + cur.offsetParent.offsetTop - v.clientHeight * 0.42);
+    var cur = document.querySelector('#roadBody .rstep.cur') || document.querySelector('#roadBody .rstep.done:last-of-type');
+    var v = $('v-road'); if (cur) v.scrollTop += cur.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight * 0.4;
   }
 
   /* ---------------- render: shop ---------------- */
   var ITEMS = [
-    { n: 'Party Crown', r: 'common', p: 500, a: '<svg viewBox="0 0 40 40"><path d="M6 30 5 12l8 7 7-11 7 11 8-7-1 18z" fill="#ffd84a" stroke="#2a0e3f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="22" r="3.5" fill="#ff3dbb"/></svg>' },
-    { n: 'Star Shades', r: 'common', p: 500, a: '<svg viewBox="0 0 40 40"><path d="M11 10l2.6 5.4 5.9.8-4.3 4.1 1 5.9L11 23.4 5.8 26.2l1-5.9-4.3-4.1 5.9-.8zM29 10l2.6 5.4 5.9.8-4.3 4.1 1 5.9L29 23.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#ff3dbb" stroke="#2a0e3f" stroke-width="2"/><path d="M17 18h6" stroke="#2a0e3f" stroke-width="2.4"/></svg>' },
-    { n: 'Neon Mane', r: 'rare', p: 1500, a: '<svg viewBox="0 0 40 40"><g fill="#2ff3ff" stroke="#2a0e3f" stroke-width="2">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { var a = k * Math.PI / 4; return '<circle cx="' + (20 + 11 * Math.cos(a)).toFixed(1) + '" cy="' + (20 + 11 * Math.sin(a)).toFixed(1) + '" r="7"/>'; }).join('') + '</g><circle cx="20" cy="20" r="10" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="2"/></svg>' },
-    { n: 'Aviator Goggles', r: 'rare', p: 1500, a: '<svg viewBox="0 0 40 40"><path d="M3 20h34" stroke="#8a4a1c" stroke-width="4"/><circle cx="13" cy="20" r="8" fill="#2ff3ff" stroke="#2a0e3f" stroke-width="3"/><circle cx="27" cy="20" r="8" fill="#2ff3ff" stroke="#2a0e3f" stroke-width="3"/><path d="M9 17a5 5 0 0 1 4-3M23 17a5 5 0 0 1 4-3" stroke="#fff" stroke-width="2" fill="none"/></svg>' },
-    { n: 'Disco Cape', r: 'epic', p: 4000, a: '<svg viewBox="0 0 40 40"><path d="M12 6h16l6 28H6z" fill="#ff3dbb" stroke="#2a0e3f" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 6h10l4 28H11z" fill="#6b2bd9"/><circle cx="20" cy="9" r="3" fill="#ffd84a" stroke="#2a0e3f" stroke-width="1.6"/></svg>' },
-    { n: 'Golden Mane', r: 'leg', p: 300, gem: 1, a: '<svg viewBox="0 0 40 40"><g fill="#ffd84a" stroke="#8a5a00" stroke-width="2">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { var a = k * Math.PI / 4; return '<circle cx="' + (20 + 11 * Math.cos(a)).toFixed(1) + '" cy="' + (20 + 11 * Math.sin(a)).toFixed(1) + '" r="7"/>'; }).join('') + '</g><circle cx="20" cy="20" r="10" fill="#ffd9a0" stroke="#2a0e3f" stroke-width="2"/></svg>' }
+    { n: 'Party Crown', r: 'common', p: 500, a: IMG('crown') },
+    { n: 'Star Shades', r: 'common', p: 500, a: IMG('star') },
+    { n: 'Neon Mane', r: 'rare', p: 1500, a: IMG('flame') },
+    { n: 'Aviator Goggles', r: 'rare', p: 1500, a: IMG('bolt') },
+    { n: 'Disco Cape', r: 'epic', p: 4000, a: IMG('outfit') },
+    { n: 'Golden Mane', r: 'leg', p: 300, gem: 1, a: IMG('trophy') }
   ];
   function renderShop() {
     var gift = S.gift || {};
-    var h = '<div class="gift-card"><span class="gi">' + I.gift + '</span><div><b>Lion\'s Gift</b><span>' + (gift.ready ? 'A free chest from the King. Every 4 hours!' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
-      (gift.ready ? '<button class="btn press" id="shopGift">OPEN</button>' : '') + '</div>';
-    h += '<div class="sec-t">ROYAL WARDROBE <span class="soon">COMING SOON</span></div><div class="items">' + ITEMS.map(function (it) {
-      return '<button class="item press r-' + it.r + '" data-soon="1"><span class="rib">SOON</span><span class="ia">' + it.a + '</span><b>' + it.n + '</b><span class="price">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span></button>';
+    var h = '<div class="gift-card u-card"><span class="gi">' + I.gift + '</span><div><b class="u-txt u-h3">Lion\'s Gift</b><span class="u-small">' + (gift.ready ? 'A free chest from the King. Every 4 hours!' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
+      (gift.ready ? '<button class="btn press" id="shopGift">Open</button>' : '') + '</div>';
+    h += '<div class="sec-t u-txt u-h3">Royal wardrobe <span class="u-pill">Coming soon</span></div><div class="items">' + ITEMS.map(function (it) {
+      return '<button class="item u-card press r-' + it.r + '" data-soon="1"><span class="u-cost">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + it.r + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="sec-t">NO MORE BREAKS <span class="soon">COMING SOON</span></div><button class="noads press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b>Remove Ads</b><span>No more breaks between runs. Bonus rewards stay. Plus a 5th chest slot.</span></div><span class="btn" style="pointer-events:none;opacity:.6">$3.99</span></button>';
-    h += '<div class="sec-t">GEM PACKS <span class="soon">COMING SOON</span></div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
-      return '<button class="item press r-rare" data-soon="1"><span class="rib">SOON</span><span class="ia">' + I.gem + '</span><b>' + p[0] + ' gems</b><span class="price">' + p[1] + '</span></button>';
+    h += '<div class="sec-t u-txt u-h3">No more breaks <span class="u-pill">Coming soon</span></div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No more breaks between runs. Bonus rewards stay. Plus a 5th chest slot.</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    h += '<div class="sec-t u-txt u-h3">Gem packs <span class="u-pill">Coming soon</span></div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
+      return '<button class="item u-card press r-rare" data-soon="1"><span class="u-cost">' + p[1] + '</span><span class="ia">' + I.gem + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
     $('shopBody').innerHTML = h;
   }
@@ -420,13 +374,13 @@
     var c = S.crown || { level: 1, xpInLevel: 0, xpToNext: 50 }, st = S.streak || { n: 0, best: 0, freezes: 0 };
     var totalRuns = GAMES.reduce(function (a, g) { return a + runs(g.id); }, 0), steps = GAMES.reduce(function (a, g) { return a + (road(g.id).step || 0); }, 0);
     $('meSub').textContent = 'Guest · saved on this device';
-    var h = '<div class="prof"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3>Royal Guest</h3><p>Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
-      '<div class="rbar"><i style="width:' + Math.round(c.xpInLevel / c.xpToNext * 100) + '%"></i></div></div></div>';
-    h += '<div class="sec-t">STATS</div><div class="stats"><div><b>' + fmt(totalRuns) + '</b><span>RUNS</span></div><div><b>' + steps + '</b><span>ROAD STEPS</span></div><div><b>' + (st.best || 0) + '</b><span>BEST STREAK</span></div></div>';
-    h += '<div class="bests">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + (stat(g.id) || (unlocked(g.id) ? '—' : 'Crown ' + unlockAt(g.id))) + '</b></div>'; }).join('') + '</div>';
+    var h = '<div class="prof u-card"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3 class="u-txt u-h2">Royal Guest</h3><p class="u-small">Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
+      '<div class="rbar u-bar"><i style="width:' + Math.round(c.xpInLevel / c.xpToNext * 100) + '%"></i></div></div></div>';
+    h += '<div class="sec-t u-txt u-h3">Stats</div><div class="stats"><div><b>' + fmt(totalRuns) + '</b><span>Runs</span></div><div><b>' + steps + '</b><span>Road steps</span></div><div><b>' + (st.best || 0) + '</b><span>Best streak</span></div></div>';
+    h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + (stat(g.id) || (unlocked(g.id) ? '—' : 'Crown ' + unlockAt(g.id))) + '</b></div>'; }).join('') + '</div>';
     // streak
     var n = st.n || 0, got = st.today ? ((n - 1) % 7) + 1 : n % 7, next = st.today ? -1 : n % 7;
-    h += '<div class="sec-t" id="streakSec">STREAK</div><div class="streak-card"><div class="streak-top"><span class="fl">' + (n ? I.flame : I.flameOff) + '</span><div style="flex:1"><b>' + n + ' day streak</b><p>' +
+    h += '<div class="sec-t u-txt u-h3" id="streakSec">Streak</div><div class="streak-card u-panel"><div class="streak-top"><span class="fl">' + (n ? I.flame : I.flameOff) + '</span><div style="flex:1"><b class="u-txt u-h3">' + n + ' day streak</b><p>' +
       (st.today ? 'Today counts! Come back tomorrow.' : 'Finish 1 daily quest to keep it going.') + ' Freezes: ' + (st.freezes || 0) + '/2</p></div></div>';
     h += '<div class="week">' + STREAK_CAL.map(function (r, i) {
       var ic = r.chest ? chestSVG(r.chest) : r.gems ? I.gem : I.coin;
@@ -434,15 +388,15 @@
     }).join('') + '</div>';
     h += '<div style="display:flex;gap:10px;margin-top:12px">' + (st.repairable ? '<button class="btn green press" id="repairBtn" style="flex:1">' + I.adPlay + ' Repair streak</button>' : '') +
       '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze · 300</button></div>';
-    h += '<div class="cal" id="calSec"><div class="calhead"><button class="nav" id="prevM" aria-label="Previous month">‹</button><b id="monthLbl"></b><button class="nav" id="nextM" aria-label="Next month">›</button></div><div class="days" id="days"></div></div></div>';
+    h += '<div class="cal" id="calSec"><div class="calhead"><button class="nav u-btn purple s" id="prevM" aria-label="Previous month"><i class="chev l"></i></button><b class="u-txt u-h3" id="monthLbl"></b><button class="nav u-btn purple s" id="nextM" aria-label="Next month"><i class="chev"></i></button></div><div class="days" id="days"></div></div></div>';
     // settings
     var s = settings();
     function tog(k, ic, label, sub) { return '<button class="set" data-set="' + k + '"><span class="si">' + I[ic] + '</span><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="tog' + (s[k] ? ' on' : '') + '"></i></button>'; }
-    h += '<div class="sec-t" id="setSec">SETTINGS</div><div class="settings">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
+    h += '<div class="sec-t u-txt u-h3" id="setSec">SETTINGS</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
       tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>';
-    h += '<div class="sec-t">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
+    h += '<div class="sec-t u-txt u-h3">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
       '<button class="btn cyan press" data-dev="chest">Give Gold chest</button><button class="btn cyan press" data-dev="hour">Skip 1 hour</button>' +
-      '<button class="btn red press" data-dev="reset" style="grid-column:1/-1">' + I.trash + ' Reset all progress</button></div>';
+      '<button class="btn red press" data-dev="reset" style="grid-column:1/-1">Reset all progress</button></div>';
     h += '<p class="foot-note">' + esc(APP) + ' · progress ' + (S.mock ? 'MOCK (progression.js missing)' : 'v' + (S.version || NA.version)) + '</p>';
     $('meBody').innerHTML = h;
     renderCal();
@@ -460,7 +414,7 @@
       var k = calM.getFullYear() + '-' + pad(calM.getMonth() + 1) + '-' + pad(d), stars = daily[k] || 0;
       var cls = (k > tk ? ' future' : '') + (k === tk ? ' today' : '') + (sd[k] || stars ? ' done' : '');
       h += k > tk ? '<div class="day' + cls + '">' + d + '</div>' :
-        '<a class="day' + cls + '" href="slip-lines.html?daily=' + k + '" data-game="slip-lines">' + d + (stars ? '<small>' + '★'.repeat(stars) + '</small>' : '') + '</a>';
+        '<a class="day' + cls + '" href="slip-lines.html?daily=' + k + '" data-game="slip-lines">' + d + (stars ? '<small>' + I.star.repeat(stars) + '</small>' : '') + '</a>';
     }
     $('days').innerHTML = h;
   }
@@ -501,8 +455,12 @@
 
   /* ---------------- sheets / toasts ---------------- */
   function sheet(html, cls) {
-    var o = document.createElement('div'); o.className = 'ovl';
-    o.innerHTML = '<div class="sheet ' + (cls || '') + '">' + html + '</div>';
+    var o = document.createElement('div'); o.className = 'ovl u-scrim';
+    o.innerHTML = '<div class="sheet u-modal ' + (cls || '') + '">' + html + '</div>';
+    var m = o.firstChild, h3 = m.querySelector('h3'), oldx = m.querySelector('.x');
+    if (oldx) oldx.remove();
+    if (h3) { var rb = document.createElement('div'); rb.className = 'u-ribbon'; rb.textContent = h3.textContent; m.insertBefore(rb, m.firstChild); h3.remove(); }
+    var x = document.createElement('button'); x.className = 'u-x'; x.setAttribute('aria-label', 'Close'); x.setAttribute('data-close', ''); m.appendChild(x);
     document.body.appendChild(o); fillIcons(o);
     var close = function () { if (!o.parentNode) return; o.classList.add('out'); setTimeout(function () { o.remove(); }, 170); };
     o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('[data-close]')) close(); });
@@ -515,15 +473,15 @@
   }
   function lockedSheet(id) {
     var g = G[id]; hap('light');
-    sheet('<button class="x" data-close>×</button><div style="width:120px;height:160px;margin:0 auto 10px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.2)"><img src="' + g.thumb + '" style="width:100%;height:100%;object-fit:cover;filter:grayscale(.6)" alt=""></div>' +
+    sheet('<button class="x" data-close>×</button><div class="lk-th"><img src="' + g.thumb + '" alt=""><i>' + I.lock + '</i></div>' +
       '<h3>' + esc(g.title) + '</h3><p>' + esc(line('locked', { N: unlockAt(id) })) + '</p><div class="acts"><button class="btn press" data-close>OK!</button></div>');
   }
   function crownSheet() {
     var c = S.crown, nextG = GAMES.filter(function (g) { return !unlocked(g.id); }).sort(function (a, b) { return unlockAt(a.id) - unlockAt(b.id); })[0];
-    sheet('<button class="x" data-close>×</button><div class="lvl" style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:linear-gradient(180deg,#fff3a6,#ffb21a);color:#3a2200;font-family:var(--font-display);font-size:40px;box-shadow:0 6px 0 var(--gold-shadow)">' + c.level + '</div>' +
-      '<h3 style="margin-top:10px">Crown ' + c.level + '</h3><p>' + fmt(c.xpToNext - c.xpInLevel) + ' XP to Crown ' + (c.level + 1) + '. Every game, quest and chest gives XP.</p>' +
-      (nextG ? '<div class="unl"><img src="' + nextG.thumb + '" alt=""><div><small>UNLOCKS AT CROWN ' + unlockAt(nextG.id) + '</small><b>' + esc(nextG.title) + '</b></div></div>' : '') +
-      '<div class="acts"><button class="btn press" data-close>GOT IT</button></div>');
+    sheet('<button class="x" data-close>×</button><div class="lvl">' + I.crown + '<b class="u-txt">' + c.level + '</b></div>' +
+      '<h3>Crown ' + c.level + '</h3><p>' + fmt(c.xpToNext - c.xpInLevel) + ' XP to Crown ' + (c.level + 1) + '. Every game, quest and chest gives XP.</p>' +
+      (nextG ? '<div class="unl u-inset"><img src="' + nextG.thumb + '" alt=""><div><small class="u-small">Unlocks at Crown ' + unlockAt(nextG.id) + '</small><b class="u-txt u-h3">' + esc(nextG.title) + '</b></div></div>' : '') +
+      '<div class="acts"><button class="btn press" data-close>Got it</button></div>');
   }
 
   /* ---------------- coin flight ---------------- */
@@ -592,8 +550,8 @@
     var chain = Promise.resolve();
     for (var L = c0.level; L < c1.level; L++) (function (L) {
       chain = chain.then(function () {
-        disp.xp = toXp; var ring = $('xpRing');
-        ring.style.strokeDashoffset = 0; $('crownLvl').textContent = L; $('xpTxt').textContent = 'MAX';
+        disp.xp = toXp; var ring = $('xpFill');
+        ring.style.width = '100%'; $('crownLvl').textContent = L; $('xpTxt').textContent = 'MAX';
         return wait(650).then(function () {
           var full = 0; for (var k = 1; k <= L; k++) full += need(k);
           disp.xp = full; ring.style.transition = 'none'; paintTop(); void ring.offsetWidth; ring.style.transition = '';
@@ -606,11 +564,11 @@
   function crownUpModal(L, info) {
     hap('success'); sfx.fanfare(); confetti(50);
     var unl = GAMES.filter(function (g) { return unlockAt(g.id) === L; });
-    var rw = '<div class="rew"><div>' + I.coin + '+' + fmt(100 + 20 * L) + '</div>' + (L % 5 === 0 ? '<div>' + I.gem + '+10</div><div>' + chestSVG('gold') + 'Gold</div>' : '') + '</div>';
+    var rw = '<div class="rew"><div class="u-card">' + I.coin + '<b class="u-txt u-num">+' + fmt(100 + 20 * L) + '</b></div>' + (L % 5 === 0 ? '<div class="u-card">' + I.gem + '<b class="u-txt u-num">+10</b></div><div class="u-card">' + chestSVG('gold') + '<b class="u-txt u-num">Gold</b></div>' : '') + '</div>';
     return new Promise(function (res) {
-      var s = sheet('<div class="rays"></div><div class="cu-leo"><img src="' + ART.wow + '" alt=""></div><h3>CROWN UP!</h3><div class="lvl">' + L + '</div>' +
-        '<p>' + esc(line('levelUp')) + '</p>' + rw + unl.map(function (g) { return '<div class="unl"><img src="' + g.thumb + '" alt=""><div><small>NEW GAME UNLOCKED</small><b>' + esc(g.title) + '</b></div></div>'; }).join('') +
-        '<div class="acts"><button class="btn press" data-close>AWESOME!</button></div>', 'cu');
+      var s = sheet('<div class="rays"></div><div class="cu-leo"><img src="' + ART.wow + '" alt=""></div><h3>Crown up!</h3><div class="lvl">' + I.crown + '<b class="u-txt">' + L + '</b></div>' +
+        '<p>' + esc(line('levelUp')) + '</p>' + rw + unl.map(function (g) { return '<div class="unl u-inset"><img src="' + g.thumb + '" alt=""><div><small class="u-small">New game unlocked</small><b class="u-txt u-h3">' + esc(g.title) + '</b></div></div>'; }).join('') +
+        '<div class="acts"><button class="btn press u-shine" data-close>Awesome!</button></div>', 'cu');
       var mo = new MutationObserver(function () { if (!s.el.parentNode) { mo.disconnect(); res(); } });
       mo.observe(document.body, { childList: true });
     });
@@ -693,10 +651,10 @@
     if (c.status === 'ready' || (!TIER_MS[c.tier] && c.status !== 'unlocking')) { openFlow(i, c.tier); return; }
     var cost = Math.max(1, Math.ceil(c.msLeft / 6e5)), adsLeft = c.adsLeft == null ? 3 : c.adsLeft;
     var s = sheet('<button class="x" data-close>×</button><div class="big-ch">' + chestSVG(c.tier) + '</div><h3>' + TIER_NAME[c.tier] + ' Chest</h3>' +
-      '<p>' + (c.status === 'locked' ? 'Waiting in line. It starts when the chest ahead of it opens.' : 'Unlocking…') + '</p><div class="timer" id="shTimer">' + fmtClock(c.msLeft) + '</div>' +
-      '<p style="font-size:12.5px;color:var(--muted)">Inside: ' + TIER_LOOT[c.tier] + '</p><div class="acts">' +
-      (adsLeft > 0 ? '<button class="btn green press" id="adSkip">' + I.adPlay + ' WATCH AD · −1 HOUR <small style="font:800 11px var(--font-ui);opacity:.8">(' + adsLeft + ' left)</small></button>' : '') +
-      '<button class="btn cyan press" id="gemSkip"' + ((S.gems || 0) < cost ? ' disabled' : '') + '>OPEN NOW · ' + cost + ' ' + I.gem + '</button></div>');
+      '<p>' + (c.status === 'locked' ? 'Waiting in line. It starts when the chest ahead of it opens.' : 'Unlocking…') + '</p><div class="timer u-txt" id="shTimer">' + fmtClock(c.msLeft) + '</div>' +
+      '<p class="u-small">Inside: ' + TIER_LOOT[c.tier] + '</p><div class="acts">' +
+      (adsLeft > 0 ? '<button class="btn green press" id="adSkip">' + I.adPlay + ' Watch ad: -1 hour <small>(' + adsLeft + ' left)</small></button>' : '') +
+      '<button class="btn cyan press" id="gemSkip"' + ((S.gems || 0) < cost ? ' disabled' : '') + '>Open now ' + cost + ' ' + I.gem + '</button></div>');
     var adB = s.el.querySelector('#adSkip'), gemB = s.el.querySelector('#gemSkip');
     if (adB) adB.onclick = function () {
       hap('light'); s.close();
@@ -721,15 +679,15 @@
   function reveal(tier, res, opts) {
     theatreBusy = true; skipping = false;
     var o = document.createElement('div'); o.className = 'ovl co';
-    o.innerHTML = '<div class="tierlbl outl">' + TIER_NAME[tier] + ' Chest</div><div class="stagec"><div class="rays"></div><div class="flash"></div><div class="cbox drop">' + chestSVG(tier) + '</div></div>' +
-      '<div class="hint">Tap to open!</div><div class="spinbox" style="visibility:hidden"><div class="reel"><div class="strip"></div></div></div><div class="loot"></div><div class="acts"></div><div class="skip-note">TAP ANYWHERE TO SKIP</div>';
+    o.innerHTML = '<div class="tierlbl u-txt u-h1">' + TIER_NAME[tier] + ' Chest</div><div class="stagec"><div class="rays"></div><div class="flash"></div><div class="cbox drop">' + chestSVG(tier) + '</div></div>' +
+      '<div class="hint u-txt u-h2">Tap to open!</div><div class="spinbox" style="visibility:hidden"><div class="reel"><div class="strip"></div></div></div><div class="loot"></div><div class="acts"></div><div class="skip-note u-txt">Tap anywhere to skip</div>';
     document.body.appendChild(o);
     var box = o.querySelector('.cbox'), hint = o.querySelector('.hint'), reelBox = o.querySelector('.spinbox'), reel = o.querySelector('.reel'), strip = o.querySelector('.strip'), loot = o.querySelector('.loot'), acts = o.querySelector('.acts');
     var lucky = !!(res.spins && res.spins[0]);
-    var items = [{ ic: I.coin, v: '+' + fmt(res.coins), l: 'COINS' }];
-    if (res.gems) items.push({ ic: I.gem, v: '+' + res.gems, l: 'GEMS', rare: true });
+    var items = [{ ic: I.coin, v: '+' + fmt(res.coins), l: 'Coins' }];
+    if (res.gems) items.push({ ic: I.gem, v: '+' + res.gems, l: 'Gems', rare: true });
     if (res.xp) items.push({ ic: I.xp, v: '+' + res.xp, l: 'XP' });
-    if (res.cosmetic) items.push({ ic: '<svg viewBox="0 0 40 40"><path d="M6 30 5 12l8 7 7-11 7 11 8-7-1 18z" fill="#2ff3ff" stroke="#2a0e3f" stroke-width="2.4"/></svg>', v: 'NEW', l: 'OUTFIT', rare: true });
+    if (res.cosmetic) items.push({ ic: I.outfit, v: 'NEW', l: 'Outfit', rare: true });
     var phase = 0, done = false, finishRes;
     var finished = new Promise(function (r) { finishRes = r; });
     var seq = [];
@@ -755,7 +713,7 @@
     function showLoot(k) {
       if (k >= items.length) return summary();
       var it = items[k];
-      loot.insertAdjacentHTML('beforeend', '<div class="lt' + (it.rare ? ' rare' : '') + '">' + it.ic + '<b>' + it.v + '</b><small>' + it.l + '</small></div>');
+      loot.insertAdjacentHTML('beforeend', '<div class="lt u-card' + (it.rare ? ' rare' : '') + '">' + it.ic + '<b class="u-txt u-h3">' + it.v + '</b><small class="u-small">' + it.l + '</small></div>');
       sfx.pop(); hap('light');
       later(function () { showLoot(k + 1); }, it.rare ? 520 : 300);
     }
@@ -764,9 +722,9 @@
       hint.style.visibility = 'hidden'; box.classList.remove('drop', 'wob', 'shake'); box.classList.add('open');
       o.querySelector('.rays').classList.add('on'); reelBox.style.visibility = 'visible';
       strip.style.transition = 'none'; strip.style.transform = 'translateY(' + (-(reelRows.length - 1) * 48) + 'px)'; if (lucky) reel.classList.add('win');
-      if (loot.children.length < items.length) loot.innerHTML = items.map(function (it) { return '<div class="lt' + (it.rare ? ' rare' : '') + '" style="animation:none">' + it.ic + '<b>' + it.v + '</b><small>' + it.l + '</small></div>'; }).join('');
+      if (loot.children.length < items.length) loot.innerHTML = items.map(function (it) { return '<div class="lt u-card' + (it.rare ? ' rare' : '') + '" style="animation:none">' + it.ic + '<b class="u-txt u-h3">' + it.v + '</b><small class="u-small">' + it.l + '</small></div>'; }).join('');
       o.querySelector('.skip-note').style.display = 'none';
-      acts.innerHTML = '<button class="btn press" id="collect" style="min-width:150px">COLLECT</button>' + (opts.extra && !lucky ? '<button class="btn green press" id="spinAd">' + I.adPlay + ' +1 SPIN</button>' : '');
+      acts.innerHTML = '<button class="btn press u-shine" id="collect" style="min-width:150px">Collect</button>' + (opts.extra && !lucky ? '<button class="btn green press" id="spinAd">' + I.adPlay + ' +1 spin</button>' : '');
       acts.querySelector('#collect').onclick = collect;
       var sa = acts.querySelector('#spinAd');
       if (sa) sa.onclick = function () {
@@ -801,7 +759,7 @@
     var g = S.gift || {};
     if (!g.ready) { toast('Next Lion\'s Gift in ' + fmtLeft(g.msLeft || 0) + '.'); return; }
     var s = sheet('<button class="x" data-close>×</button><div class="big-ch">' + chestSVG('wooden') + '</div><h3>Lion\'s Gift</h3><p>' + esc(line('adOffer')) + '</p>' +
-      '<div class="acts"><button class="btn green press" id="gUp">' + I.adPlay + ' WATCH AD · SILVER CHEST</button><button class="btn press" id="gFree">OPEN WOODEN CHEST</button></div>');
+      '<div class="acts"><button class="btn green press" id="gUp">' + I.adPlay + ' Watch ad: silver chest</button><button class="btn press" id="gFree">Open wooden chest</button></div>');
     function run(tier, p) {
       s.close();
       Promise.resolve(p).then(function (res) {
@@ -818,7 +776,7 @@
   /* ---------------- developer helpers (ME tab) ---------------- */
   function devAction(k) {
     if (k === 'reset') {
-      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads and quests go back to zero on this device.</p><div class="acts"><button class="btn red press" id="doReset">RESET</button><button class="btn ghost press" data-close>Cancel</button></div>');
+      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads and quests go back to zero on this device.</p><div class="acts"><button class="btn red press" id="doReset">Reset</button><button class="btn ghost press" data-close>Cancel</button></div>');
       s.el.querySelector('#doReset').onclick = function () {
         try { NA.debug && NA.debug.reset(); } catch (e) {}
         ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
@@ -849,22 +807,32 @@
     var total = GAMES.reduce(function (a, g) { return a + runs(g.id); }, 0);
     return !legacy && !total && !((S.ads && S.ads.lifeRuns) || 0);
   }
-  function ftue() {
-    var f = document.createElement('div'); f.className = 'ftue';
+  function splash(first) {
+    var f = document.createElement('div'); f.className = 'ftue u-lattice';
+    var tip = (BRAND.say ? BRAND.say('idle') : '') || line(first ? 'ftue' : 'idle');
     f.innerHTML = '<img class="logo" src="' + ART.logo + '" alt="' + esc(APP) + '"><div class="fleo"><img src="' + (ART.point || ART.idle) + '" alt=""></div>' +
-      '<div class="bubble">' + esc(line('ftue')) + '</div><div class="load"><i></i></div><small>TAP TO START</small>';
-    var lg = f.querySelector('.logo'); lg.onerror = function () { var t = document.createElement('div'); t.className = 'logo-t'; t.textContent = APP; lg.replaceWith(t); };
+      '<div class="tip u-card">' + esc(first ? line('ftue') : tip) + '</div><div class="load u-bar"><i></i></div><small class="u-txt">' + (first ? 'Tap to start' : 'Loading') + '</small>';
+    var lg = f.querySelector('.logo'); lg.onerror = function () { var t = document.createElement('div'); t.className = 'logo-t u-txt'; t.textContent = APP; lg.replaceWith(t); };
     f.querySelector('.fleo img').onerror = function () { this.src = LEO_FALLBACK; };
     document.body.appendChild(f);
-    var gone = false;
+    var gone = false, ms = first ? 2600 : 1600;
+    f.querySelector('.load i').style.animationDuration = ms + 'ms';
     function go() {
-      if (gone) return; gone = true; lsSet('na_hub_seen', 1); hap('medium');
+      if (gone) return; gone = true;
+      if (!first) { f.classList.add('out'); setTimeout(function () { f.remove(); }, 260); return; }
+      lsSet('na_hub_seen', 1); hap('medium');
       var t = Date.now(), played = lsGet('na_hub_played', {}); played['slip-lines'] = t;
       lsSet('na_hub_played', played); lsSet('na_hub_last', { id: 'slip-lines', t: t });
       location.href = 'slip-lines.html';
     }
     f.addEventListener('pointerdown', function () { audio(); go(); });
-    setTimeout(go, 2600);
+    setTimeout(go, ms);
+  }
+  function wantSplash() {
+    if (/[?&]splash\b/.test(location.search)) return true;
+    if (/[?&]noftue\b/.test(location.search)) return false;
+    try { if (sessionStorage.getItem('na_splash')) return false; sessionStorage.setItem('na_splash', '1'); } catch (e) { return false; }
+    return true;
   }
 
   /* ---------------- input wiring ---------------- */
@@ -957,8 +925,8 @@
     });
     lsSet('na_hub_seen', 1);
   }
-  if (isFirstLaunch()) { paintTop(); renderHome(); ftue(); }
-  else arrive(true);
+  if (isFirstLaunch()) { paintTop(); renderHome(); splash(true); }
+  else { arrive(true); if (wantSplash()) splash(false); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(false); });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h === 'calendar') showTab('me', { scrollTo: 'calSec' }); else if (RENDER[h] && h !== curTab) showTab(h); });
   window.__hub = { theatre: theatre, collectPending: collectPending, showTab: showTab, reveal: reveal, renderAll: renderAll, state: function () { return S; } };

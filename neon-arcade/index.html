@@ -14,88 +14,81 @@
 <meta name="apple-mobile-web-app-title" content="">
 <link rel="preload" href="hub/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="hub/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="hub/hub.css">
 <script src="brand/brand.js"></script>
 <script src="progression.js"></script>
 <script src="hub/na-mock.js"></script>
+<script src="ui/ui.js"></script>
 </head>
 <body>
-<div id="app">
-  <div class="bg"></div>
-
-  <header class="topbar">
+<div id="app" class="u-lattice">
+  <header class="topbar u-topbar">
     <button class="crown-btn press" id="crownBtn" aria-label="Crown level">
-      <span class="crown-ring">
-        <svg viewBox="0 0 50 50"><circle class="trk" cx="25" cy="25" r="22" fill="none" stroke-width="5"/><circle class="bar" id="xpRing" cx="25" cy="25" r="22" fill="none" stroke-width="5" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg>
-        <span class="core"><i data-icon="crown"></i><b id="crownLvl">1</b></span>
-      </span>
-      <span class="crown-meta"><small>CROWN</small><span id="xpTxt">0/50</span></span>
+      <span class="crown-ic"><img class="ki" src="ui/kit/crown.webp" alt=""><b class="u-txt" id="crownLvl">1</b></span>
+      <span class="crown-meta"><span class="u-bar" id="xpBar"><i id="xpFill"></i></span><span class="u-txt xp-t" id="xpTxt">0/50</span></span>
     </button>
     <span class="spacer"></span>
-    <button class="pill press" id="coinPill" aria-label="Coins"><i class="ic" data-icon="coin"></i><span class="num" id="coinNum">0</span><span class="plus"><i>+</i></span></button>
-    <button class="pill gem press" id="gemPill" aria-label="Gems"><i class="ic" data-icon="gem"></i><span class="num" id="gemNum">0</span></button>
-    <button class="icon-btn press" id="gearBtn" aria-label="Settings" data-icon="gear"></button>
+    <button class="u-chip press" id="coinPill" aria-label="Coins"><img class="ki ic" src="ui/kit/coin.webp" alt=""><span class="num u-txt u-num" id="coinNum">0</span><i class="u-plus"></i></button>
+    <button class="u-chip press" id="gemPill" aria-label="Gems"><img class="ki ic" src="ui/kit/gem.webp" alt=""><span class="num u-txt u-num" id="gemNum">0</span><i class="u-plus"></i></button>
+    <button class="gear press" id="gearBtn" aria-label="Settings"><img class="ki" src="ui/kit/gear.webp" alt=""></button>
   </header>
 
   <main class="views">
-    <!-- PLAY (home) -->
     <section class="view" id="v-play" data-view="play">
       <div class="stage" id="stage">
-        <div class="bubble hide" id="bubble"></div>
+        <div class="venue" id="venue"><img id="venueImg" alt=""></div>
         <div class="rail l">
-          <button class="rb press" id="streakRb" aria-label="Streak"><span class="disc" data-icon="flame"></span><span class="lab" id="streakLab">0 days</span></button>
-          <button class="rb press" id="dailyRb" aria-label="Daily puzzle"><span class="disc" data-icon="calendar"></span><span class="lab">Daily</span></button>
+          <button class="rb press" id="streakRb" aria-label="Streak"><span class="disc" data-icon="flame"></span><span class="lab u-txt" id="streakLab">0 days</span></button>
+          <button class="rb press" id="dailyRb" aria-label="Daily puzzle"><span class="disc" data-icon="calendar"></span><span class="lab u-txt">Daily</span></button>
         </div>
         <div class="rail r">
-          <button class="rb press" id="giftRb" aria-label="Lion's Gift"><span class="disc" data-icon="gift"></span><span class="lab" id="giftLab">Gift</span></button>
+          <button class="rb press" id="giftRb" aria-label="Lion's Gift"><span class="disc" data-icon="gift"></span><span class="lab u-txt" id="giftLab">Gift</span></button>
           <button class="rb press" id="meterRb" aria-label="Chest meter"><span class="disc" data-icon="chestSmall"></span><span class="meter" id="meter"><i></i><i></i><i></i></span></button>
         </div>
-        <div class="podium"></div>
         <button class="leo-wrap" id="leoBtn" aria-label="King Leo"><div class="leo" id="leo"><img id="leoImg" alt=""></div></button>
+        <div class="bubble hide" id="bubble"></div>
+        <div class="vname u-txt" id="vname"></div>
       </div>
 
-      <div class="hero" id="hero"></div>
+      <div class="hero u-card" id="hero"></div>
 
-      <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.2-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="#3a2200"/></svg><span class="lbl">PLAY</span><small id="playSub"></small></button>
+      <button class="play u-btn xl u-shine" id="playBtn" aria-label="Play"><span class="lbl">PLAY</span></button>
 
-      <div class="qhead"><span>DAILY QUESTS <b id="qCount">0/3</b></span><span id="qReset"></span></div>
+      <div class="qhead"><span class="u-txt u-h3">Daily quests <b id="qCount">0/3</b></span><span class="u-txt rst" id="qReset"></span></div>
       <div class="quests" id="quests"></div>
       <div class="chests" id="chests"></div>
     </section>
 
-    <!-- GAMES -->
     <section class="view scroll" id="v-games" data-view="games">
-      <div class="vh"><h2>Games</h2><p id="gamesSub"></p></div>
-      <a class="daily press" id="dailyCard" href="#"></a>
+      <div class="vh"><h2 class="u-txt u-h1">Games</h2><p class="u-small" id="gamesSub"></p></div>
+      <a class="daily u-card press" id="dailyCard" href="#"></a>
       <div class="grid" id="grid"></div>
     </section>
 
-    <!-- ROAD -->
     <section class="view scroll" id="v-road" data-view="road">
-      <div class="vh"><h2>Roads</h2><p>One road per game</p></div>
+      <div class="vh"><h2 class="u-txt u-h1">Roads</h2><p class="u-small">One road per game</p></div>
       <div class="road-tabs" id="roadTabs"></div>
       <div id="roadBody"></div>
     </section>
 
-    <!-- SHOP -->
     <section class="view scroll" id="v-shop" data-view="shop">
-      <div class="vh"><h2>Shop</h2><p id="shopSub">Royal outfitter</p></div>
+      <div class="vh"><h2 class="u-txt u-h1">Shop</h2><p class="u-small" id="shopSub">Royal outfitter</p></div>
       <div id="shopBody"></div>
     </section>
 
-    <!-- ME -->
     <section class="view scroll" id="v-me" data-view="me">
-      <div class="vh"><h2>Me</h2><p id="meSub"></p></div>
+      <div class="vh"><h2 class="u-txt u-h1">Me</h2><p class="u-small" id="meSub"></p></div>
       <div id="meBody"></div>
     </section>
   </main>
 
-  <nav class="tabbar" id="tabbar">
-    <button class="tab" data-tab="shop"><span data-icon="shop"></span>SHOP</button>
-    <button class="tab" data-tab="games"><span data-icon="games"></span>GAMES<i class="dot" id="gamesDot" hidden></i></button>
-    <button class="tab mid" data-tab="play"><span class="orb" data-icon="playTab"></span>PLAY</button>
-    <button class="tab" data-tab="road"><span data-icon="road"></span>ROAD</button>
-    <button class="tab" data-tab="me"><span data-icon="me"></span>ME</button>
+  <nav class="tabbar u-nav" id="tabbar">
+    <button class="tab u-tab" data-tab="shop"><img class="ki" src="ui/kit/tab-shop.webp" alt=""><span class="lb">Shop</span></button>
+    <button class="tab u-tab" data-tab="games"><img class="ki" src="ui/kit/tab-games.webp" alt=""><span class="lb">Games</span><i class="u-badge dot" id="gamesDot" hidden>!</i></button>
+    <button class="tab u-tab" data-tab="play"><img class="ki" src="ui/kit/crown.webp" alt=""><span class="lb">Home</span></button>
+    <button class="tab u-tab" data-tab="road"><img class="ki" src="ui/kit/tab-road.webp" alt=""><span class="lb">Road</span></button>
+    <button class="tab u-tab" data-tab="me"><img class="ki" src="ui/kit/tab-me.webp" alt=""><span class="lb">Me</span></button>
   </nav>
 </div>
 <div id="fx"></div>
