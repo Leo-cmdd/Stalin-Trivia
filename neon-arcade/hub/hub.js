@@ -376,14 +376,14 @@
       var cls = n.i <= step ? 'done' : n.i === step + 1 ? 'cur' : '';
       var side = n.x < W / 2 ? 'r' : 'l';
       return '<div class="node ' + cls + '" style="left:' + n.x.toFixed(0) + 'px;top:' + n.y.toFixed(0) + 'px">' + (n.i <= step ? I.check.replace('#003318', '#fff') : n.i) +
-        '<span class="rw ' + side + '">' + rewardIcon(n.r) + '</span>' + (n.i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div>';
+        '<span class="rw ' + side + '">' + rewardIcon(n.r) + '</span>' + (n.i === step + 1 ? '<span class="me ' + (side === 'r' ? 'l' : 'r') + '"><img src="' + ART.head + '" alt=""></span>' : '') + '</div>';
     }).join('');
     $('roadBody').innerHTML = head + '<div class="roadmap" style="height:' + total + 'px">' + svg + html + '</div>';
     $('roadBody').querySelectorAll('.node svg').forEach(function (s) { if (s.closest('.rw')) return; s.style.width = '24px'; s.style.height = '24px'; });
   }
   function scrollRoadToCurrent() {
     var cur = document.querySelector('#roadBody .node.cur') || document.querySelector('#roadBody .node.done:last-of-type');
-    var v = $('v-road'); if (cur) v.scrollTop = Math.max(0, cur.offsetTop + cur.offsetParent.offsetTop - v.clientHeight / 2);
+    var v = $('v-road'); if (cur) v.scrollTop = Math.max(0, cur.offsetTop + cur.offsetParent.offsetTop - v.clientHeight * 0.42);
   }
 
   /* ---------------- render: shop ---------------- */

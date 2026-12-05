@@ -90,15 +90,14 @@
     let arr = null;
     try {
       const B = window.BRAND && window.BRAND.lines;
-      if (B) {
-        const map = { enter: ['enter', 'greet', 'daily'], win: ['win'], fail: ['fail', 'lose'], hint: ['hint', 'ad'], idle: ['idle'], motion: ['motion'], party: ['party', 'win'] }[kind] || [kind];
-        for (const k of map) if (Array.isArray(B[k]) && B[k].length) { arr = B[k]; break; }
-      }
+      const k = { win: 'win', party: 'win', fail: 'lose' }[kind];
+      if (B && k && Array.isArray(B[k]) && B[k].length) arr = B[k].concat(LINES[kind]);
     } catch (e) { arr = null; }
-    if (kind === 'motion' || kind === 'hint' || kind === 'idle' || kind === 'enter' || kind === 'fail') arr = arr && kind !== 'motion' && kind !== 'enter' && kind !== 'fail' ? arr : LINES[kind];
     arr = arr || LINES[kind] || LINES.win;
     const x = arr[Math.floor(Math.random() * arr.length)];
-    return typeof x === 'string' ? x : (x && (x.text || x.line)) || '';
+    const t = typeof x === 'string' ? x : (x && (x.text || x.line)) || '';
+    const B = window.BRAND || {};
+    return t.replace(/\{APP\}/g, B.APP_NAME || 'Roarcade').replace(/\{MASCOT\}/g, B.MASCOT_NAME || 'King Leo');
   }
   const leoMissing = {};
   function leoSrc(pose) { return leoMissing[pose] ? PH.art.leoFallback(pose) : 'brand/leo-' + pose + '.svg'; }

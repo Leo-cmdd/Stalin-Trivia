@@ -196,14 +196,13 @@
   M.codeLock = function (ctx, p) {
     const A = ctx.P;
     const code = p.code;
-    let cover = null, coverGone = false, posterRot = 0;
+    let cover = null, coverGone = false;
     const big = (txt, rot) => PH.art.svg(150, 90, `<g transform="rotate(${rot || 0} 75 45)"><text x="75" y="66" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="60" fill="#ff3dbb" stroke="#2b2350" stroke-width="3" letter-spacing="4">${txt}</text></g>`);
     let poster = null;
     const extra = {};
     if (p.clue === 'curtain' || p.clue === 'plain') {
       const wallArt = ctx.add(PH.art.svg(170, 120, '<rect x="4" y="4" width="162" height="112" rx="10" fill="#fff6e8" stroke="#8a4a24" stroke-width="6" opacity=".95"/>'), 120, 175, 170, 120, 'deco');
       poster = ctx.add(big(code, p.upside ? 180 : 0), 120, 175, 150, 90, 'deco');
-      if (p.upside) posterRot = 180;
       wallArt.dataset.ph = 'codeArt';
       if (p.clue === 'curtain') {
         cover = ctx.add(A.curtain(), 120, 185, 176, 214, 'cover');
@@ -220,17 +219,15 @@
         ctx.add(A.frame('<rect x="10" y="10" width="160" height="40" rx="6" fill="#6b2bd9"/><circle cx="40" cy="30" r="10" fill="#ffd84a"/><circle cx="140" cy="30" r="10" fill="#2ff3ff"/>', 180, 200), 120, 180, 180, 200, 'deco');
         poster = ctx.add(big(code, 180), 120, 200, 150, 90, 'deco');
         poster.dataset.ph = 'poster';
-        posterRot = 180;
         ctx.add(A.lamp(), 290, 180, 50, 100, 'deco');
       }
-      ctx.rotateButton((src, f) => {
-        if (src === 'button') {
-          posterRot = posterRot ? 0 : 180;
-          const r = posterRot ? 0 : 180; // the poster swings round
-          poster.style.transition = 'transform .6s';
-          poster.style.transform = `rotate(${r === 0 ? 0 : 180}deg)`;
-          ctx.sfx('whoosh');
-        }
+      let turned = false;
+      ctx.rotateButton((src) => {
+        if (src !== 'button') return; // a real flip needs no help: the player reads it upside down
+        turned = !turned;
+        poster.style.transition = 'transform .6s';
+        poster.style.transform = turned ? 'rotate(180deg)' : '';
+        ctx.sfx('whoosh');
       });
     }
     if (p.clue === 'count') {

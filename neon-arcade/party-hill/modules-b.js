@@ -634,7 +634,7 @@
     const spots = p.spots; // [[x,y,size,coverIdx|null]]
     const crowns = spots.map(([x, y, s], i) => { const el = ctx.add(A.crown(['#ffd84a', '#ffe680'][i % 2]), x, y, s, s * 0.73, 'crownHidden'); el.dataset.ph = 'crown' + i; return el; });
     const covers = (p.covers || []).map(([x, y, c], i) => { const el = ctx.add(A.cushion(c || '#ff3dbb'), x, y, 100, 56, 'cover'); el.dataset.ph = 'cushion' + i; ctx.drag(el, { bounds: [20, 60, 340, 470] }); return el; });
-    const tray = spots.map((_, i) => ctx.add(PH.art.svg(30, 22, PH.art.P.crown('#5a4b9c').replace(/<svg[^>]*>|<\/svg>/g, '').replace(/viewBox[^"]*"/, '')), 150 - (spots.length - 1) * 17 + i * 34, 470, 28, 20, 'trayCrown'));
+    const tray = spots.map((_, i) => ctx.add(A.crown('#5a4b9c'), 150 - (spots.length - 1) * 17 + i * 34, 470, 28, 20, 'trayCrown'));
     let found = 0, finished = false;
     crowns.forEach((el) => ctx.tap(el, () => {
       if (el._found || finished) return;
