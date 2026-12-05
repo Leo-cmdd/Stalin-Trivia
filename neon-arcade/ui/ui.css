@@ -182,7 +182,7 @@ html body .lobby-pill .ki { width: 22px; height: 22px; }
 html body .ib, html body .iconBtn, html body #pauseBtn.u-ib, .u-ib { position: relative; width: 46px; height: 46px; min-width: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; cursor: pointer; color: #fff;
   border: 3px solid var(--plum); background: linear-gradient(180deg, #b98aff, #8a4bf0 50%, #6b2bd9); box-shadow: 0 4px 0 #3a1580, 0 4px 0 3px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .5); font-family: var(--font-display); }
 html body .ib:active, html body .iconBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a1580, 0 1px 0 3px var(--plum); }
-html body .ib svg, html body .iconBtn svg { display: none; }
+html body .ib svg, html body .iconBtn svg { display: block; width: 24px; height: 24px; color: #fff; filter: drop-shadow(0 2px 0 #2a0e3f); }
 html body .ib .ki, html body .iconBtn .ki { width: 26px; height: 26px; }
 .u-glyph-pause { display: block; width: 18px; height: 20px; background: linear-gradient(90deg, #fff 0 36%, transparent 36% 64%, #fff 64%); border-radius: 2px; filter: drop-shadow(0 0 0 var(--plum)); box-shadow: 0 0 0 2px var(--plum); }
 .u-glyph-restart { display: block; width: 20px; height: 20px; border: 4px solid #fff; border-right-color: transparent; border-radius: 50%; box-shadow: 0 0 0 2px var(--plum); }
@@ -192,3 +192,19 @@ html body .ib .ki, html body .iconBtn .ki { width: 26px; height: 26px; }
 .u-heart.off { background: #4a2a80; opacity: .7; }
 
 @media (prefers-reduced-motion: reduce) { .u-shine::after { display: none; } .u-modal, html body .overlay .card { animation: none; } }
+
+/* numbered how-to badges + inline kit glyphs in text */
+html body .overlay .card .how i.u-num, html body .overlay .card .rules .ic.u-num { font: 400 20px var(--font-display); color: #fff; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; font-style: normal;
+  background: radial-gradient(circle at 35% 30%, #fff08a, #ffd84a 55%, #e39a12); box-shadow: 0 3px 0 var(--gold-deep), 0 0 0 3px var(--plum); }
+.u-g { width: 1.15em; height: 1.15em; vertical-align: -.25em; display: inline-block; }
+html body .overlay .card .stars .u-g { width: 56px; height: 56px; }
+html body .lvl { border: 3px solid var(--plum); border-radius: 14px; background: linear-gradient(180deg, #8a4bf0, #6b2bd9 60%, #5a22b8); box-shadow: 0 4px 0 #3a1580, 0 4px 0 3px var(--plum); color: #fff; -webkit-text-stroke: 3px var(--plum); paint-order: stroke fill; }
+html body .lvl.sp { background: linear-gradient(180deg, #ff8fd8, #ff3dbb 60%, #d61f95); }
+html body .lvl.cur { background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); box-shadow: 0 4px 0 var(--gold-deep), 0 4px 0 3px var(--plum); }
+html body .lvl:disabled { opacity: .55; filter: grayscale(.4); }
+html body .lvlname { font-family: var(--font-display); font-size: 14px; color: var(--gold); text-transform: none; }
+html body .overlay .card .btn.ghost { border: 3px solid var(--plum); opacity: 1; }
+html body .overlay .card .btn.alt, html body .overlay .card .btn.cyan { background: linear-gradient(180deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%) !important; box-shadow: 0 5px 0 var(--deep), 0 5px 0 3px var(--plum) !important; color: #fff !important; }
+html body .overlay .card .btn.ad { background: linear-gradient(180deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%) !important; }
+html body .overlay .card .btn.ghost { background: linear-gradient(180deg, #b98aff, #8a4bf0 45%, #6b2bd9) !important; box-shadow: 0 5px 0 #3a1580, 0 5px 0 3px var(--plum) !important; }
+html body .overlay .card .btn.ad { flex-direction: column; gap: 2px; }

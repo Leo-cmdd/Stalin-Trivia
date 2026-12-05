@@ -78,7 +78,7 @@
     const seq = p.seq;
     const clueEls = [];
     if (p.clue === 'laundry') {
-      ctx.add(PH.art.svg(360, 120, '<path d="M14 30 Q180 80 346 30" stroke="#2b2350" stroke-width="3" fill="none"/><rect x="6" y="10" width="10" height="110" fill="#8a4a24"/><rect x="344" y="10" width="10" height="110" fill="#8a4a24"/>'), 180, 110, 360, 120, 'deco');
+      ctx.add(PH.art.svg(360, 120, '<path d="M14 30 Q180 80 346 30" stroke="#2b2350" stroke-width="3" fill="none"/>'), 180, 110, 360, 120, 'deco');
       const xs = seq.map((_, i) => 60 + i * (240 / (seq.length - 1)));
       seq.forEach((c, i) => {
         const y = 88 + Math.sin((xs[i] - 14) / 332 * Math.PI) * 26;

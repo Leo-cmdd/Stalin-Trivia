@@ -680,8 +680,8 @@
   }
   function reveal(tier, res, opts) {
     theatreBusy = true; skipping = false;
-    var o = document.createElement('div'); o.className = 'ovl co';
-    o.innerHTML = '<div class="tierlbl u-txt u-h1">' + TIER_NAME[tier] + ' Chest</div><div class="stagec"><div class="rays"></div><div class="flash"></div><div class="cbox drop">' + chestSVG(tier) + '</div></div>' +
+    var o = document.createElement('div'); o.className = 'ovl u-scrim co';
+    o.innerHTML = '<div class="tierlbl u-ribbon">' + TIER_NAME[tier] + ' Chest</div><div class="stagec"><div class="rays"></div><div class="flash"></div><div class="cbox drop">' + chestSVG(tier) + '</div></div>' +
       '<div class="hint u-txt u-h2">Tap to open!</div><div class="spinbox" style="visibility:hidden"><div class="reel"><div class="strip"></div></div></div><div class="loot"></div><div class="acts"></div><div class="skip-note u-txt">Tap anywhere to skip</div>';
     document.body.appendChild(o);
     var box = o.querySelector('.cbox'), hint = o.querySelector('.hint'), reelBox = o.querySelector('.spinbox'), reel = o.querySelector('.reel'), strip = o.querySelector('.strip'), loot = o.querySelector('.loot'), acts = o.querySelector('.acts');
@@ -931,5 +931,5 @@
   else { arrive(true); if (wantSplash()) splash(false); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(false); });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h === 'calendar') showTab('me', { scrollTo: 'calSec' }); else if (RENDER[h] && h !== curTab) showTab(h); });
-  window.__hub = { theatre: theatre, collectPending: collectPending, showTab: showTab, reveal: reveal, renderAll: renderAll, state: function () { return S; } };
+  window.__hub = { crownUp: crownUpModal, theatre: theatre, collectPending: collectPending, showTab: showTab, reveal: reveal, renderAll: renderAll, state: function () { return S; } };
 })();

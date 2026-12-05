@@ -31,7 +31,7 @@
     const scroll = document.getElementById('mapScroll');
     const { prog, floors, districts } = o;
     const total = floors.reduce((a, f) => a + (prog.stars[f.n] || 0), 0);
-    document.getElementById('mapStars').innerHTML = PH.art.icon('star', 22) + `<b>${total}</b><small>/${floors.length * 3}</small>`;
+    document.getElementById('mapStars').innerHTML = '<img class="ki" src="ui/kit/star.webp" width="26" height="26" alt="">' + `<b>${total}</b><small>/${floors.length * 3}</small>`;
     const W = Math.min(inner.clientWidth || 390, 480);
     let html = '<div class="summit" style="background-image:url(party-hill/bg/tower-map.webp)"><img class="summitLeo" alt="" src="brand/leo-happy.webp" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'happy\')"></div>';
     const ds = districts.slice().reverse();

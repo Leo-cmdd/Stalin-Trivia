@@ -107,7 +107,7 @@
   .knob { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c9fdff, #2ff3ff 45%, #0a6a8a); box-shadow: 0 0 14px rgba(47, 243, 255, .8); }
   #steerGhost { position: absolute; left: 40px; width: 160px; height: 44px; bottom: calc(var(--sab) + 88px); opacity: 0; transition: opacity .4s; }
   #steerGhost.show { opacity: .45; }
-  #steerGhost span { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font: 900 10px Rubik, sans-serif; letter-spacing: 3px; color: var(--cyan); }
+  #steerGhost span { position: absolute; left: 0; right: 0; top: 46px; text-align: center; font: 900 10px Rubik, sans-serif; letter-spacing: 0; color: #ffd84a; }
   #steerGhost .knob { animation: ghostSlide 2.2s ease-in-out infinite; }
   @keyframes ghostSlide { 0%, 100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
   #steerLive { position: absolute; width: 160px; height: 44px; display: none; }
@@ -154,7 +154,7 @@
     font-family: 'Lilita One', Rubik, sans-serif; font-size: 36px; line-height: 1.05; letter-spacing: 1px;
     color: #fff; text-shadow: 0 4px 0 #1a0630, 0 0 24px rgba(255, 61, 187, .9); opacity: 0;
   }
-  #banner small { display: block; font-family: Rubik, sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 2px; color: var(--cyan); text-shadow: 0 0 10px rgba(47, 243, 255, .9); margin-top: 6px; }
+  #banner small { display: block; font-family: Rubik, sans-serif; font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #ffd84a; text-shadow: 0 2px 0 #2a0e3f; margin-top: 6px; }
   #banner.show { animation: bannerIn 1.8s ease forwards; }
   @keyframes bannerIn { 0% { opacity: 0; transform: scale(.6); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
   #callout {
@@ -168,7 +168,7 @@
   @keyframes callIn { 0% { opacity: 0; transform: translate(-50%, -10px) scale(.8); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 16% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
   #tut { position: absolute; left: 0; right: 0; top: 40%; text-align: center; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #tut.show { opacity: 1; }
-  #tutText { display: inline-block; padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .88); border: 2px solid var(--cyan); box-shadow: 0 0 14px rgba(47, 243, 255, .45); font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; line-height: 1.15; color: #fff; max-width: 88%; }
+  #tutText { display: inline-block; padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .88); border: 3px solid #ffd84a; box-shadow: 0 4px 0 #2a0e3f; font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; line-height: 1.15; color: #fff; max-width: 88%; }
   #tutText small { display: block; font-family: Rubik, sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 3px; }
   #tutArrow { position: absolute; width: 0; height: 0; display: none; font-size: 40px; line-height: 1; }
   #tutArrow.show { display: block; animation: handPulse .8s ease-in-out infinite; }
@@ -194,7 +194,7 @@
   }
   .logo span { background: linear-gradient(180deg, #fff3c4 5%, #ff7ad9 50%, #ff2d95 100%); -webkit-background-clip: text; background-clip: text; }
   .tag { margin: 8px 0 12px; color: var(--muted); font-weight: 500; font-size: 13.5px; line-height: 1.35; }
-  .lvlname { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: var(--cyan); margin: 2px 0 5px; text-align: left; display: flex; justify-content: space-between; }
+  .lvlname { font-size: 11px; font-weight: 900; letter-spacing: 0; color: #ffd84a; margin: 2px 0 5px; text-align: left; display: flex; justify-content: space-between; }
   .lvlname em { font-style: normal; color: var(--gold); }
   .zoneRow { margin-bottom: 7px; }
   .zoneRow.locked .lvlname { color: var(--muted); }
@@ -202,7 +202,7 @@
   .lvl { position: relative; min-height: 48px; padding: 5px 0 4px; border-radius: 11px; border: 2px solid rgba(255, 61, 187, .55); background: rgba(5, 2, 15, .6); color: #fff; cursor: pointer; font-family: 'Lilita One', Rubik, sans-serif; font-size: 19px; line-height: 1.05; }
   .lvl.sp { border-color: rgba(255, 216, 74, .7); }
   .lvl .st { display: block; font: 900 9px Rubik, sans-serif; letter-spacing: 1px; color: var(--gold); margin-top: 2px; min-height: 10px; }
-  .lvl.cur { border-color: var(--cyan); box-shadow: 0 0 12px rgba(47, 243, 255, .6); background: rgba(47, 243, 255, .12); }
+  .lvl.cur { border-color: #ffd84a; box-shadow: 0 0 12px rgba(255, 216, 74, .6); background: rgba(255, 216, 74, .18); }
   .lvl:disabled { opacity: .3; cursor: default; }
   #secScroll { max-height: 46vh; overflow-y: auto; margin: 4px -4px 12px; padding: 0 4px; touch-action: pan-y; }
   .stars { font-size: 42px; letter-spacing: 6px; margin: 4px 0 2px; line-height: 1; }
@@ -212,7 +212,7 @@
   .stars .off { color: rgba(255, 255, 255, .15); }
   .why { font-size: 12.5px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 4px; text-align: left; display: inline-block; }
   .why b { color: var(--gold); }
-  .intro-num { font-size: 12px; font-weight: 900; letter-spacing: 3px; color: var(--cyan); }
+  .intro-num { font-size: 12px; font-weight: 900; letter-spacing: 0; color: #ffd84a; }
   .intro-name { font-family: 'Lilita One', Rubik, sans-serif; font-size: 36px; line-height: 1; margin: 6px 0 8px; background: linear-gradient(180deg, #fff3c4 5%, #ff7ad9 55%, #ff2d95 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .newchip { display: inline-block; margin-bottom: 8px; padding: 3px 9px; border-radius: 8px; background: rgba(255, 216, 74, .15); border: 1px solid var(--gold); color: var(--gold); font: 900 11px Rubik, sans-serif; letter-spacing: 1px; }
   .rules { text-align: left; list-style: none; display: grid; gap: 8px; margin: 6px 0 14px; font-size: 13px; line-height: 1.33; }
@@ -242,15 +242,16 @@
   .bonus div { display: flex; justify-content: space-between; } .bonus b { color: #fff; }
   .reward { margin: 6px 0 4px; font: 900 15px Rubik, sans-serif; color: var(--gold); min-height: 18px; }
   .opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; text-align: left; }
-  .opt > span { font-size: 12.5px; font-weight: 900; letter-spacing: .5px; color: #fff; flex: 0 0 34%; }
+  .opt > span { font: 400 15px 'Lilita One', sans-serif; letter-spacing: 0; color: #fff; flex: 0 0 34%; }
   .opt > span small { display: block; font-weight: 500; color: var(--muted); font-size: 10.5px; letter-spacing: 0; }
   .seg { display: flex; gap: 5px; flex: 1; }
-  .seg button { flex: 1; min-height: 44px; padding: 6px 2px; border-radius: 10px; border: 2px solid rgba(47, 243, 255, .35); background: rgba(5, 2, 15, .6); color: var(--muted); font: 900 12px Rubik, sans-serif; cursor: pointer; }
-  .seg button.on { color: #00262a; background: linear-gradient(#a8fbff, #2fd4ff); border-color: #a8fbff; }
+  .seg button { flex: 1; min-height: 44px; padding: 6px 2px; border-radius: 10px; border: 3px solid #2a0e3f; background: #2c0f5c; box-shadow: inset 0 3px 0 rgba(0,0,0,.38); color: #cbb6ff; font: 400 14px 'Lilita One', sans-serif; cursor: pointer; }
+  .seg button.on { color: #fff; -webkit-text-stroke: 3px #2a0e3f; paint-order: stroke fill; background: linear-gradient(#fff08a, #ffd84a 55%, #ffb21a); box-shadow: 0 3px 0 #b86a00, 0 3px 0 3px #2a0e3f; }
   #adOv { z-index: 50; background: #000; flex-direction: column; color: #fff; font: 900 18px Rubik, sans-serif; letter-spacing: 2px; }
   #adOv small { margin-top: 8px; color: #888; font-size: 12px; }
   @media (max-height: 700px) { .logo { font-size: 40px; } .card { padding: 14px 12px; } #secScroll { max-height: 40vh; } }
 </style>
+<link rel="stylesheet" href="ui/ui.css">
 </head>
 <body>
 <div id="app">
@@ -314,7 +315,7 @@
       <div class="tag" id="introGoal" style="margin-top:0"></div>
       <ul class="rules" id="introRules"></ul>
       <button class="btn" id="goBtn">GO!</button>
-      <button class="btn ad" id="supplyBtn">▶ SUPPLY DROP<small>Watch an ad: start with a Shield + 120 ammo</small></button>
+      <button class="btn ad" id="supplyBtn">SUPPLY DROP<small>Watch an ad: start with a Shield + 120 ammo</small></button>
     </div>
   </div>
 
@@ -335,7 +336,7 @@
     <div class="card">
       <div class="hd" id="downTitle" style="color:var(--warn)">JET DOWN!</div>
       <div class="tag" id="downTag">Armor gone.</div>
-      <button class="btn ad" id="reviveBtn">▶ REVIVE HERE<small>Full armor, 50% charge, +30 ammo</small></button>
+      <button class="btn ad" id="reviveBtn">REVIVE HERE<small>Full armor, 50% charge, +30 ammo</small></button>
       <button class="btn alt" id="ckBtn">RESTART FROM CHECKPOINT</button>
       <button class="btn ghost" id="giveUpBtn">END RUN</button>
     </div>
@@ -357,7 +358,7 @@
       </div>
       <div class="bonus" id="bonus"></div>
       <div class="reward" id="reward"></div>
-      <button class="btn ad" id="doubleBtn">▶ DOUBLE REWARD<small>Watch an ad to double this run's coins</small></button>
+      <button class="btn ad" id="doubleBtn">DOUBLE REWARD<small>Watch an ad to double this run's coins</small></button>
       <button class="btn" id="nextBtn">NEXT SECTOR</button>
       <button class="btn alt" id="retryBtn">RETRY</button>
       <button class="btn alt" id="levelsBtn">SECTORS</button>
@@ -2730,12 +2731,12 @@ function renderMenu(keepSel) {
   if (!keepSel || !sectorOpen(selLevel, g)) selLevel = nextSector(g);
   const tot = totalStars(g);
   let h = '';
-  for (let z = 1; z <= 6; z++) {
+  for (let z = 6; z >= 1; z--) { // road runs bottom to top: zone 1 at the bottom
     const open = zoneOpen(z, g);
     h += `<div class="zoneRow${open ? '' : ' locked'}"><div class="lvlname"><span>ZONE ${z} · ${ZONES[z - 1].name.toUpperCase()}</span><em>${open ? '' : '🔒 ' + ZONE_STARS[z - 1] + '★'}</em></div><div class="levels">`;
     for (let k = 1; k <= 5; k++) {
       const n = (z - 1) * 5 + k, ok = sectorOpen(n, g);
-      h += `<button class="lvl${n % 5 === 0 ? ' sp' : ''}${n === selLevel ? ' cur' : ''}" data-l="${n}" ${ok ? '' : 'disabled'}>${ok ? n : '🔒'}<span class="st">${ok ? (n % 5 === 0 && !g.stars[n - 1] ? (n === 20 || n === 30 ? 'BOSS' : 'SET') : starStr(g.stars[n - 1])) : ''}</span></button>`;
+      h += `<button class="lvl${n % 5 === 0 ? ' sp' : ''}${n === selLevel ? ' cur' : ''}" data-l="${n}" ${ok ? '' : 'disabled'}>${ok ? n : '<img class="ki" src="ui/kit/lock.webp" alt="" style="width:22px;height:22px">'}<span class="st">${ok ? (n % 5 === 0 && !g.stars[n - 1] ? (n === 20 || n === 30 ? 'BOSS' : 'SET') : starStr(g.stars[n - 1])) : ''}</span></button>`;
     }
     h += '</div></div>';
   }
@@ -2745,7 +2746,7 @@ function renderMenu(keepSel) {
   renderMenuSel();
   $('bestStart').textContent = `STARS ${tot}/90` + (g.best.some(Boolean) ? ' · BEST TOTAL ' + g.best.reduce((a, b) => a + b, 0) : '');
   const cur = sc.querySelector('.lvl.cur');
-  if (cur) { const row = cur.closest('.zoneRow'); sc.scrollTop = Math.max(0, row.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 4); }
+  if (cur) { const row = cur.closest('.zoneRow'); sc.scrollTop = Math.max(0, row.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - (sc.clientHeight - row.offsetHeight) / 2); }
 }
 function renderMenuSel() {
   $('secScroll').querySelectorAll('.lvl').forEach(b => b.classList.toggle('cur', +b.dataset.l === selLevel));
@@ -2791,7 +2792,7 @@ function startSector(n) {
   const sb = $('supplyBtn');
   sb.style.display = D.set ? '' : 'none';
   sb.disabled = sup[n] === today();
-  sb.innerHTML = sb.disabled ? 'SUPPLY DROP USED TODAY<small>Come back tomorrow</small>' : '▶ SUPPLY DROP<small>Watch an ad: start with a Shield + 120 ammo</small>';
+  sb.innerHTML = sb.disabled ? 'SUPPLY DROP USED TODAY<small>Come back tomorrow</small>' : 'SUPPLY DROP<small>Watch an ad: start with a Shield + 120 ammo</small>';
   mode = 'intro';
   $('introOv').classList.add('show');
 }
@@ -2829,7 +2830,7 @@ function showDown() {
   const rb = $('reviveBtn');
   rb.style.display = S.revived ? 'none' : '';
   rb.disabled = false;
-  rb.innerHTML = D.n <= 3 ? 'FREE REVIVE<small>Full armor, 50% charge, +30 ammo</small>' : '▶ REVIVE HERE<small>Watch an ad: full armor, 50% charge, +30 ammo</small>';
+  rb.innerHTML = D.n <= 3 ? 'FREE REVIVE<small>Full armor, 50% charge, +30 ammo</small>' : 'REVIVE HERE<small>Watch an ad: full armor, 50% charge, +30 ammo</small>';
   $('ckBtn').textContent = S.checkZ > S.z0 ? 'RESTART FROM CHECKPOINT' : 'RESTART SECTOR';
   $('reviveOv').classList.add('show');
 }
@@ -2951,10 +2952,10 @@ function finishRun(won) {
   const db = $('doubleBtn');
   db.style.display = won && res && !res.rejected && coins > 0 ? '' : 'none';
   db.disabled = false;
-  db.innerHTML = '▶ DOUBLE REWARD<small>Watch an ad to double this run\'s coins</small>';
+  db.innerHTML = 'DOUBLE REWARD<small>Watch an ad to double this run\'s coins</small>';
   const nextB = $('nextBtn'), canNext = won && n < NUM && sectorOpen(n + 1, g);
   nextB.style.display = canNext ? '' : 'none';
-  nextB.textContent = 'NEXT SECTOR ▶';
+  nextB.textContent = 'NEXT SECTOR';
   $('retryBtn').textContent = won ? 'REPLAY SECTOR ' + n : 'RETRY SECTOR ' + n;
   $('retryBtn').className = canNext ? 'btn alt' : 'btn';
   if (won && n < NUM && !canNext) $('why').innerHTML += `<br>🔒 Zone ${Math.ceil((n + 1) / 5)} needs ${ZONE_STARS[Math.ceil((n + 1) / 5) - 1]} stars (you have ${totalStars(g)})`;
@@ -3118,6 +3119,7 @@ S = newState(selLevel); setZone(D.zone); mode = 'menu';
 requestAnimationFrame(loop);
 })();
 </script>
+<script src="ui/ui.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>

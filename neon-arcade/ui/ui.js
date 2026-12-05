@@ -13,21 +13,35 @@
       var r = document.documentElement.style; r.setProperty('--accent', accent); if (deep) r.setProperty('--accent-deep', deep);
     }
   };
-  var EMOJI = { '★': 'star', '☆': 'star-empty' };
-  function glyphs(el) {
-    if (!el || el.dataset.uig === '1') return;
-    var h = el.innerHTML;
-    if (!/[★☆❤♥]/.test(h)) return;
-    el.dataset.uig = '1';
-    el.innerHTML = h.replace(/[★☆]/g, function (c) { return UI.ki(EMOJI[c]); })
-      .replace(/<span class="off">[❤♥]️?<\/span>/g, '<i class="u-heart off"></i>').replace(/[❤♥]️?/g, '<i class="u-heart"></i>');
-    el.dataset.uig = '';
+  var MAP = { '★': 'star', '☆': 'star-empty', '🔒': 'lock', '🏆': 'trophy', '⚡': 'bolt', '🔥': 'flame', '🎁': 'gift', '💎': 'gem', '🪙': 'coin' };
+  var RE = /[★☆🔒🏆⚡🔥🎁💎🪙❤♥▶✓]\uFE0F?/g;
+  function frag(txt, off, cls) {
+    var f = document.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
+    while ((m = RE.exec(txt))) {
+      if (m.index > last) f.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      var c = m[0].charAt(0), e;
+      if (c === '❤' || c === '♥') { e = document.createElement('i'); e.className = 'u-heart' + (off ? ' off' : ''); }
+      else if (c === '▶' || c === '✓') e = document.createTextNode('');
+      else { e = document.createElement('img'); e.className = 'ki u-g'; e.alt = ''; e.src = base + 'kit/' + MAP[c] + '.webp'; }
+      f.appendChild(e); last = m.index + m[0].length;
+    }
+    if (last < txt.length) f.appendChild(document.createTextNode(txt.slice(last)));
+    return f;
   }
-  function watch(sel) {
-    document.querySelectorAll(sel).forEach(function (el) {
-      glyphs(el);
-      new MutationObserver(function () { glyphs(el); }).observe(el, { childList: true, characterData: true, subtree: true });
-    });
+  var busy = false;
+  function glyphs(root) {
+    if (busy || !root) return; busy = true;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) { RE.lastIndex = 0; if (RE.test(n.nodeValue) && !/^(SCRIPT|STYLE|BUTTON)$/.test('') ) list.push(n); }
+    list.forEach(function (t) { var p = t.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; p.replaceChild(frag(t.nodeValue, p.classList.contains('off')), t); });
+    busy = false;
+  }
+  function watch(root) {
+    glyphs(root);
+    new MutationObserver(function () { glyphs(root); }).observe(root, { childList: true, characterData: true, subtree: true });
+  }
+  function numbers(card) {
+    card.querySelectorAll('.how i, .rules .ic').forEach(function (e, i) { e.textContent = i + 1; e.classList.add('u-num'); });
   }
   function leave() { var b = document.querySelector('.lobby-btn') || document.querySelector('.lobby-pill'); if (b) b.click(); else location.href = 'index.html'; }
   function cards() {
@@ -45,7 +59,7 @@
       });
       card.appendChild(x);
     });
-    watch('.stars, #hearts, [data-glyphs]');
+    document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(cards, 0); }); else setTimeout(cards, 0);
 })();

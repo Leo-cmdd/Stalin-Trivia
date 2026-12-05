@@ -10,14 +10,10 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.lobby-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:11px;border-radius:14px;cursor:pointer;' +
-    'font-family:"Lilita One",Rubik,sans-serif;font-size:17px;letter-spacing:1px;color:#e9e3ff;touch-action:manipulation;' +
-    'background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.22);box-shadow:none;text-decoration:none}' +
-    '.lobby-btn:active{transform:translateY(2px)}' +
     '.lobby-btn svg,.lobby-pill svg{width:18px;height:18px;flex:none}' +
     '.lobby-pill{direction:ltr;position:fixed;z-index:9999;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);' +
-    'display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;font:700 14px Rubik,Heebo,sans-serif;color:#fff;text-decoration:none;' +
-    'background:rgba(12,4,30,.88);border:1px solid rgba(255,255,255,.3)}';
+    'display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;color:#fff;text-decoration:none}' +
+    '.lobby-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;cursor:pointer}';
   document.head.appendChild(css);
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';

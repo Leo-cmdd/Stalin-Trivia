@@ -241,12 +241,43 @@
   .hrow.used .tag::after { content: ' \2713'; }
   .xbtn { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; color: var(--muted); }
   .adov { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: #000; color: #fff; font: 900 22px Rubik; letter-spacing: 2px; }
+
+  /* ---------- Royal Disco overrides (shared material) ---------- */
+  html body .ftitle small { font: 400 16px 'Lilita One'; letter-spacing: .03em; color: var(--gold); -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0e3f; }
+  html body .ftitle b { font-size: 28px; -webkit-text-stroke: 5px #2a0e3f; paint-order: stroke fill; text-shadow: 0 3px 0 #2a0e3f; }
+  html body .maptop h1 { color: #fff; -webkit-text-stroke: 6px #2a0e3f; paint-order: stroke fill; text-shadow: 0 4px 0 #2a0e3f; }
+  html body .iconbtn, html body .pill { background: linear-gradient(180deg, #b98aff, #8a4bf0 50%, #6b2bd9); border: 3px solid #2a0e3f; box-shadow: 0 4px 0 #3a1580, 0 4px 0 3px #2a0e3f, inset 0 2px 0 rgba(255,255,255,.5); }
+  html body #hintBtn { background: linear-gradient(180deg, #fff08a, #ffd84a 50%, #ffb21a); box-shadow: 0 4px 0 #b86a00, 0 4px 0 3px #2a0e3f, inset 0 2px 0 rgba(255,255,255,.6); }
+  html body .pill { font-size: 20px; color: #fff; -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; }
+  html body .dname { background: linear-gradient(180deg, #7b3ae8, #4c1a9e); border: 4px solid #ffd84a; box-shadow: 0 0 0 3px #2a0e3f, 0 6px 0 3px #2a0e3f; -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; color: #fff; }
+  html body .dname small { font: 400 13px 'Lilita One'; letter-spacing: .03em; color: var(--gold); }
+  html body .mapFoot { background: #2a0e3f url(ui/kit/lattice.webp) center / 180px; border-top: 5px solid #ffd84a; box-shadow: inset 0 4px 0 #2a0e3f; font: 400 20px 'Lilita One'; color: #fff; -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; }
+  html body #bubble { border: 3px solid #2a0e3f; box-shadow: 0 5px 0 #2a0e3f; border-radius: 16px; left: 104px; bottom: 92px; font-weight: 800; }
+  html body #bubble::after { content: ''; position: absolute; left: -11px; bottom: 14px; width: 16px; height: 16px; background: #fff; border: solid #2a0e3f; border-width: 0 0 3px 3px; transform: rotate(45deg); border-radius: 0 0 0 5px; }
+  /* puzzle props: toy material (plum lip below, top-left light) */
+  html body .obj.hit, html body .obj.dragg, html body .obj.btnc { filter: drop-shadow(-1px -2px 0 rgba(255,255,255,.55)) drop-shadow(0 5px 0 #2a0e3f); }
+  html body .obj.deco > svg { filter: drop-shadow(0 3px 0 rgba(42,14,63,.55)); }
+  html body #door { filter: drop-shadow(0 5px 0 #2a0e3f); }
+  body:has(#winOv:not(.hidden)) #porch, body:has(#hintOv:not(.hidden)) #porch { visibility: hidden; }
+  html body #winLeo { display: none; }
+  html body #winTitle { font: 400 30px 'Lilita One'; color: #fff; -webkit-text-stroke: 7px #2a0e3f; paint-order: stroke fill; text-shadow: 0 4px 0 #2a0e3f; }
+  html body .card .sub { color: #e4d8ff; }
+  html body .wrow { gap: 8px; }
+  html body .wrow > div { flex: 1; padding: 6px 4px 8px; border-radius: 14px; background: #2c0f5c; box-shadow: inset 0 3px 0 rgba(0,0,0,.38); font: 800 11px Rubik; }
+  html body .wrow b { color: var(--gold); -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0e3f; }
+  html body .hrow { background: #2c0f5c; border: 3px solid #2a0e3f; box-shadow: inset 0 3px 0 rgba(0,0,0,.35); }
+  html body .hrow b { color: #fff; }
+  html body .hrow .tag { font: 400 14px 'Lilita One'; letter-spacing: .03em; }
+  html body .hrow .tag.ad { background: linear-gradient(180deg, #9cf58a, #17a344); color: #fff; -webkit-text-stroke: 3px #0d6b2c; paint-order: stroke fill; }
+  html body .hrow.used .tag { background: #8a4bf0; color: #fff; }
+  html body #pips i.done { background: var(--gold); } html body #pips i.cur { background: #fff; }
 </style>
+<link rel="stylesheet" href="ui/ui.css">
 </head>
 <body>
 <section id="map" class="screen">
   <div class="maptop">
-    <a class="pill" id="homeLink" href="index.html" aria-label="Lobby"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z" fill="#ffd84a"/></svg></a>
+    <a class="pill" id="homeLink" href="index.html" aria-label="Lobby"><img class="ki" src="ui/kit/home.webp" alt="" width="30" height="30"></a>
     <h1>DISCO TOWER</h1>
     <div class="pill" id="mapStars"></div>
   </div>
@@ -274,7 +305,7 @@
 </section>
 
 <div class="overlay hidden" id="winOv">
-  <div class="card">
+  <div class="card" data-ribbon="Cleared!">
     <img id="winLeo" alt="" draggable="false">
     <h2 id="winTitle">FLOOR CLEARED!</h2>
     <div class="sub" id="winName"></div>
@@ -287,12 +318,12 @@
 </div>
 
 <div class="overlay hidden" id="hintOv">
-  <div class="card hintcard">
+  <div class="card hintcard" data-ribbon="Royal hints">
     <button type="button" class="xbtn" id="hintClose" aria-label="Close">&#x2715;</button>
-    <h2>ROYAL HINTS</h2>
+    
     <button type="button" class="hrow" data-lvl="1"><span class="hic"></span><b>Leo's nudge</b><span class="tag">FREE</span></button>
-    <button type="button" class="hrow" data-lvl="2"><span class="hic"></span><b>A clue</b><span class="tag ad">&#9654; AD</span></button>
-    <button type="button" class="hrow" data-lvl="3"><span class="hic"></span><b>Show me</b><span class="tag ad">&#9654; AD</span></button>
+    <button type="button" class="hrow" data-lvl="2"><span class="hic"></span><b>A clue</b><span class="tag ad">AD</span></button>
+    <button type="button" class="hrow" data-lvl="3"><span class="hic"></span><b>Show me</b><span class="tag ad">AD</span></button>
     <div class="sub" style="margin-top:10px;font-size:12px">A clue or the full answer costs a star.</div>
   </div>
 </div>
@@ -312,6 +343,7 @@
     document.querySelectorAll('#hintOv .hic').forEach(function (s, i) { s.innerHTML = PH.art.icon(icons[i], 40); });
   })();
 </script>
+<script src="ui/ui.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>

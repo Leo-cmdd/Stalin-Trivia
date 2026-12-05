@@ -14,8 +14,8 @@
   :root {
     --bg: #0a1030;
     --panel: #0f1a48;
-    --line: #2f6bff;
-    --line-dim: #1d3a8f;
+    --line: #ffd84a;
+    --line-dim: #6b2bd9;
     --text: #eaf0ff;
     --muted: #8193cf;
     --good: #3dffa0;
@@ -234,6 +234,7 @@
 </style>
 <script src="progression.js"></script>
 <script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
+<link rel="stylesheet" href="ui/ui.css">
 </head>
 <body>
 <div id="app">
@@ -1180,6 +1181,7 @@ requestAnimationFrame(loop);
 if (/[?&]debug\b/.test(location.search)) window.__bb = { state: () => S, CFG, W, H, FLOOR, scale: () => scale };
 })();
 </script>
+<script src="ui/ui.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>

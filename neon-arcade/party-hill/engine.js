@@ -540,7 +540,7 @@
 
   function showWin(stars, score, durationMs, res) {
     const f = S.floor;
-    $('winTitle').textContent = f.party ? 'PARTY FLOOR CLEARED!' : 'FLOOR ' + f.n + ' CLEARED!';
+    $('winTitle').textContent = f.party ? 'PARTY FLOOR' : 'FLOOR ' + f.n;
     $('winName').textContent = f.name;
     const st = $('winStars');
     st.innerHTML = [0, 1, 2].map((i) => `<span class="wstar ${i < stars ? 'on' : ''}" style="animation-delay:${0.15 + i * 0.22}s">${PH.art.icon('star', 54)}</span>`).join('');

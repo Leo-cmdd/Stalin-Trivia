@@ -20,11 +20,11 @@
   .ib { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; font: 900 18px Rubik, sans-serif; cursor: pointer; }
   .ib:active { transform: scale(.92); }
   #mid { flex: 1; text-align: center; }
-  #lvl { font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--cyan); text-shadow: 0 0 10px rgba(47,243,255,.7); }
+  #lvl { font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--gold); -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0e3f; }
   #hearts { font-size: 18px; letter-spacing: 3px; margin-top: 1px; }
   #hearts .off { opacity: .2; filter: grayscale(1); }
   #bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin: 10px 4px 0; overflow: hidden; }
-  #fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--cyan)); box-shadow: 0 0 10px var(--pink); transition: width .25s; }
+  #fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--pink)); box-shadow: 0 0 10px var(--pink); transition: width .25s; }
   #board { flex: 1; position: relative; margin-top: 10px; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #board.shake { animation: shake .3s; }
@@ -55,6 +55,7 @@
 </style>
 <script src="progression.js"></script>
 <script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
+<link rel="stylesheet" href="ui/ui.css">
 </head>
 <body>
 <div id="app">
@@ -342,6 +343,7 @@ menu();
 L = gen(prog().level); occ = new Int16Array(L.cols * L.rows).fill(-1); L.lines.forEach(l => { l.s = 0; l.cells.forEach(([x, y]) => occ[y * L.cols + x] = l.id); }); level = prog().level; $('lvl').textContent = DAILY ? 'DAILY · ' + dailyLabel(DAILY).toUpperCase() : 'LEVEL ' + level; hearts = 3; alive = L.lines.length; hud(); resize();
 </script>
 <script>if (DAILY) window.LOBBY_HOME = 'index.html#calendar';</script>
+<script src="ui/ui.js"></script>
 <script src="lobby.js"></script>
 </body>
 </html>
