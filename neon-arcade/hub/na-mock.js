@@ -19,7 +19,7 @@
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var day = function (t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-  function need(L) { return Math.round((50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)) / 10) * 10; }
+  function need(L) { if (L <= 4) return [40, 60, 90, 130][L - 1]; return Math.round((50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)) / 10) * 10; }
   function crownOf(xp) { var L = 1, n; while (xp >= (n = need(L))) { xp -= n; L++; } return { level: L, into: xp, need: n }; }
   function fresh() {
     var s = { xp: 0, coins: 0, gems: 0, games: {}, slots: [null, null, null, null], meter: 0, quests: null, qday: '', streak: { n: 0, best: 0, last: null, freezes: 0 },

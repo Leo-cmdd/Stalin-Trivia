@@ -263,7 +263,19 @@
     }).join('');
     lsSet('na_hub_slots', slots.map(function (c) { return c ? c.tier : null; }));
   }
-  function renderHome() { renderVenue(); renderHero(); renderRails(); renderQuests(); renderChests(); }
+  function renderGoal() {
+    var el = $('goal'); if (!el) return;
+    var cr = S.crown || { level: 1, xpInLevel: 0, xpToNext: 40 }, nxt = null;
+    GAMES.forEach(function (g) { var u = unlockAt(g.id); if (u > cr.level && (!nxt || u < unlockAt(nxt.id))) nxt = g; });
+    if (!nxt) { el.style.display = 'none'; return; }
+    var L = unlockAt(nxt.id), left = Math.max(0, cr.xpToNext - cr.xpInLevel);
+    for (var k = cr.level + 1; k < L; k++) left += NA.xpToNext(k);
+    var tot = 0; for (var j = cr.level; j < L; j++) tot += NA.xpToNext(j);
+    var pct = Math.max(4, Math.min(100, Math.round(100 * (tot - left) / tot)));
+    el.style.display = '';
+    el.innerHTML = '<div class="gth"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</div><div class="gin"><div class="u-txt gt">' + esc(nxt.title) + ' \u00b7 Crown ' + L + '</div><div class="gb"><div class="u-bar"><i style="width:' + pct + '%"></i></div><span class="u-txt">' + fmt(left) + ' XP</span></div></div>';
+  }
+  function renderHome() { renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {
@@ -817,15 +829,37 @@
     var lg = f.querySelector('.logo'); lg.onerror = function () { var t = document.createElement('div'); t.className = 'logo-t u-txt'; t.textContent = APP; lg.replaceWith(t); };
     f.querySelector('.fleo img').onerror = function () { this.src = LEO_FALLBACK; };
     document.body.appendChild(f);
-    var gone = false, ms = first ? 2600 : 1600;
+    var gone = false, ms = first ? 2200 : 1600;
     f.querySelector('.load i').style.animationDuration = ms + 'ms';
     function go() {
       if (gone) return; gone = true;
       if (!first) { f.classList.add('out'); setTimeout(function () { f.remove(); }, 260); return; }
       lsSet('na_hub_seen', 1); hap('medium');
+      return intro(f);
+    }
+    function launchFirst() {
       var t = Date.now(), played = lsGet('na_hub_played', {}); played['slip-lines'] = t;
       lsSet('na_hub_played', played); lsSet('na_hub_last', { id: 'slip-lines', t: t });
       location.href = 'slip-lines.html';
+    }
+    function intro(f) {
+      var STEPS = [
+        { ic: 'tab-games', h: 'Play games', p: 'Pick a game and play a round. Every run earns XP and coins.' },
+        { ic: 'crown', h: 'Collect crowns', p: 'XP fills your crown bar. Fill it and you level up your Crown.' },
+        { ic: 'lock', h: 'Unlock new games', p: 'Higher crowns open new games. Reach Crown 2 to unlock Brick Blitz!' }
+      ], i = 0;
+      f.className = 'ftue u-lattice steps'; f.onpointerdown = null;
+      function draw() {
+        var s = STEPS[i];
+        f.innerHTML = '<button class="skip u-txt" id="fSkip">Skip</button><div class="fstep"><div class="fnum u-txt">Step ' + (i + 1) + ' of 3</div>' +
+          '<div class="fic u-card">' + IMG(s.ic) + (i === 2 ? '<span class="fthumbs">' + GAMES.slice(1, 4).map(function (g) { return '<img src="' + g.thumb + '" alt="">'; }).join('') + '</span>' : '') + '</div>' +
+          '<h2 class="u-txt u-h1">' + s.h + '</h2><p class="u-txt">' + s.p + '</p></div>' +
+          '<img class="fleo2" src="' + (ART.point || ART.idle) + '" alt=""><div class="fdots">' + STEPS.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+          '<button class="u-btn xl u-shine fnext" id="fNext"><span class="lbl">' + (i === 2 ? "LET'S PLAY!" : 'NEXT') + '</span></button>';
+        f.querySelector('#fNext').onclick = function () { hap('light'); if (i < 2) { i++; draw(); } else launchFirst(); };
+        f.querySelector('#fSkip').onclick = launchFirst;
+      }
+      draw();
     }
     f.addEventListener('pointerdown', function () { audio(); go(); });
     setTimeout(go, ms);

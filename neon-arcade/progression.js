@@ -165,7 +165,8 @@
   function spend(c, n) { if (n <= 0) return true; if (bal(c) < n) return false; S.cur[c][S.dev].s += n; return true; }
 
   /* ================= crown ================= */
-  function xpToNext(L) { return round10(50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)); }
+  var EARLY = [40, 60, 90, 130]; // gentle start: Crown 5 (every game open) after ~320 XP
+  function xpToNext(L) { return L <= EARLY.length ? EARLY[L - 1] : round10(50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)); }
   function crownOf(xp) { var L = 1, need; while (xp >= (need = xpToNext(L))) { xp -= need; L++; } return { level: L, into: xp, need: need }; }
   function unlockedAt(L) { return GAME_IDS.filter(function (g) { return GAMES[g].unlock <= L; }); }
 

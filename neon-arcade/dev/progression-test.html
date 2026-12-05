@@ -59,8 +59,8 @@
     NA.off('change', onCh); fr.remove();
 
     section('Crown XP table');
-    eq([1, 2, 3, 5, 10, 11, 20, 30].map(NA.xpToNext), [50, 90, 140, 260, 650, 750, 1890, 3730], 'xpToNext(L)');
-    const tbl = D.XP_TABLE(30); eq([tbl[5][1], tbl[15][1], tbl[25][1], tbl[29][2]], [320, 1320, 2920, 40820], 'matches research table (L6, L16, L26, cumulative to Crown 30)');
+    eq([1, 2, 3, 5, 10, 11, 20, 30].map(NA.xpToNext), [40, 60, 90, 260, 650, 750, 1890, 3730], 'xpToNext(L)');
+    const tbl = D.XP_TABLE(30); eq([tbl[5][1], tbl[15][1], tbl[25][1], tbl[29][2]], [320, 1320, 2920, 40660], 'matches research table (L6, L16, L26, cumulative to Crown 30)');
 
     section('Fresh save + unlock order');
     let st = fresh();

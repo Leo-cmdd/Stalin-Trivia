@@ -387,3 +387,26 @@ img { -webkit-user-drag: none; }
 .slot.empty { border: 4px solid var(--plum); background: radial-gradient(ellipse at 50% 40%, #4a1f8a, #2c0f5c 70%); box-shadow: inset 0 5px 0 rgba(0,0,0,.4), 0 0 0 3px #7b3ae8; }
 .slot.empty .ch { opacity: .6; filter: grayscale(.2) brightness(.85); }
 @media (max-height: 760px) { .hero { height: 100px; } }
+
+/* goal strip + first-time steps */
+.goal { display: flex; gap: 10px; align-items: center; padding: 7px 10px; margin: 10px 0 2px; }
+.goal .gth { position: relative; flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; border: 3px solid var(--plum); }
+.goal .gth img:first-child { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) brightness(.6); }
+.goal .glk { position: absolute; inset: 8px; width: 32px; height: 32px; }
+.goal .gin { flex: 1; min-width: 0; } .goal .gin .u-bar { height: 12px; margin-top: 4px; }
+.goal .gin .u-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); }
+.ftue.steps { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 70px 24px 36px; text-align: center; }
+.ftue .skip { position: absolute; top: 16px; right: 16px; padding: 8px 14px; font-size: 16px; opacity: .85; }
+.ftue .fstep { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 10px; }
+.ftue .fnum { font-size: 18px; color: var(--gold); }
+.ftue .fic { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
+.ftue .fic > .ki { width: 130px; height: 130px; }
+.ftue .fthumbs { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 4px; }
+.ftue .fthumbs img { width: 36px; height: 48px; border-radius: 8px; object-fit: cover; border: 3px solid var(--plum); }
+.ftue .fic .fthumbs + * { display: none; }
+.ftue.steps h2 { font-size: 36px; } .ftue.steps p { font: 700 17px/1.35 var(--font-ui); max-width: 300px; color: #efe6ff; -webkit-text-stroke: 0; text-shadow: none; }
+.ftue .fdots { display: flex; gap: 8px; } .ftue .fdots i { width: 12px; height: 12px; border-radius: 50%; background: #5a3a9a; border: 2px solid var(--plum); } .ftue .fdots i.on { background: var(--gold); }
+.ftue .fnext { width: 100%; max-width: 330px; }
+.goal { padding: 4px 10px; margin: 6px 0 0; } .goal .gth { width: 38px; height: 38px; border-radius: 10px; } .goal .glk { inset: 5px; width: 28px; height: 28px; }
+.goal .gt { font-size: 16px; line-height: 1.1; --stroke: 4px; } .goal .gb { display: flex; align-items: center; gap: 8px; } .goal .gb .u-bar { flex: 1; height: 10px; margin: 0; } .goal .gb span { font-size: 13px; color: var(--gold); }
+.ftue .fleo2 { height: 190px; width: auto; margin-top: -10px; }
