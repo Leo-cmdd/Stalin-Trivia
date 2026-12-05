@@ -99,7 +99,7 @@
     { n: 31, name: 'Big Light Show', theme: 'night', par: 70, clue: ['tap'], bg: { night: true },
       steps: [{ type: 'lights', p: { size: 4, presses: [0, 6, 15] } }] },
     { n: 32, name: 'Marble Palace', theme: 'lilac', par: 70, clue: ['tilt', 'swipe'],
-      steps: [{ type: 'slideMaze', p: { grid: ['S..#...', '.#...o.', '...#...', '#o...#.', '...#...', '.#...#.', '..o#..C'] } }] },
+      steps: [{ type: 'slideMaze', p: { grid: ['S...o..', '..#....', '..#.o.o', '#.o....', '....##.', '.....##', '..#...C'] } }] },
     { n: 33, name: 'Birthday Clock', theme: 'pink', par: 60, clue: ['clock', 'count'], lion: 'Cake o\'clock, darling.',
       steps: [{ type: 'clock', p: { h: 7, m: 30, startH: 2, startM: 10, clue: 'cake' } }] },
     { n: 34, name: 'Power Pole', theme: 'teal', par: 70, clue: ['drag'],

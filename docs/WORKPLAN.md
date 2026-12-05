@@ -55,3 +55,15 @@ The time estimates below are rough. Usage depends on how much testing and how ma
 - Create the Google Play ($25) and Apple ($99/yr) developer accounts, AdMob and Firebase.
 - Decide on the name (Roarcade?) and Morro's guns.
 - Keep the 12 testers ready for Window 4–5.
+
+## Security gate (before Window 4 native build, and before every store release)
+Chat S: Sonnet 5.5, high effort. Run `/security-review`, then go through this checklist:
+- No secrets in the repo or its git history. Turn on GitHub secret scanning with push protection, and Dependabot.
+- Keep the signing keystore offline and backed up (never in the repo); turn on Google Play App Signing.
+- Strict Content-Security-Policy, no remote scripts (self-hosted fonts), no in-app navigation to other sites,
+  HTTPS only, minimal Android and iOS permissions.
+- No unsafe `innerHTML` with dynamic text; no debug or cheat switches (`NA.debug`, `?floor=`, `__PH_TEST`)
+  in release builds.
+- Lock dependency versions, keep the package list small, run `npm audit`.
+- Owner: turn on two-factor authentication for Google Play, Apple, AdMob, Firebase, GitHub and email.
+  Collect no personal data beyond what the ads SDK requires.

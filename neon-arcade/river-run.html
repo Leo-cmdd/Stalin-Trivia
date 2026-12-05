@@ -781,8 +781,8 @@ function xToF(x, z) {
    ENEMY TABLE (8 types). err = aim error in degrees, cd = cooldown s
    ================================================================ */
 const E = {
-  skiff:   { hp: 1, pts: 30,  hw: 4.2, len: 12, y: 3,           err: 20, cd: 3.5, act: 420 },
-  drone:   { hp: 1, pts: 60,  hw: 3.4, len: 6,  y: PLANE_Y,     err: 25, cd: 2.8, act: 420 },
+  skiff:   { hp: 1, pts: 30,  hw: 4.2, len: 12, y: 3,           err: 20, cd: 3.5, act: 540 },
+  drone:   { hp: 1, pts: 60,  hw: 3.4, len: 6,  y: PLANE_Y,     err: 25, cd: 2.8, act: 540 },
   turret:  { hp: 2, pts: 80,  hw: 3.0, len: 6,  y: WALL_H + 2,  err: 12, cd: 4.0, act: 520, burst: 3 },
   mine:    { hp: 1, pts: 20,  hw: 2.4, len: 5,  y: 1.5 },
   dart:    { hp: 1, pts: 100, hw: 3.8, len: 7,  y: PLANE_Y + 1 },
@@ -917,7 +917,7 @@ function makeEnemy(t, z, D, fixed) {
   const m = e.hw + 1.5;
   let x = fixed !== undefined && Math.abs(fixed) < 1 ? r.cx + fixed * r.w * .6 : hi - lo > 2 * m ? srand(lo + m, hi - m) : (lo + hi) / 2;
   const o = { t, x, x0: x, z, z0: z, hw: e.hw, len: e.len, hp: e.hp, hp0: e.hp, alive: true, flash: 0, vx: 0, vz: 0, active: false,
-    phase: rnd() * 6, cd: e.cd ? srand(.3, 1) * e.cd : 0, cd0: 0, wind: -1, shots: 0, burst: 0, pend: 0, seen: false };
+    phase: rnd() * 6, cd: e.cd ? srand(.2, 1.1) : 0, cd0: 0, wind: -1, shots: 0, burst: 0, pend: 0, seen: false };
   o.act = e.act || 420;
   if (t === 'skiff') { o.mover = rnd() < D.mover * .8; o.spd = srand(10, 16) * D.emult; o.shoots = D.n >= 6; }
   if (t === 'drone') { o.mover = rnd() < D.mover + .25; o.spd = srand(18, 26) * D.emult; o.aggr = D.aggr; o.turnT = 0; o.shoots = D.n >= 3; }
@@ -2733,7 +2733,7 @@ function renderMenu(keepSel) {
   renderMenuSel();
   $('bestStart').textContent = `STARS ${tot}/90` + (g.best.some(Boolean) ? ' · BEST TOTAL ' + g.best.reduce((a, b) => a + b, 0) : '');
   const cur = sc.querySelector('.lvl.cur');
-  if (cur) sc.scrollTop = Math.max(0, cur.parentNode.parentNode.offsetTop - 10);
+  if (cur) { const row = cur.closest('.zoneRow'); sc.scrollTop = Math.max(0, row.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 4); }
 }
 function renderMenuSel() {
   $('secScroll').querySelectorAll('.lvl').forEach(b => b.classList.toggle('cur', +b.dataset.l === selLevel));
@@ -3088,7 +3088,8 @@ let last = 0;
 function loop(t) {
   const dt = last ? Math.min(.033, (t - last) / 1000) : .016;
   last = t;
-  if (S && (mode === 'play' || mode === 'dying' || mode === 'clear')) update(dt);
+  const reps = (window.__rr && window.__rr.speed) || 1;   // test hook: fast-forward for bot runs
+  for (let i = 0; i < reps; i++) if (S && (mode === 'play' || mode === 'dying' || mode === 'clear')) update(dt);
   else if (Snd.eng) Snd.engine(0, false);
   if (S && mode === 'menu') { // idle attract: fly the canyon behind the start card
     S.p.z += 90 * dt; if (S.p.z > S.endZ - 300) S.p.z = S.z0;

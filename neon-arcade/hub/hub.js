@@ -940,12 +940,13 @@
   setPose('idle');
   function arrive(first) {
     document.querySelectorAll('.zoom').forEach(function (z) { z.remove(); });
+    var prevSlots = lsGet('na_hub_slots', null);
     S = NA.getState();
     var hash = (location.hash || '').slice(1);
     if (hash === 'calendar') showTab('me', { scrollTo: 'calSec' });
     else showTab(RENDER[hash] ? hash : (first ? 'play' : curTab));
     var T = collectPending();
-    T.prevSlots = lsGet('na_hub_slots', null);
+    T.prevSlots = prevSlots;
     renderAll();
     theatre(T).then(function (ran) {
       if (ran) return;

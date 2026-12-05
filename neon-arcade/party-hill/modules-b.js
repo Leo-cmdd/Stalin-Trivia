@@ -615,9 +615,10 @@
       nudge: () => (where === 'floor' ? key : document.querySelector('.rotBtn') || bowl),
       async solve() {
         const b = document.querySelector('.rotBtn');
+        const pause = (ms) => new Promise((r) => setTimeout(r, ctx.fast ? 40 : ms));
         if (where !== 'floor') {
-          if (!flipped) { await ctx.ghostTap(b); setFlip(true, true); await ctx.wait(1400); }
-          await ctx.ghostTap(b); setFlip(false, true); await ctx.wait(1400);
+          if (!flipped) { await ctx.ghostTap(b); setFlip(true, true); await pause(1400); }
+          await ctx.ghostTap(b); setFlip(false, true); await pause(1400);
         }
         await ctx.ghostTap(key); fire(key);
       },
