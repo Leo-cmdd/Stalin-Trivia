@@ -93,7 +93,8 @@ img { -webkit-user-drag: none; }
 
 /* ===== home ===== */
 #v-play.on { display: flex; flex-direction: column; padding: 0 calc(14px + var(--sar)) 30px calc(14px + var(--sal)); }
-.stage { position: relative; flex: 1; min-height: 140px; }
+.stage { position: relative; flex: 1; min-height: 140px; border-radius: 22px; background: #2a0e5a url('throne-bg.webp') center 62% / cover no-repeat; box-shadow: inset 0 0 0 2px rgba(255, 216, 74, .35), inset 0 -40px 40px -20px rgba(26, 11, 46, .55); }
+.podium { opacity: .55; }
 .podium { position: absolute; left: 50%; bottom: 4px; width: 210px; height: 46px; transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(closest-side, #3a1a7a, #24104f 70%, #1a0a3c); box-shadow: 0 6px 0 #10052a, inset 0 3px 0 rgba(255, 216, 74, .55); }
 .podium::after { content: ''; position: absolute; inset: 9px 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 216, 74, .35), transparent); }

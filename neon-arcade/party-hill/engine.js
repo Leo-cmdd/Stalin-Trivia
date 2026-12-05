@@ -458,7 +458,7 @@
     layout();
     clearStage();
     const theme = f.theme || 'pink';
-    $('backdrop').innerHTML = PH.art.backdrop(theme, f.bg || {});
+    $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
     const d = $('door');
     d.className = f.door === false ? 'gone' : '';
     const dp = Object.assign({}, DOOR, f.door || {});

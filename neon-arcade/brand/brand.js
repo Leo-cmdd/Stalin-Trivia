@@ -32,14 +32,14 @@
 
     // Placeholder art, relative to neon-arcade/. Swap the files, keep the names.
     art: {
-      idle: 'brand/leo-idle.svg',
-      happy: 'brand/leo-happy.svg',
-      sad: 'brand/leo-sad.svg',
-      wow: 'brand/leo-wow.svg',
-      point: 'brand/leo-point.svg',
-      head: 'brand/leo-head.svg',
+      idle: 'brand/leo-idle.webp',
+      happy: 'brand/leo-happy.webp',
+      sad: 'brand/leo-sad.webp',
+      wow: 'brand/leo-wow.webp',
+      point: 'brand/leo-point.webp',
+      head: 'brand/leo-head.webp',
       icon: 'brand/icon.svg',
-      logo: 'brand/logo.svg'
+      logo: 'brand/logo-gen.png'
     },
 
     lines: {

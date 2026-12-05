@@ -33,7 +33,7 @@
     const total = floors.reduce((a, f) => a + (prog.stars[f.n] || 0), 0);
     document.getElementById('mapStars').innerHTML = PH.art.icon('star', 22) + `<b>${total}</b><small>/${floors.length * 3}</small>`;
     const W = Math.min(inner.clientWidth || 390, 480);
-    let html = '<div class="summit"><div class="neonSign">KING LEO\'S<br><b>PARTY</b></div><img class="summitLeo" alt="" src="brand/leo-happy.svg" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'happy\')"></div>';
+    let html = '<div class="summit"><div class="neonSign">KING LEO\'S<br><b>PARTY</b></div><img class="summitLeo" alt="" src="brand/leo-happy.webp" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'happy\')"></div>';
     const ds = districts.slice().reverse();
     const reached = Math.min(prog.reached || 1, floors.length);
     ds.forEach((d) => {
@@ -53,7 +53,7 @@
         html += `<button type="button" class="mnode ${state} ${f.party ? 'party' : ''}" data-n="${f.n}" style="left:${p.x.toFixed(0)}px;top:${p.y.toFixed(0)}px" aria-label="Floor ${f.n}">
           ${nodeSvg(f, state)}<span class="num">${state === 'locked' ? '' : f.n}</span>${state === 'locked' ? '<span class="lock">' + PH.art.icon('lock', 22) + '</span>' : ''}
           ${f.party ? '<span class="ptag">PARTY</span>' : ''}<span class="mstars">${stars}</span>
-          ${f.n === reached ? '<img class="token" alt="" src="brand/leo-idle.svg" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'idle\')">' : ''}</button>`;
+          ${f.n === reached ? '<img class="token" alt="" src="brand/leo-idle.webp" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'idle\')">' : ''}</button>`;
       });
       html += '</section>';
     });

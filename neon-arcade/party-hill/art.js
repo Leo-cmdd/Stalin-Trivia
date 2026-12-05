@@ -88,6 +88,13 @@
     `);
   }
 
+  /* Painted backdrop (generated art). Falls back to the SVG backdrop above if the image is missing. */
+  function paintedBackdrop(floorN, party, themeName, opts) {
+    const k = party ? 'party' : floorN <= 10 ? 'lower' : floorN <= 20 ? 'market' : floorN <= 30 ? 'palm' : 'summit';
+    const fb = backdrop(themeName, opts).replace(/"/g, '&quot;');
+    return `<img alt="" draggable="false" src="party-hill/bg/${k}.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block" onerror="this.onerror=null;this.parentNode.innerHTML=this.dataset.fb" data-fb="${fb}">`;
+  }
+
   function door(themeName) {
     const t = THEMES[themeName] || THEMES.pink;
     return `<div class="door-glow"></div><div class="door-leaf">${svg(64, 110, `
@@ -211,5 +218,5 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
   }
 
-  PH.art = { THEMES, COLORS, SHAPE_OF, shapePath, svg, backdrop, door, P, icon, ICONS, leoFallback };
+  PH.art = { THEMES, COLORS, SHAPE_OF, shapePath, svg, backdrop, paintedBackdrop, door, P, icon, ICONS, leoFallback };
 })();
