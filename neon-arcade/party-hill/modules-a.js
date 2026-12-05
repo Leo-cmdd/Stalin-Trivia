@@ -397,8 +397,13 @@
     fruits[keyIdx]._isKey = true;
     let shakes = 0, dropped = 0, finished = false;
     const fallen = [];
+    // fallen fruit land in separate slots on the floor so none hides another
+    const slots = []; const ns = Math.max(total, 7);
+    for (let i = 0; i < ns; i++) slots.push(28 + i * (244 / (ns - 1)));
+    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
     function drop(f) {
-      const x = 30 + R() * 240, y = 420 + R() * 20;
+      const x = slots[fallen.length % slots.length], y = 418 + (fallen.length % 2) * 22;
+      if (f._isKey) f.style.zIndex = 7;
       f.style.transition = 'left .6s cubic-bezier(.5,0,.8,1), top .6s cubic-bezier(.5,0,.8,1)';
       ctx.move(f, x, y);
       ctx.after(650, () => { f.style.transition = ''; if (f._isKey) f.innerHTML = A.mango(true); });

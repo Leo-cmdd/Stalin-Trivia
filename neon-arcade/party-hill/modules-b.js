@@ -475,7 +475,7 @@
     const jars = p.jars; const ans = p.answer;
     const sym = jars[ans];
     ctx.add(A.frame('<rect x="8" y="8" width="104" height="134" fill="#fff3d6"/><path d="M20 30 H100 M20 44 H90 M20 58 H96 M20 72 H70" stroke="#c9b9a0" stroke-width="5"/>', 120, 150), 230, 150, 120, 150, 'deco');
-    const label = ctx.add(PH.art.svg(40, 40, `<rect x="1" y="1" width="38" height="38" rx="4" fill="#fffef6" stroke="#c9b9a0" stroke-width="2"/>${PH.art.shapePath(sym.shape, 20, 20, 13, PH.art.COLORS[sym.color], '#2b2350')}`), 262, 196, 14, 14, 'tinylabel');
+    const label = ctx.add(PH.art.svg(40, 40, `<rect x="1" y="1" width="38" height="38" rx="4" fill="#fffef6" stroke="#c9b9a0" stroke-width="2"/>${PH.art.shapePath(sym.shape, 20, 20, 13, PH.art.COLORS[sym.color], '#2b2350')}`), 262, 196, 9, 9, 'tinylabel');
     label.dataset.ph = 'label';
     let cover = null;
     if (p.leaf) { cover = ctx.add(A.leaf(), 250, 190, 150, 120, 'cover'); cover.dataset.ph = 'leaf'; ctx.drag(cover, {}); }
