@@ -14,8 +14,7 @@
   #mid { flex: 1; text-align: center; }
   #lvl { font: 400 22px 'Lilita One', Rubik, sans-serif; color: var(--gold); -webkit-text-stroke: 5px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
   #hud { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 2px; font: 400 18px 'Lilita One', sans-serif; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; }
-  #hud img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 1px; object-fit: contain; }
-  #shots img.off { opacity: .25; filter: grayscale(1); }
+  #hud img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 3px; object-fit: contain; }
   #board { flex: 1; position: relative; margin-top: 8px; border-radius: 22px; overflow: hidden; border: 4px solid var(--plum); box-shadow: 0 0 0 3px #ffd84a, 0 6px 0 3px var(--plum); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   .overlay { display: none; } .overlay.show { display: flex; }
@@ -28,7 +27,7 @@
 <div id="app">
   <div id="top">
     <button class="ib" id="pauseBtn" aria-label="Pause"><span class="u-glyph-pause"></span></button>
-    <div id="mid"><div id="lvl">LEVEL 1</div><div id="hud"><span id="shots"></span><span><img src="smash-fest/snowman.webp" alt=""><b id="left">0</b></span></div></div>
+    <div id="mid"><div id="lvl">LEVEL 1</div><div id="hud"><span>Balls <b id="balls">0</b></span><span><img src="smash-fest/can.webp" alt=""><b id="left">0</b></span></div></div>
     <button class="ib" id="resetBtn" aria-label="Restart level"><span class="u-glyph-restart"></span></button>
   </div>
   <div id="board"><canvas id="cv"></canvas></div>
@@ -36,11 +35,11 @@
 
 <div id="startOv" class="overlay show"><div class="card">
   <div class="logo">SMASH<span>FEST</span></div>
-  <div class="tag">Fire the festival cannon and knock down every snowman.</div>
+  <div class="tag">Blast the wall from behind the festival cannon and knock every tin can off its stand.</div>
   <ul class="how">
-    <li><i></i><span><b>Drag back</b> from the cannon to aim, let go to fire.</span></li>
-    <li><i></i><span>Ice <b>shatters</b>. Stone does not, so bounce over it.</span></li>
-    <li><i></i><span>Smash <b>every snowman</b> before you run out of snowballs.</span></li>
+    <li><i></i><span><b>Tap or hold</b> on the wall to aim and fire snowballs.</span></li>
+    <li><i></i><span>Ice and crates <b>shatter</b>. Stone takes 3 hits.</span></li>
+    <li><i></i><span>Knock down <b>every can</b> before you run out of balls.</span></li>
   </ul>
   <button class="btn" id="playBtn">PLAY LEVEL 1</button>
   <div class="best" id="bestStart"></div>
@@ -56,16 +55,16 @@
 <div id="winOv" class="overlay"><div class="card">
   <div class="hd">SMASHED!</div>
   <div class="stars" id="winStars"></div>
-  <div class="stats"><div class="stat"><div class="v" id="stScore">0</div><div class="k">Score</div></div><div class="stat"><div class="v" id="stLeft">0</div><div class="k">Snowballs left</div></div></div>
+  <div class="stats"><div class="stat"><div class="v" id="stScore">0</div><div class="k">Score</div></div><div class="stat"><div class="v" id="stLeft">0</div><div class="k">Balls left</div></div></div>
   <div class="tag" id="winTag"></div>
   <button class="btn" id="nextBtn">NEXT LEVEL</button>
   <button class="btn alt" id="replayBtn">REPLAY</button>
 </div></div>
 
 <div id="failOv" class="overlay"><div class="card">
-  <div class="hd">OUT OF SNOWBALLS</div>
-  <div class="tag">Some snowmen are still standing. Aim for the ice!</div>
-  <button class="btn ad" id="moreBtn">+2 SNOWBALLS<small>Watch an ad to keep going</small></button>
+  <div class="hd">OUT OF BALLS</div>
+  <div class="tag">Some cans are still standing. Break the blocks under them!</div>
+  <button class="btn ad" id="moreBtn">+8 BALLS<small>Watch an ad to keep going</small></button>
   <button class="btn" id="retryBtn">TRY AGAIN</button>
 </div></div>
 
@@ -74,117 +73,107 @@
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const { Engine, World, Bodies, Body, Events } = Matter;
-const W = 360, H = 640, GROUND = 570, CX = 44, CY = 520, BLK = 34, G = 0.001 * (1000 / 60) ** 2, NUM = 30;
-const IMG = {}; let loaded = 0; const NAMES = ['bg', 'cannon', 'ice', 'stone', 'ball', 'snowman'];
-NAMES.forEach(n => { const i = new Image(); i.onload = i.onerror = () => loaded++; i.src = 'smash-fest/' + n + '.webp'; IMG[n] = i; });
+const W = 360, H = 640, PY = 300, GY = 452, BLK = 27, NUM = 30, CAN_W = 25, CAN_H = 29, CAN_X = 180, CAN_Y = 612;
+const IMG = {}; ['bg', 'cannon', 'ice', 'stone', 'ball', 'can', 'crate', 'cone', 'pedestal'].forEach(n => { const i = new Image(); i.src = 'smash-fest/' + n + '.webp'; IMG[n] = i; });
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const prog = () => store.get('sf_prog', { level: 1, stars: [] });
+const PEDS = [66, 180, 294];
 
-/* ---------- level layout: towers of ice/stone, a snowman on top of each ---------- */
+/* ---------- level: three pedestals; the middle one carries stacks of tin cans (the targets) ---------- */
 function layout(n) {
-  const R = rng(n * 7717 + 5), targets = Math.min(1 + Math.floor((n - 1) / 4), 5), out = [];
-  const maxH = Math.min(3 + Math.floor(n / 6), 6), stoneP = Math.min(0.55, 0.04 * n);
-  for (let i = 0; i < targets; i++) {
-    const x = targets === 1 ? 285 : 170 + i * (160 / (targets - 1));
-    const h = 2 + Math.floor(R() * (maxH - 1));
-    for (let k = 0; k < h; k++) out.push({ t: (k === 0 && R() < stoneP + .2) || R() < stoneP * 0.5 ? 'stone' : 'ice', x, y: GROUND - BLK / 2 - k * (BLK + .5) });
-    out.push({ t: 'snowman', x, y: GROUND - h * (BLK + .5) - 17 });
-  }
-  if (n > 10) for (let k = 0; k < Math.min(2 + Math.floor((n - 10) / 6), 5); k++) out.push({ t: 'stone', x: 118, y: GROUND - BLK / 2 - k * (BLK + .5) }); // a wall to lob over
-  return { items: out, shots: Math.max(3, targets + 2) };
+  const R = rng(n * 7717 + 5), rows = Math.min(4 + Math.floor(n / 4), 8), colsCan = Math.min(2 + (n > 6) + (n > 14), 4), hc = Math.min(rows, 2 + Math.floor(n / 6)), stoneP = Math.min(.4, .03 * n), out = [];
+  PEDS.forEach((px, pi) => { for (let c = 0; c < 4; c++) {
+    const x = px - 54 + BLK / 2 + c * BLK; const midCan = pi === 1 && c >= (4 - colsCan) / 2 && c < (4 - colsCan) / 2 + colsCan;
+    for (let r = 0; r < rows; r++) {
+      const y = PY - BLK / 2 - r * (BLK + .3); let t;
+      if (midCan && r < hc) t = 'can'; else { const q = R(); t = q < stoneP ? 'stone' : q < .35 + stoneP / 2 ? 'crate' : 'ice'; }
+      out.push({ t, x, y, top: t === 'can' && r === hc - 1 });
+    } } });
+  const cans = out.filter(o => o.t === 'can').length;
+  return { items: out, shots: Math.max(14, Math.round(10 + cans * 1.6 - n * .15)) };
 }
 
 /* ---------- state ---------- */
-let eng, bodies, ball, parts, level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', aim = null, settle = 0, endT = 0, smashed = 0, scale = 1, ox = 0, oy = 0;
+let eng, bodies = [], parts = [], flying = [], level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', tgt = null, holdT = 0, endT = 0, shake = 0, aimA = 0, scale = 1, ox = 0, oy = 0;
 const cv = $('cv'), ctx = cv.getContext('2d');
-function resize() {
-  const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-  scale = Math.min(cv.width / W, cv.height / H * 1.0); ox = (cv.width - W * scale) / 2; oy = cv.height - H * scale; // fit width, anchor bottom
-}
+function resize() { const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); scale = Math.min(cv.width / W, cv.height / H); ox = (cv.width - W * scale) / 2; oy = cv.height - H * scale; }
 addEventListener('resize', resize);
 function toWorld(e) { const r = cv.getBoundingClientRect(), d = cv.width / r.width; return { x: ((e.clientX - r.left) * d - ox) / scale, y: ((e.clientY - r.top) * d - oy) / scale }; }
+const NA_haptic = k => { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} };
+const alive = () => bodies.filter(b => b.label === 'can' && !b.gone).length;
 
 function build(n) {
-  level = n; const L = layout(n); frame = 0; score = 0; smashed = 0; parts = []; ball = null; aim = null; settle = 0; endT = 0;
-  eng = Engine.create({ gravity: { x: 0, y: 1 } }); bodies = [];
-  const ground = Bodies.rectangle(W / 2, GROUND + 40, 2000, 80, { isStatic: true, friction: .9, label: 'ground' }); World.add(eng.world, ground);
+  level = n; const L = layout(n); frame = 0; score = 0; parts = []; flying = []; tgt = null; endT = 0; shake = 0; bodies = [];
+  eng = Engine.create({ gravity: { x: 0, y: 1 } });
+  World.add(eng.world, Bodies.rectangle(W / 2, GY + 60, 2000, 120, { isStatic: true, friction: .9 }));
+  PEDS.forEach(px => World.add(eng.world, Bodies.rectangle(px, PY + 7, 112, 14, { isStatic: true, friction: 1 })));
   L.items.forEach(it => {
-    let b;
-    if (it.t === 'snowman') b = Bodies.circle(it.x, it.y, 17, { density: .0015, friction: .6, restitution: .1, label: 'snowman' });
-    else b = Bodies.rectangle(it.x, it.y, BLK, BLK, { density: it.t === 'stone' ? .004 : .0012, friction: .7, frictionStatic: 1, restitution: .05, label: it.t });
-    b.hp = it.t === 'ice' ? 1 : it.t === 'snowman' ? 1 : 0; bodies.push(b); World.add(eng.world, b);
+    const can = it.t === 'can', b = Bodies.rectangle(it.x, it.y, can ? CAN_W : BLK - .6, can ? CAN_H : BLK - .6, { density: it.t === 'stone' ? .004 : .0012, friction: .8, frictionStatic: 1.2, restitution: .05, label: it.t });
+    b.hp = it.t === 'stone' ? 3 : 1; b.cone = it.top; bodies.push(b); World.add(eng.world, b);
   });
-  Events.on(eng, 'collisionStart', ev => { if (frame < 50) return; ev.pairs.forEach(p => { hit(p.bodyA, p.bodyB); hit(p.bodyB, p.bodyA); }); });
   shotsMax = shotsLeft = L.shots; hud();
 }
-function hit(b, o) {
-  if (b.dead || !b.hp) return;
-  const rel = Math.hypot(b.velocity.x - o.velocity.x, b.velocity.y - o.velocity.y);
-  const impact = rel * (o.isStatic ? b.mass * 1.6 : o.mass);
-  const need = b.label === 'snowman' ? 5 : 13;
-  if (rel > 2.5 && impact > need) kill(b);
+function hud() { $('lvl').textContent = 'LEVEL ' + level; $('balls').textContent = shotsLeft; $('left').textContent = alive(); }
+
+/* ---------- shooting: the ball flies "into" the screen, then hits the wall at the tap point ---------- */
+function fireAt(p) {
+  if (state !== 'play' || shotsLeft <= 0) return;
+  shotsLeft--; tgt = p; aimA = Math.max(-.55, Math.min(.55, (p.x - CAN_X) / 330));
+  flying.push({ t: 0, x0: CAN_X + Math.sin(aimA) * 70, y0: CAN_Y - 70, x1: p.x, y1: p.y }); NA_haptic('light'); hud();
+}
+let down = false;
+cv.addEventListener('pointerdown', e => { if (state !== 'play') return; cv.setPointerCapture(e.pointerId); down = true; const p = toWorld(e); tgt = p; fireAt(p); holdT = 0; });
+cv.addEventListener('pointermove', e => { if (down) tgt = toWorld(e); });
+const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+function impact(x, y) {
+  shake = 6; let hits = 0;
+  bodies.forEach(b => { if (b.gone) return; const dx = b.position.x - x, dy = b.position.y - y, d = Math.hypot(dx, dy);
+    if (d < 38) { // direct hit
+      if (b.label === 'ice' || b.label === 'crate') { kill(b); hits++; }
+      else if (b.label === 'can') { b.hp--; Body.setVelocity(b, { x: dx / (d || 1) * 7, y: dy / (d || 1) * 7 - 4 }); if (b.hp <= 0 || d < 14) kill(b); }
+      else if (b.label === 'stone') { b.hp--; if (b.hp <= 0) kill(b); else Body.setVelocity(b, { x: dx / (d || 1) * 3, y: -2 }); }
+    }
+    if (!b.gone && d < 95) { const f = 1 - d / 95, k = 6 * f; Body.setVelocity(b, { x: b.velocity.x + dx / (d || 1) * k, y: b.velocity.y + dy / (d || 1) * k - 1.5 * f }); }
+  });
+  for (let i = 0; i < 10; i++) parts.push({ x, y, vx: (Math.random() - .5) * 8, vy: (Math.random() - .8) * 6, r: 2 + Math.random() * 3, a: Math.random() * 6, life: 25 + Math.random() * 15, c: '#ffffff' });
+  NA_haptic(hits ? 'medium' : 'light');
 }
 function kill(b) {
-  b.dead = true; World.remove(eng.world, b);
-  const snow = b.label === 'snowman'; if (snow) { smashed++; score += 500; NA_haptic('medium'); } else score += 40;
-  for (let i = 0; i < (snow ? 14 : 9); i++) parts.push({ x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 7, vy: -Math.random() * 6 - 1, r: 2 + Math.random() * 4, a: Math.random() * 6, life: 40 + Math.random() * 25, c: snow ? '#ffffff' : '#bff2ff' });
-  hud(); if (!alive()) { state = 'won'; endT = 50; }
-}
-const alive = () => bodies.filter(b => b.label === 'snowman' && !b.dead).length;
-function NA_haptic(k) { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} }
-function hud() {
-  $('lvl').textContent = 'LEVEL ' + level;
-  $('shots').innerHTML = Array.from({ length: shotsMax }, (_, i) => `<img class="${i < shotsLeft ? '' : 'off'}" src="smash-fest/ball.webp" alt="">`).join('');
-  $('left').textContent = alive();
-}
-
-/* ---------- input ---------- */
-let drag = null;
-cv.addEventListener('pointerdown', e => { if (state !== 'play' || shotsLeft <= 0 || ball) return; cv.setPointerCapture(e.pointerId); drag = toWorld(e); aim = vec(drag); });
-cv.addEventListener('pointermove', e => { if (drag) aim = vec(toWorld(e)); });
-cv.addEventListener('pointerup', () => { if (drag && aim && aim.p > .12) fire(aim); drag = null; aim = null; });
-cv.addEventListener('pointercancel', () => { drag = null; aim = null; });
-function vec(p) { const dx = CX - p.x, dy = CY - p.y, d = Math.hypot(dx, dy), pw = Math.min(d, 120) / 120; const a = Math.atan2(dy, dx); return { a: Math.max(-1.45, Math.min(0.2, a)), p: pw, speed: 9 + 15 * pw }; }
-function fire(v) {
-  shotsLeft--; const vx = Math.cos(v.a) * v.speed, vy = Math.sin(v.a) * v.speed;
-  ball = Bodies.circle(CX + Math.cos(v.a) * 40, CY + Math.sin(v.a) * 40, 12, { density: .004, restitution: .25, friction: .3, frictionAir: 0, label: 'ball' });
-  Body.setVelocity(ball, { x: vx, y: vy }); World.add(eng.world, ball); ball.born = frame; NA_haptic('light'); hud();
+  if (b.gone) return; b.gone = true; World.remove(eng.world, b);
+  const col = { ice: '#9fe8ff', crate: '#ff9a2e', stone: '#8a90a8', can: '#dfe6f5' }[b.label];
+  for (let i = 0; i < 9; i++) parts.push({ x: b.position.x, y: b.position.y, vx: (Math.random() - .5) * 6, vy: -Math.random() * 5, r: 2 + Math.random() * 4, a: Math.random() * 6, life: 35 + Math.random() * 25, c: col });
+  score += b.label === 'can' ? 300 : b.label === 'stone' ? 60 : 25; if (b.label === 'can') NA_haptic('medium'); hud();
 }
 
 /* ---------- loop ---------- */
 function step() {
   if (state === 'play' || state === 'won') {
     Engine.update(eng, 1000 / 60); frame++;
-    bodies.forEach(b => { if (!b.dead && (b.position.y > H + 80 || b.position.x > W + 80)) { if (b.hp) kill(b); else { b.dead = true; World.remove(eng.world, b); } } });
-    if (ball) {
-      const sp = Math.hypot(ball.velocity.x, ball.velocity.y), out = ball.position.y > H + 60 || ball.position.x > W + 60 || ball.position.x < -60;
-      if (sp < .35 && frame - ball.born > 20) settle++; else settle = 0;
-      if (out || settle > 40 || frame - ball.born > 420) { World.remove(eng.world, ball); ball = null; settle = 0; if (state === 'play' && shotsLeft <= 0) endT = 70; }
-    }
-    if (endT > 0 && --endT === 0) { if (state === 'won') win(); else if (alive() && !ball) lose(); }
+    if (down && tgt && ++holdT % 14 === 0) fireAt(tgt);
+    flying.forEach(f => f.t++); const arrived = flying.filter(f => f.t >= 12); flying = flying.filter(f => f.t < 12); arrived.forEach(f => impact(f.x1, f.y1));
+    bodies.forEach(b => { if (!b.gone && b.label === 'can' && (b.position.y > PY + 26 || b.position.x < -30 || b.position.x > W + 30)) kill(b); else if (!b.gone && b.position.y > H + 50) { b.gone = true; World.remove(eng.world, b); } });
+    if (state === 'play' && !alive()) { state = 'won'; endT = 55; }
+    else if (state === 'play' && shotsLeft <= 0 && !flying.length && !endT) endT = 110;
+    if (endT > 0 && --endT === 0) { if (state === 'won') win(); else if (alive()) lose(); else { state = 'won'; endT = 20; } }
   }
-  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.life--; p.a += .2; }); parts = parts.filter(p => p.life > 0);
+  shake *= .85; parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .3; p.life--; p.a += .2; }); parts = parts.filter(p => p.life > 0);
   draw(); requestAnimationFrame(step);
 }
-function sprite(img, x, y, w, h, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(a || 0); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore(); }
+function spr(img, x, y, w, h, a) { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore(); }
 function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-  if (IMG.bg.complete && IMG.bg.naturalWidth) { const s = Math.max(cv.width / IMG.bg.naturalWidth, cv.height / IMG.bg.naturalHeight); ctx.drawImage(IMG.bg, (cv.width - IMG.bg.naturalWidth * s) / 2, cv.height - IMG.bg.naturalHeight * s, IMG.bg.naturalWidth * s, IMG.bg.naturalHeight * s); }
+  const bg = IMG.bg; if (bg.complete && bg.naturalWidth) { const s = Math.max(cv.width / bg.naturalWidth, cv.height / bg.naturalHeight); ctx.drawImage(bg, (cv.width - bg.naturalWidth * s) / 2, cv.height - bg.naturalHeight * s, bg.naturalWidth * s, bg.naturalHeight * s); }
+  const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake; ctx.setTransform(scale, 0, 0, scale, ox + sx, oy + sy);
+  PEDS.forEach(px => { spr(IMG.pedestal, px, PY + 45, 124, 104); });
+  bodies.forEach(b => { if (b.gone) return; const t = b.label;
+    if (t === 'can') { spr(IMG.can, b.position.x, b.position.y, CAN_W + 2, CAN_H + 1, b.angle); if (b.cone) { ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.drawImage(IMG.cone, -9, -CAN_H / 2 - 19, 18, 22); ctx.restore(); } }
+    else spr(IMG[t], b.position.x, b.position.y, BLK + 1.5, BLK + 1.5, b.angle); });
+  flying.forEach(f => { const k = f.t / 12, e = 1 - (1 - k) * (1 - k), x = f.x0 + (f.x1 - f.x0) * e, y = f.y0 + (f.y1 - f.y0) * e, r = 20 - 11 * e; spr(IMG.ball, x, y, r * 2, r * 2, f.t * .4); });
+  parts.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, p.life / 18); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); ctx.restore(); });
   ctx.setTransform(scale, 0, 0, scale, ox, oy);
-  // snow ground
-  const gg = ctx.createLinearGradient(0, GROUND, 0, H); gg.addColorStop(0, '#f4fbff'); gg.addColorStop(1, '#9fc8ec'); ctx.fillStyle = gg; ctx.fillRect(-300, GROUND, W + 600, 400);
-  ctx.fillStyle = 'rgba(42,14,63,.35)'; ctx.fillRect(-300, GROUND, W + 600, 4);
-  // cannon
-  const a = aim ? aim.a : -0.5; ctx.save(); ctx.translate(CX, CY + 6); ctx.rotate(a + 0.6); ctx.drawImage(IMG.cannon, -52, -44, 104, 80); ctx.restore();
-  // blocks and targets
-  (bodies || []).forEach(b => { if (b.dead) return; const t = b.label;
-    if (t === 'snowman') sprite(IMG.snowman, b.position.x, b.position.y - 3, 42, 44, b.angle); else sprite(IMG[t], b.position.x, b.position.y, BLK + 1, BLK + 1, b.angle); });
-  if (ball) sprite(IMG.ball, ball.position.x, ball.position.y, 26, 26, ball.angle);
-  // aim preview
-  if (aim) { let x = CX + Math.cos(aim.a) * 40, y = CY + Math.sin(aim.a) * 40, vx = Math.cos(aim.a) * aim.speed, vy = Math.sin(aim.a) * aim.speed;
-    for (let i = 0; i < 70; i++) { x += vx; y += vy; vy += G; if (y > GROUND) break; if (i % 4 === 0) { ctx.fillStyle = `rgba(255,255,255,${1 - i / 80})`; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); } } }
-  parts.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.min(1, p.life / 20); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r, p.r * 2, p.r * 2); ctx.restore(); });
+  if (tgt && down && state === 'play') { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 13, 0, 7); ctx.moveTo(tgt.x - 19, tgt.y); ctx.lineTo(tgt.x + 19, tgt.y); ctx.moveTo(tgt.x, tgt.y - 19); ctx.lineTo(tgt.x, tgt.y + 19); ctx.stroke(); }
+  ctx.save(); ctx.translate(CAN_X, CAN_Y + 40); ctx.rotate(aimA); ctx.drawImage(IMG.cannon, -125, -150, 250, 235); ctx.restore();
 }
 
 /* ---------- flow ---------- */
@@ -192,8 +181,8 @@ function show(id) { document.querySelectorAll('.overlay').forEach(o => o.classLi
 function begin(n) { build(n); state = 'play'; show(null); window.__naT0 = performance.now(); }
 function menu() { const p = prog(); $('playBtn').textContent = 'PLAY LEVEL ' + p.level; const tot = p.stars.reduce((a, b) => a + (b || 0), 0); $('bestStart').textContent = tot ? 'STARS ' + tot + '/' + NUM * 3 : ''; show('startOv'); }
 function win() {
-  state = 'over'; const bonus = shotsLeft * 250; score += bonus;
-  const stars = shotsLeft >= Math.ceil(shotsMax / 2) ? 3 : shotsLeft >= 1 ? 2 : 1, p = prog(); p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, stars); if (level >= p.level) p.level = Math.min(NUM, level + 1); store.set('sf_prog', p);
+  state = 'over'; const bonus = shotsLeft * 40; score += bonus; const r = shotsLeft / shotsMax, stars = r >= .4 ? 3 : r >= .15 ? 2 : 1, p = prog();
+  p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, stars); if (level >= p.level) p.level = Math.min(NUM, level + 1); store.set('sf_prog', p);
   window.__naReport({ game: 'smash-fest', score, stars, level, won: true });
   $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('stScore').textContent = score.toLocaleString(); $('stLeft').textContent = shotsLeft;
   $('winTag').textContent = 'Level ' + level + ' cleared'; $('nextBtn').style.display = level >= NUM ? 'none' : ''; NA_haptic('success'); show('winOv');
@@ -205,9 +194,9 @@ $('replayBtn').onclick = $('retryBtn').onclick = $('restartBtn').onclick = () =>
 $('resetBtn').onclick = () => { if (state === 'play') begin(level); };
 $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'pause'; $('pauseTag').textContent = 'Level ' + level; show('pauseOv'); };
 $('resumeBtn').onclick = () => { state = 'play'; show(null); };
-$('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 2; shotsMax = Math.max(shotsMax, 2); state = 'play'; endT = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
+$('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 8; shotsMax = Math.max(shotsMax, 8); state = 'play'; endT = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
 resize(); build(prog().level); state = 'menu'; menu(); requestAnimationFrame(step);
-window.__SF = { begin, get state() { return state; }, kill: () => bodies.filter(b => b.label === 'snowman' && !b.dead).forEach(kill) };
+window.__SF = { begin, get state() { return state; }, kill: () => bodies.filter(b => b.label === 'can' && !b.gone).forEach(kill), fire: (x, y) => fireAt({ x, y }) };
 </script>
 <script src="ui/ui.js"></script>
 <script>if (window.UI && UI.game) UI.game('#9fe3ff', '#2a7fb8');</script>
