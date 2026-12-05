@@ -22,7 +22,9 @@
     'party-hill':     { name: 'Disco Tower', type: 'tower', unlock: 4, sps: 1e4,
                         zones: ['Lobby Lounge', 'Roller Rink', 'Karaoke Club', 'Sky Lounge', 'Rooftop Party'], item: 'climber_cape' },
     'morro-bootcamp': { name: 'Morro Boot Camp', type: 'score', unlock: 5, base: 4000, sps: 2500,
-                        zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'], item: 'paintball_mask' }
+                        zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'], item: 'paintball_mask' },
+    'smash-fest':     { name: 'Smash Fest', type: 'puzzle', unlock: 6, base: 2500, sps: 1e4,
+                        zones: ['Snowy Square', 'Ice Rink', 'Lantern Lane', 'Frozen Lake', 'Aurora Stage'], item: 'snow_scarf' }
   };
   var GAME_IDS = Object.keys(GAMES);
   var STEPS = 50, PER_STEP = 3, ZONE = 10;
