@@ -641,7 +641,7 @@
     // roll display values back to "before", then animate forward
     disp.coins = (S.coins || 0) - T.coins; disp.gems = (S.gems || 0) - T.gems; disp.xp = Math.max(0, ((S.crown && S.crown.xp) || 0) - T.xp);
     // which chest slots are new since we last drew them?
-    var prev = lsGet('na_hub_slots', null), slots = (S.chests && S.chests.slots) || [];
+    var prev = T.prevSlots !== undefined ? T.prevSlots : lsGet('na_hub_slots', null), slots = (S.chests && S.chests.slots) || [];
     hiddenSlots = [];
     if (T.chests) {
       slots.forEach(function (c, i) { if (c && prev && !prev[i]) hiddenSlots.push(i); });
@@ -945,6 +945,7 @@
     if (hash === 'calendar') showTab('me', { scrollTo: 'calSec' });
     else showTab(RENDER[hash] ? hash : (first ? 'play' : curTab));
     var T = collectPending();
+    T.prevSlots = lsGet('na_hub_slots', null);
     renderAll();
     theatre(T).then(function (ran) {
       if (ran) return;
