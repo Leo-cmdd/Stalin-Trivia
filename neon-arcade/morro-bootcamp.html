@@ -191,6 +191,8 @@
   .stat .v { font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; }
   .stat .k { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
 </style>
+<script src="progression.js"></script>
+<script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
 </head>
 <body>
 <div id="app">
@@ -1018,6 +1020,7 @@ function finishRun() {
   const avg = st.react.length ? st.react.reduce((a, b) => a + b, 0) / st.react.length : 0;
   const isBest = S.score > best.v && S.score > 0;
   if (isBest) { best.v = S.score; store.set('mbc_best', best.v); }
+  window.__naReport({game:'morro-bootcamp', score: S.score, stars: 0, level: null, won: true});
   $('finalScore').textContent = S.score.toLocaleString();
   $('newBest').style.display = isBest ? 'block' : 'none';
   $('bestEnd').textContent = 'BEST ' + best.v.toLocaleString();

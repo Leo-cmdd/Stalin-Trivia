@@ -53,6 +53,8 @@
   .stars { font-size: 38px; letter-spacing: 6px; color: var(--gold); margin: 8px 0 6px; text-shadow: 0 0 14px rgba(255,216,74,.7); }
   .best { margin-top: 14px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .5px; }
 </style>
+<script src="progression.js"></script>
+<script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
 </head>
 <body>
 <div id="app">
@@ -251,6 +253,7 @@ function win() {
     p.level = Math.max(p.level, level + 1); p.best = Math.max(p.best || 0, level);
     store.set('sl_prog', p);
   }
+  window.__naReport({game:'slip-lines', score: st, stars: st, level: DAILY ? null : level, won: true, extra: {daily: !!DAILY}});
   $('winStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
   $('winTag').textContent = `${DAILY ? 'Daily ' + dailyLabel(DAILY) : 'Level ' + level} · ${L.lines.length} lines untangled`;
   setTimeout(() => $('winOv').classList.add('show'), 200);

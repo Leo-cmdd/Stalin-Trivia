@@ -232,6 +232,8 @@
   .stat .v { font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; }
   .stat .k { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
 </style>
+<script src="progression.js"></script>
+<script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
 </head>
 <body>
 <div id="app">
@@ -1142,6 +1144,7 @@ function showResults() {
   const score = Math.floor(S.score);
   const isNew = score > best;
   if (isNew) store.set('bb_best', score);
+  window.__naReport({game:'brick-blitz', score, stars: 0, level: null, won: true});
   $('finalScore').textContent = score.toLocaleString();
   $('newBest').style.display = isNew ? 'block' : 'none';
   $('bestEnd').textContent = 'BEST: ' + Math.max(best, score).toLocaleString();

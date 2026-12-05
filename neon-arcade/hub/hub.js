@@ -166,7 +166,7 @@
   function stat(id) {
     var r = road(id), b = r.best || 0;
     if (id === 'slip-lines') { var sl = lsGet('sl_prog', null); var lv = sl && sl.best; if (lv) return 'LEVEL ' + lv; }
-    if (id === 'neon-river') { var rr = lsGet('rr_prog', null); if (rr && Array.isArray(rr.stars)) { var s = rr.stars.reduce(function (a, c) { return a + (+c || 0); }, 0); if (s) return s + ' / 15 STARS'; } }
+    if (id === 'neon-river') { var rr = lsGet('rr_prog', null); if (rr && Array.isArray(rr.stars)) { var s = rr.stars.reduce(function (a, c) { return a + (+c || 0); }, 0); if (s) return s + ' / 90 STARS'; } }
     if (id === 'morro-bootcamp') b = Math.max(b, +lsGet('mbc_best', 0) || 0);
     if (id === 'brick-blitz') b = Math.max(b, +lsGet('bb_best', 0) || 0);
     if (id === 'party-hill') return b ? 'FLOOR ' + b : (r.runs ? 'FLOOR 1' : '');
