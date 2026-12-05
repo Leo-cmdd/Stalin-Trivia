@@ -493,3 +493,6 @@ img { -webkit-user-drag: none; }
   .rail { top: 40px; gap: 6px; } .rb .disc { width: 44px; height: 44px; }
 }
 @media (max-height: 640px) { .qhead { display: none; } .chests { margin-top: 8px; } }
+.slot, .card, .q, .rt, .daily, .hero, .item, .rb, .noads, .set { transition: transform var(--dur-fast) var(--ease-pop); }
+.slot.down, .card.down, .q.down, .rt.down, .daily.down, .hero.down, .item.down, .rb.down, .noads.down { transform: scale(.95); transition-duration: var(--dur-press); }
+.set.down { background: rgba(255, 255, 255, .04); }
