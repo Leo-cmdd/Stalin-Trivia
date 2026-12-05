@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1a0f3a">
-<title>Party Hill</title>
+<title>Disco Tower</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="brand/icon-gen-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,12 +35,12 @@
   .pill small { font-family: Rubik; font-size: 11px; color: var(--muted); }
   #mapScroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   #mapInner { position: relative; }
-  .summit { position: relative; height: 260px; padding-top: calc(var(--sat) + 70px); text-align: center;
-    background: radial-gradient(ellipse at 50% 85%, rgba(255,61,187,.55), rgba(107,43,217,.0) 60%), linear-gradient(180deg, #1a0f3a, #3a1a70); }
+  .summit { position: relative; height: 380px; background-size: cover; background-position: 50% 0; padding-top: calc(var(--sat) + 70px); text-align: center;
+    background-color: #1a0f3a; }
   .neonSign { display: inline-block; padding: 8px 22px; border: 4px solid var(--pink); border-radius: 18px; font-family: 'Lilita One';
     font-size: 18px; color: #fff; line-height: 1; box-shadow: 0 0 18px var(--pink), inset 0 0 14px var(--pink); text-shadow: 0 0 8px var(--pink); animation: flick 3s infinite; }
   .neonSign b { font-size: 44px; color: var(--gold); text-shadow: 0 0 12px var(--gold); font-weight: 400; }
-  .summitLeo { position: absolute; left: 50%; bottom: 4px; width: 92px; margin-left: -46px; }
+  .summitLeo { position: absolute; left: 50%; bottom: 4px; width: 120px; margin-left: -60px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
   @keyframes flick { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 94% { opacity: .55; } 96% { opacity: 1; } }
   .district { position: relative; background-size: cover, cover; background-repeat: no-repeat; border-top: 4px solid rgba(26,15,58,.6); }
   .district.locked::after { content: ''; position: absolute; inset: 0; background: rgba(26,15,58,.35); pointer-events: none; }
@@ -247,7 +247,7 @@
 <section id="map" class="screen">
   <div class="maptop">
     <a class="pill" id="homeLink" href="index.html" aria-label="Lobby"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z" fill="#ffd84a"/></svg></a>
-    <h1>PARTY HILL</h1>
+    <h1>DISCO TOWER</h1>
     <div class="pill" id="mapStars"></div>
   </div>
   <div id="mapScroll"><div id="mapInner"></div></div>
@@ -282,7 +282,7 @@
     <ul id="winWhy"></ul>
     <div class="wrow"><div>SCORE<b id="winScore">0</b></div><div>TIME<b id="winTime">0s</b></div><div id="winCoinsRow">COINS<b id="winCoins"></b></div></div>
     <button type="button" class="btn" id="nextBtn">NEXT FLOOR</button>
-    <button type="button" class="btn alt" id="mapBtn">HILL MAP</button>
+    <button type="button" class="btn alt" id="mapBtn">TOWER MAP</button>
   </div>
 </div>
 

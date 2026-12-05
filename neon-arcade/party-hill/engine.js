@@ -78,7 +78,7 @@
 
   /* ---------------- King Leo ---------------- */
   const LINES = {
-    enter: ['My party is at the TOP, darling. Up we go!', 'Another house! I make every doorway look good.', 'Open it for me. Royally.', 'I would do it myself, but my mane.'],
+    enter: ['My party is at the TOP, darling. Up we go!', 'Another floor! I make every doorway look good.', 'Open it for me. Royally.', 'I would do it myself, but my mane.'],
     win: ['Naturally. You were trained by royalty.', 'That was almost as gorgeous as my mane.', 'Fabulous! One step closer to MY party.', 'Bravo! I shall allow you a selfie.'],
     fail: ['Hmm. Not that, darling.', 'The crown says: try again.', 'We do not speak of that one.', 'Close! Ish.'],
     hint: ['Psst... look over there.', 'A king always points the way.', 'Even royalty needs a hint.'],
@@ -100,7 +100,7 @@
     return t.replace(/\{APP\}/g, B.APP_NAME || 'Roarcade').replace(/\{MASCOT\}/g, B.MASCOT_NAME || 'King Leo');
   }
   const leoMissing = {};
-  function leoSrc(pose) { return leoMissing[pose] ? PH.art.leoFallback(pose) : 'brand/leo-' + pose + '.svg'; }
+  function leoSrc(pose) { return leoMissing[pose] ? PH.art.leoFallback(pose) : 'brand/leo-' + pose + '.webp'; }
   function setLeoImg(img, pose) {
     img.dataset.pose = pose;
     img.onerror = () => { leoMissing[pose] = true; img.onerror = null; img.src = PH.art.leoFallback(pose); };

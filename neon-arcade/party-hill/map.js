@@ -1,12 +1,12 @@
-/* Party Hill floor-select map: a vertical climb up the painted hill (morro-assets/hill.webp).
-   Floor 1 is at the bottom, the party is at the summit. */
+/* Disco Tower floor-select map: a vertical ride up the tower. The tower banner (bg/tower-map.webp) crowns the top;
+   each district is its own painted room. Floor 1 is at the bottom, the rooftop party is at the top. */
 (function () {
   'use strict';
   const PH = window.PH = window.PH || {};
   const SEC_H = 800;
-  // zig-zag along the hill for 10 floors, bottom (index 0) to top (index 9)
+  // zig-zag across the room for 10 floors, bottom (index 0) to top (index 9)
   const XS = [0.26, 0.55, 0.78, 0.6, 0.3, 0.2, 0.46, 0.74, 0.62, 0.45];
-  const BGPOS = ['50% 100%', '20% 75%', '80% 60%', '50% 42%'];
+  const ROOMS = ['lower', 'market', 'palm', 'summit'];
   const TINT = [
     'linear-gradient(180deg, rgba(255,200,120,.05), rgba(40,20,70,.25))',
     'linear-gradient(180deg, rgba(255,140,90,.12), rgba(60,20,80,.3))',
@@ -19,11 +19,11 @@
     const wall = state === 'locked' ? '#8e86ad' : T.wall, roof = state === 'locked' ? '#5f5880' : T.deep;
     const big = f.party;
     return PH.art.svg(80, 80, `
-      <ellipse cx="40" cy="74" rx="30" ry="5" fill="#000" opacity=".25"/>
-      <rect x="12" y="30" width="56" height="44" rx="5" fill="${wall}" stroke="#2b2350" stroke-width="3"/>
-      <path d="M6 34 L40 ${big ? 4 : 10} L74 34Z" fill="${roof}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/>
-      ${state !== 'locked' ? '<rect x="52" y="14" width="12" height="12" rx="3" fill="#2f6fd6" stroke="#1b3f8a" stroke-width="2"/>' : ''}
-      ${big ? '<circle cx="40" cy="20" r="5" fill="#ffd84a" stroke="#2b2350" stroke-width="2"/>' : ''}`);
+      <ellipse cx="40" cy="74" rx="28" ry="5" fill="#000" opacity=".25"/>
+      <rect x="10" y="14" width="60" height="58" rx="${big ? 14 : 9}" fill="${wall}" stroke="#2b2350" stroke-width="3"/>
+      <rect x="17" y="21" width="46" height="44" rx="${big ? 10 : 5}" fill="${state === 'locked' ? '#3d3560' : roof}" stroke="#ffd84a" stroke-width="2" opacity=".95"/>
+      ${state !== 'locked' ? '<path d="M20 24 L40 24 L20 44Z" fill="#fff" opacity=".18"/>' : ''}
+      ${big ? '<circle cx="40" cy="12" r="9" fill="#d9dff2" stroke="#2b2350" stroke-width="2.5"/><path d="M33 9 H47 M32 14 H48 M40 3 V21 M35 5 V20 M45 5 V20" stroke="#8c93b5" stroke-width="1.3" fill="none"/>' : ''}`);
   }
 
   PH.renderMap = function (o) {
@@ -33,7 +33,7 @@
     const total = floors.reduce((a, f) => a + (prog.stars[f.n] || 0), 0);
     document.getElementById('mapStars').innerHTML = PH.art.icon('star', 22) + `<b>${total}</b><small>/${floors.length * 3}</small>`;
     const W = Math.min(inner.clientWidth || 390, 480);
-    let html = '<div class="summit"><div class="neonSign">KING LEO\'S<br><b>PARTY</b></div><img class="summitLeo" alt="" src="brand/leo-happy.webp" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'happy\')"></div>';
+    let html = '<div class="summit" style="background-image:url(party-hill/bg/tower-map.webp)"><img class="summitLeo" alt="" src="brand/leo-happy.webp" onerror="this.onerror=null;this.src=PH.art.leoFallback(\'happy\')"></div>';
     const ds = districts.slice().reverse();
     const reached = Math.min(prog.reached || 1, floors.length);
     ds.forEach((d) => {
@@ -43,7 +43,7 @@
       let path = '';
       pts.forEach((p, i) => { path += (i ? ` Q ${(pts[i - 1].x + p.x) / 2 + (i % 2 ? 40 : -40)} ${(pts[i - 1].y + p.y) / 2} ` : 'M ') + `${p.x.toFixed(0)} ${p.y.toFixed(0)}`; });
       const locked = d.from > reached;
-      html += `<section class="district ${d.night ? 'night' : ''} ${locked ? 'locked' : ''}" style="height:${SEC_H}px;background-image:${TINT[idx % 4]},url('morro-assets/hill.webp');background-position:center,${BGPOS[idx % 4]}">`;
+      html += `<section class="district ${d.night ? 'night' : ''} ${locked ? 'locked' : ''}" style="height:${SEC_H}px;background-image:${TINT[idx % 4]},url('party-hill/bg/${ROOMS[idx % 4]}.webp');background-position:center,50% 50%">`;
       html += `<div class="dname"><small>DISTRICT ${d.n}</small>${d.name}</div>`;
       html += `<svg class="mpath" width="${W}" height="${SEC_H}" viewBox="0 0 ${W} ${SEC_H}"><path d="${path}" fill="none" stroke="rgba(30,15,60,.55)" stroke-width="16" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff6e8" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/></svg>`;
       pts.forEach((p) => {
@@ -57,7 +57,7 @@
       });
       html += '</section>';
     });
-    html += '<div class="mapFoot">Tap a house to play</div>';
+    html += '<div class="mapFoot">Tap a floor to play</div>';
     inner.innerHTML = html;
     inner.querySelectorAll('.mnode').forEach((b) => b.addEventListener('click', () => {
       if (b.classList.contains('locked')) { b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle'); return; }

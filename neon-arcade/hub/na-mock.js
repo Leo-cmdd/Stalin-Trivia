@@ -9,7 +9,7 @@
     'slip-lines': { name: 'Slip Lines', unlock: 1, zones: ['Tangle Town', 'Knot Alley', 'Loop Lagoon', 'Spiral Peak', 'Gordian Throne'] },
     'brick-blitz': { name: 'Brick Blitz', unlock: 2, zones: ['Sandbox', 'Building Site', 'Steel Yard', 'Skyscraper', 'Demolition Derby'] },
     'neon-river': { name: 'Neon River', unlock: 3, zones: ['Canyon', 'Delta', 'Storm', 'Night', 'Volcano'] },
-    'party-hill': { name: 'Party Hill', unlock: 4, zones: ['Bottom Steps', 'Market Row', 'Lantern Lane', 'Rooftops', 'The Party'] },
+    'party-hill': { name: 'Disco Tower', unlock: 4, zones: ['Lobby Lounge', 'Roller Rink', 'Karaoke Club', 'Sky Lounge', 'Rooftop Party'] },
     'morro-bootcamp': { name: 'Morro Boot Camp', unlock: 5, zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'] }
   };
   var IDS = Object.keys(GAMES);

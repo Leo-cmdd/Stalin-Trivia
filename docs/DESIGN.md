@@ -62,7 +62,7 @@ card's bottom band. Never for buttons.
 | Slip Lines | Lagoon cyan `#2ff3ff` | `#0a8fb0` | puzzle, cool and calm |
 | Neon River (river-run) | Party pink `#ff3dbb` | `#a8147a` | the sunset canyon flight |
 | Brick Blitz | Mane orange `#ff9a2e` | `#c25a0a` | bricks, heat, speed |
-| Party Hill | Coral `#ff6b5a` | `#b8322a` | the hill houses (`hill.webp`) |
+| Disco Tower (id `party-hill`) | Coral `#ff6b5a` | `#b8322a` | the glittering neon party tower and its warm painted interiors (`party-hill/bg/`) |
 | Morro Boot Camp | Paint lime `#a6e22e` | `#5c8f0e` | paintball splats |
 
 ---
@@ -324,13 +324,13 @@ Target total kit < 2.5 MB WebP.
 | 20 | Light rays + reward burst | `fx-rays.png`, `fx-burst.png` | 1024 × 1024 | additive, rotate in CSS |
 | 21 | Confetti + sparkle sprites | `fx-confetti.png` (atlas), `fx-sparkle.png` | 512 × 512 | |
 | 22 | Home scene | `bg-home.webp` | 1170 × 2532 | the board's scene, upscaled/redone at full size |
-| 23 | Scene per game (start/result backdrop) | `bg-{slip,river,brick,hill,morro}.webp` | 1170 × 2532 | hill reuses `hill.webp` |
+| 23 | Scene per game (start/result backdrop) | `bg-{slip,river,brick,tower,morro}.webp` | 1170 × 2532 | tower reuses `party-hill/bg/tower-map.webp`; Morro keeps `hill.webp` |
 | 24 | Game cards 3:4 | `card-{game}.webp` | 540 × 720 | replace `hub/thumbs/*` |
 | 25 | Speech bubble | `bubble.png` | 480 × 240 | 9-slice |
 | 26 | Progress bar frame + fill | `bar-frame.png`, `bar-fill-gold.png` | 600 × 72 | 9-slice; fill tinted per accent |
 | 27 | Toggle on/off | `toggle-on/off.png` | 168 × 96 | |
 
-Leo poses stay the BRAND.md SVGs (no AI mascot art).
+Leo poses are the AI-generated white-disco-suit set from BRAND.md (always-on star shades); the owner should have the final Leo redrawn by an artist (AI art copyright caveat in BRAND.md). **Party Hill is now "Disco Tower"**: the game id and files stay `party-hill`, but the theme is a neon party skyscraper (districts Lobby Lounge, Roller Rink, Karaoke Club, Sky Lounge, plus rooftop parties) instead of a hillside; only Morro Boot Camp keeps the hill.
 
 ---
 

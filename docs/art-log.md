@@ -43,3 +43,27 @@ gpt-image-2 rejects `background:"transparent"`, so cut-outs were made on a flat 
 | 8 | generations | primary gold button skin (green screen) | 1536x1024 | medium | `ui/board/img/btn-gold.png` |
 | 9 | generations | gem v2, hexagonal (green screen) | 1024x1024 | medium | `ui/board/img/gem.png` |
 | 10 | generations | home scene, disco palace terrace | 1024x1536 | medium | `ui/board/img/bg-home.jpg` |
+
+## Disco rework (white disco outfit, Disco Tower)
+
+Model gpt-image-2, quality high, 16 image calls (budget 35). No `background:"transparent"`; cut-outs generated on flat #00ff00 and keyed/despilled locally (numpy). All results were viewed before use; none regenerated. The master doubles as the `idle` pose (no separate idle edit call).
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | master (white disco suit, shades over eyes) | 1024x1024 | old leo-idle on green |
+| 2 | edits | pose_happy | 1024x1024 | master |
+| 3 | edits | pose_sad | 1024x1024 | master |
+| 4 | edits | pose_wow | 1024x1024 | master |
+| 5 | edits | pose_point | 1024x1024 | master |
+| 6 | edits | pose_head | 1024x1024 | master |
+| 7 | edits | app icon (head with shades) | 1024x1024 | pose_head |
+| 8 | generations | thumb slip-lines (arrows on grid) | 1024x1536 | none |
+| 9 | generations | thumb brick-blitz (aim-and-shoot, numbered bricks, no paddle) | 1024x1536 | none |
+| 10 | edits | thumb party-hill (Leo + disco tower) | 1024x1536 | master |
+| 11 | generations | backdrop lower (Lobby Lounge) | 1024x1536 | none |
+| 12 | generations | backdrop market (Roller Rink) | 1024x1536 | none |
+| 13 | generations | backdrop palm (Karaoke Club) | 1024x1536 | none |
+| 14 | generations | backdrop summit (Sky Lounge) | 1024x1536 | none |
+| 15 | generations | backdrop party (rooftop party) | 1024x1536 | none |
+| 16 | generations | tower-map | 1024x1536 | none |
+

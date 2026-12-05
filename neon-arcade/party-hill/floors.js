@@ -1,4 +1,4 @@
-/* Party Hill floor definitions. Pure data: each floor composes one or more puzzle-type modules.
+/* Disco Tower (id party-hill) floor definitions. Pure data: each floor composes one or more puzzle-type modules.
    n: floor number (1-based, ordered by difficulty). par: seconds for the Perfect star.
    steps: [{ type: moduleName, p: params }]. clue: icon keys shown by the paid "clue" hint.
    Party floors (every 10th) chain several steps. */
@@ -22,14 +22,14 @@
   const G7 = { sol: g7sol, start: perm(g7sol, [0, 4, 1, 5, 2, 6, 3]), edges: ring(7).concat([[0, 2], [0, 3], [0, 4], [4, 6]]) };
 
   PH.districts = [
-    { n: 1, name: 'Lower Street', from: 1, to: 10 },
-    { n: 2, name: 'Market Steps', from: 11, to: 20 },
-    { n: 3, name: 'Palm Terraces', from: 21, to: 30 },
-    { n: 4, name: 'Summit Lights', from: 31, to: 40, night: true },
+    { n: 1, name: 'Lobby Lounge', from: 1, to: 10 },
+    { n: 2, name: 'Roller Rink', from: 11, to: 20 },
+    { n: 3, name: 'Karaoke Club', from: 21, to: 30 },
+    { n: 4, name: 'Sky Lounge', from: 31, to: 40, night: true },
   ];
 
   PH.floors = [
-    /* ---------- District 1: Lower Street (one input each, teaching floors) ---------- */
+    /* ---------- District 1: Lobby Lounge (one input each, teaching floors) ---------- */
     { n: 1, name: 'Doorbell', theme: 'pink', par: 20, clue: ['tap3'], lion: 'Ring for the King, darling!',
       steps: [{ type: 'knock', p: { gaps: [1, 1], beat: 450 } }] },
     { n: 2, name: 'Bead Curtain', theme: 'yellow', par: 30, clue: ['swipe', 'count'],
@@ -48,10 +48,10 @@
       steps: [{ type: 'gauge', p: { count: 1, zone: [0.58, 0.84], rate: 0.4 } }] },
     { n: 9, name: 'Patience, Darling', theme: 'yellow', par: 30, clue: ['wait'], lion: 'A king is never late. Everyone else is early.',
       steps: [{ type: 'wait', p: { secs: 6 } }] },
-    { n: 10, name: 'The DJ Booth', theme: 'lilac', party: true, par: 90, clue: ['eye', 'shake'], bg: { night: true },
+    { n: 10, name: 'Rooftop DJ Party', theme: 'lilac', party: true, par: 90, clue: ['eye', 'shake'], bg: { night: true },
       steps: [{ type: 'simon', p: { rounds: [3, 4, 5], seed: 21 } }, { type: 'shake', p: { mode: 'meter', need: 6 } }] },
 
-    /* ---------- District 2: Market Steps ---------- */
+    /* ---------- District 2: Roller Rink ---------- */
     { n: 11, name: 'Tangled Wires', theme: 'teal', par: 40, clue: ['drag'], lion: 'The buzzer is dead. Untangle it, darling.',
       steps: [{ type: 'untangle', p: G5 }] },
     { n: 12, name: 'Upside-Down Poster', theme: 'lilac', par: 40, clue: ['flip'],
@@ -70,10 +70,10 @@
       steps: [{ type: 'lights', p: { size: 3, presses: [4] } }] },
     { n: 19, name: 'Tiny Label', theme: 'lime', par: 45, clue: ['pinch'],
       steps: [{ type: 'zoom', p: { answer: 1, jars: [{ shape: 'heart', color: 'green' }, { shape: 'triangle', color: 'green' }, { shape: 'star', color: 'yellow' }, { shape: 'triangle', color: 'red' }, { shape: 'circle', color: 'blue' }] } }] },
-    { n: 20, name: 'Garden Party', theme: 'lime', party: true, par: 120, clue: ['tilt', 'tap', 'two'],
+    { n: 20, name: 'Rooftop Garden Party', theme: 'lime', party: true, par: 120, clue: ['tilt', 'tap', 'two'],
       steps: [{ type: 'tiltPour', p: { target: 'punch', need: 2.4, dir: 1 } }, { type: 'lights', p: { size: 3, presses: [0, 8] } }, { type: 'multiHold', p: { pos: [[60, 90], [280, 90], [150, 410]], lift: false } }] },
 
-    /* ---------- District 3: Palm Terraces ---------- */
+    /* ---------- District 3: Karaoke Club ---------- */
     { n: 21, name: 'Water Pipes', theme: 'sky', par: 50, clue: ['rotate'], lion: 'Water for my royal flowers!',
       steps: [{ type: 'pipes', p: { tiles: ['I1 L2 L1 L0', 'L3 I0 T0 L2', 'T1 L0 I1 I1'], src: 0, dst: 2, seed: 5 } }] },
     { n: 22, name: 'Count the Balloons', theme: 'pink', par: 55, clue: ['count', 'drag'],
@@ -92,10 +92,10 @@
       steps: [{ type: 'hidden', p: { spots: [[54, 110, 30, null], [300, 196, 26, null], [118, 348, 34, 0], [228, 352, 34, 1], [36, 446, 26, null]], covers: [[118, 344, '#ff3dbb'], [228, 348, '#2ff3ff']] } }] },
     { n: 29, name: 'Balloon Bunch', theme: 'yellow', par: 60, clue: ['hold'],
       steps: [{ type: 'gauge', p: { count: 3, zone: [0.66, 0.82], rate: 0.48 } }] },
-    { n: 30, name: 'Samba Stage', theme: 'brick', party: true, par: 150, clue: ['eye', 'drag', 'shake'], bg: { night: true },
+    { n: 30, name: 'Rooftop Glow Party', theme: 'brick', party: true, par: 150, clue: ['eye', 'drag', 'shake'], bg: { night: true },
       steps: [{ type: 'simon', p: { pads: ['red', 'blue', 'yellow', 'green', 'purple', 'orange'], rounds: [4, 5], seed: 33 } }, { type: 'untangle', p: G6 }, { type: 'shake', p: { mode: 'meter', need: 8, art: 'confetti' } }] },
 
-    /* ---------- District 4: Summit Lights (multi-step, red herrings) ---------- */
+    /* ---------- District 4: Sky Lounge (multi-step, red herrings) ---------- */
     { n: 31, name: 'Big Light Show', theme: 'night', par: 70, clue: ['tap'], bg: { night: true },
       steps: [{ type: 'lights', p: { size: 4, presses: [0, 6, 15] } }] },
     { n: 32, name: 'Marble Palace', theme: 'lilac', par: 70, clue: ['tilt', 'swipe'],
@@ -114,7 +114,7 @@
       steps: [{ type: 'zoom', p: { answer: 4, leaf: true, jars: [{ shape: 'star', color: 'yellow' }, { shape: 'star', color: 'purple' }, { shape: 'heart', color: 'red' }, { shape: 'heart', color: 'pink' }, { shape: 'diamond', color: 'purple' }, { shape: 'diamond', color: 'blue' }] } }] },
     { n: 39, name: 'Mango Storm', theme: 'lime', par: 60, clue: ['shake', 'eye'],
       steps: [{ type: 'shake', p: { fruits: 11, keyOn: 5, perShake: 2, seed: 19 } }] },
-    { n: 40, name: 'The Rooftop Bash', theme: 'night', party: true, par: 180, clue: ['tilt', 'shake', 'eye', 'timing'], bg: { night: true },
+    { n: 40, name: 'The Grand Rooftop Bash', theme: 'night', party: true, par: 180, clue: ['tilt', 'shake', 'eye', 'timing'], bg: { night: true },
       steps: [
         { type: 'tiltPour', p: { target: 'punch', need: 2.6, dir: 1 } },
         { type: 'shake', p: { mode: 'meter', need: 7, art: 'confetti' } },

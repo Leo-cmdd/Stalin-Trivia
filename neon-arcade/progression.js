@@ -19,8 +19,8 @@
                         zones: ['Sandbox', 'Building Site', 'Steel Yard', 'Skyscraper', 'Demolition Derby'], item: 'hard_hat' },
     'neon-river':     { name: 'Neon River', type: 'puzzle', unlock: 3, base: 3000, sps: 600,
                         zones: ['Canyon', 'Delta', 'Storm', 'Night', 'Volcano'], item: 'aviator_goggles' },
-    'party-hill':     { name: 'Party Hill', type: 'tower', unlock: 4, sps: 1e4,
-                        zones: ['Bottom Steps', 'Market Row', 'Lantern Lane', 'Rooftops', 'The Party'], item: 'climber_cape' },
+    'party-hill':     { name: 'Disco Tower', type: 'tower', unlock: 4, sps: 1e4,
+                        zones: ['Lobby Lounge', 'Roller Rink', 'Karaoke Club', 'Sky Lounge', 'Rooftop Party'], item: 'climber_cape' },
     'morro-bootcamp': { name: 'Morro Boot Camp', type: 'score', unlock: 5, base: 4000, sps: 2500,
                         zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'], item: 'paintball_mask' }
   };

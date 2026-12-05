@@ -45,10 +45,15 @@ the player does. Identity in one line: *a glam night-club lion whose whole perso
 - **Self-proclaimed:** nobody crowned him (running gag).
 
 ### Signature look (the four things that make him Leo)
+*Updated outfit: Leo now wears a white disco suit and ALWAYS wears his shades. See the "Current look" block below.*
 1. **Oversized round, cloud-like mane** in orange-gold. It is the silhouette; it must read as a black blob at 48 px.
 2. **Small gold crown with a mini disco ball** on the centre point and a pink gem on the band, worn tilted.
-3. **Gold star-shaped sunglasses**, usually pushed up on his head, worn on the eyes when he is being "cool".
-4. **Short cape**, royal purple outside with a hot-pink lining, plus a gold "L" medallion.
+3. **Gold star-shaped sunglasses, ALWAYS worn over the eyes** (never pushed up, eyes never visible, in every pose). Emotion is shown with the eyebrows above the shades, the mouth and the body. No star-shaped pupils.
+4. **White disco dancing outfit**: white flared-trouser suit with wide lapels and an open collar, subtle sparkle accents, a gold disco-ball medallion, and white platform shoes with gold soles. The old purple cape is retired.
+
+**Current look (AI-generated, gpt-image-2):** painted style, master pose is a smug hip-cocked disco stance. Poses `idle`, `happy` (dancing, arms up), `sad` (hand to forehead), `wow` (mouth open, hands out), `point` (disco point to the viewer's right) and `head` are edited from the master. Files are `brand/leo-*.png` and `.webp`, 512 x 512 with transparent background (the old `.svg` files are legacy and unused). Generation log: `docs/art-log.md`.
+
+**Copyright warning:** purely AI-generated art may not be copyrightable in many jurisdictions (e.g. the US Copyright Office requires human authorship), so we may not be able to stop others copying Leo. **Recommendation: have the final King Leo (and the logo and icon) redrawn or heavily repainted by a human artist** before launch, using these images as the brief, and keep a record of prompts and human edits.
 
 Chibi proportions: the head is about as big as the whole body. Outline is dark plum `#2a0e3f`, never black.
 
@@ -61,7 +66,7 @@ Chibi proportions: the head is about as big as the whole body. Outline is dark p
 
 ### Do
 - Make him the butt of the joke (his vanity, his drama).
-- Keep the four signature items visible in every pose (sunglasses may be on the head or the eyes).
+- Keep the four signature items visible in every pose (the shades are always on his eyes).
 - Use the poses for their jobs: `happy` for wins, `sad` for losses, `wow` for rewards and chests,
   `point` for tutorials and "look here", `idle` for the hub, `head` for avatars, push icons and badges.
 - Give him per-game costumes later (pilot goggles, paintball visor, hard hat) on top of the base design.
@@ -74,7 +79,7 @@ Chibi proportions: the head is about as big as the whole body. Outline is dark p
 - Don't make him mean to the player, guilt-trip, or mock failure.
 - Don't redraw him off-model: no realistic lion, no long body, no black outlines, no other crown shape.
 - Don't use him in ads that misrepresent gameplay.
-- Don't use AI image generators for final mascot art (copyright and look-alike risk; see the research doc).
+- The current art is AI-generated and is a placeholder for launch: see the copyright note above and have the final Leo redrawn by an artist. Never prompt for existing characters (no Simba, Alex, King Julien or any lemur, and no copy of a specific film's white suit).
 
 ### Where he appears
 Splash and loading, onboarding (3 screens), hub home (idle with a rotating speech bubble), game select
@@ -85,11 +90,11 @@ error states ("The royal Wi-Fi has fainted.").
 ### Files (`neon-arcade/brand/`)
 | File | Use |
 |---|---|
-| `leo-idle.svg` | Hub, default. Hands on hips, smug smirk, shades up. |
+| `leo-idle.svg` | Hub, default. Hand on hip, smug smirk, shades on. |
 | `leo-happy.svg` | Win, celebration. Arms up, confetti. |
 | `leo-sad.svg` | Lose. Fake-crying, paw to forehead, crown slipping. |
-| `leo-wow.svg` | Rewards, chests, unlocks. Star-eyes, arms out, sparkles. |
-| `leo-point.svg` | Tutorials. Shades on, points to the viewer's right. Mirror with CSS `transform: scaleX(-1)` to point left. |
+| `leo-wow.svg` | Rewards, chests, unlocks. Mouth open, hands out, eyebrows up (shades stay on, no star eyes). |
+| `leo-point.svg` | Tutorials. Disco point to the viewer's right. Mirror with CSS `transform: scaleX(-1)` to point left. |
 | `leo-head.svg` | Avatars, badges, notifications. |
 | `icon.svg`, `icon-1024/512/192/180.png` | App icon. |
 | `logo.svg` | Wordmark. |
@@ -132,7 +137,7 @@ The logo is converted to paths, so it does not need the font.
 ---
 
 ## 5. App icon rules
-- Leo's head (shades up, smug) on a bright royal-purple radial gradient with light rays and a gold rim.
+- Leo's head (shades over the eyes, smug) on a bright royal-purple radial gradient with light rays and a gold rim.
   **No text** in the icon.
 - `icon.svg` is the master. PNGs: `icon-1024.png` (App Store, Play feature source), `icon-512.png` (Play / PWA),
   `icon-192.png` (PWA / Android), `icon-180.png` (iOS home screen). All are full-bleed squares with no transparency.
@@ -156,14 +161,14 @@ we want your original, better design that keeps the identity below.
 - Chibi proportions (head about 1:1 to 1:1.5 with the body). Readable silhouette at 48 px.
 - Oversized, round, cloud-like orange-gold mane (blow-dried, glamorous). This is his silhouette.
 - Small gold crown worn tilted, with a **mini disco ball** on the centre point and a pink gem on the band.
-- Gold **star-shaped sunglasses**, shown both pushed up on the mane and worn.
-- Short cape: royal purple outside (`#6b2bd9`), hot-pink lining (`#ff3dbb`); gold "L" medallion.
+- Gold **star-shaped sunglasses**, always worn over the eyes.
+- White disco suit (flared trousers, wide lapels, open collar), gold disco-ball medallion, white platform shoes. (The purple cape is retired; `royal` remains a UI colour.)
 - Fur `#ffd9a0`, mane `#ff9a2e` to `#ffd84a`, outline dark plum `#2a0e3f` (not black), cyan `#2ff3ff` eye glints.
 - Style: flat 2D vector with soft cel shading, friendly and bright, family-friendly.
 
 **Must-avoid (legal):** it must not resemble Disney's Simba or Mufasa, DreamWorks' Alex or King Julien
 (*Madagascar*), or the MGM lion. No lemur or primate features, no leaf or fruit crown, no tropical setting.
-No AI-generated imagery in any deliverable or in the process beyond private mood boards (please confirm).
+Current in-app art is AI-generated (see the copyright note in section 2); the commissioned artist's deliverables are expected to be human-made, redrawing the current Leo. (Please confirm.)
 
 **Personality:** vain (mane flips, mirror selfies), dramatic (fake faints, royal decrees), party DJ, warm-hearted.
 He is the joke, never mean to the player.

@@ -15,7 +15,7 @@
     { id: 'slip-lines', file: 'slip-lines.html', title: 'Slip Lines', thumb: 'hub/thumbs/slip-lines.webp', c1: '#2ff3ff', c2: '#ff3dbb', deep: '#55307f' },
     { id: 'brick-blitz', file: 'brick-blitz.html', title: 'Brick Blitz', thumb: 'hub/thumbs/brick-blitz.webp', c1: '#2f7dff', c2: '#2ff3ff', deep: '#1d4a9e' },
     { id: 'neon-river', file: 'river-run.html', title: 'Neon River', thumb: 'hub/thumbs/neon-river.webp', c1: '#ff3dbb', c2: '#ffb25e', deep: '#123f8c' },
-    { id: 'party-hill', file: 'party-hill.html', title: 'Party Hill', thumb: 'hub/thumbs/party-hill.webp', c1: '#ff5fae', c2: '#8b5cff', deep: '#4a1a5e' },
+    { id: 'party-hill', file: 'party-hill.html', title: 'Disco Tower', thumb: 'hub/thumbs/party-hill.webp', c1: '#ff5fae', c2: '#8b5cff', deep: '#4a1a5e' },
     { id: 'morro-bootcamp', file: 'morro-bootcamp.html', title: 'Morro Boot Camp', thumb: 'hub/thumbs/morro.webp', c1: '#ff9a2e', c2: '#ffd84a', deep: '#6b2a18' }
   ];
   var G = {}; GAMES.forEach(function (g) { G[g.id] = g; });
