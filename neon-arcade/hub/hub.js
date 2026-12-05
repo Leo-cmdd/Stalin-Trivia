@@ -915,7 +915,7 @@
 
   /* ---------------- live updates ---------------- */
   var changeT = 0;
-  if (NA.on) NA.on('change', function () { if (theatreBusy || openBusy) return; clearTimeout(changeT); changeT = setTimeout(renderAll, 60); });
+  if (NA.on) NA.on('change', function () { if (theatreBusy || openBusy) return; clearTimeout(changeT); changeT = setTimeout(function () { if (!theatreBusy && !openBusy) renderAll(); }, 60); });
   var lastSec = 0;
   setInterval(function () {
     if (theatreBusy || document.hidden) return;

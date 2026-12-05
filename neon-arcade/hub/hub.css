@@ -437,7 +437,7 @@ img { -webkit-user-drag: none; }
 .reel .strip .lucky { color: var(--gold); } .reel .strip .plain { color: #cfc4ff; }
 .reel.win { box-shadow: inset 0 0 0 3px var(--ok), 0 4px 0 #13703d, 0 0 26px rgba(61, 255, 154, .6); }
 .loot { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 96px; margin-top: 12px; }
-.lt { width: 84px; padding: 10px 4px 8px; border-radius: 16px; background: linear-gradient(180deg, #34177a, #1d0a3c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16);
+.lt { width: 74px; padding: 10px 4px 8px; border-radius: 16px; background: linear-gradient(180deg, #34177a, #1d0a3c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16);
   display: flex; flex-direction: column; align-items: center; gap: 4px; animation: lootIn .32s var(--ease-pop) both; }
 .lt svg { width: 42px; height: 42px; }
 .lt b { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; }
