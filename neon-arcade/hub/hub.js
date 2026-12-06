@@ -410,12 +410,30 @@
     { n: 'Disco Cape', r: 'epic', p: 4000, a: IMG('it-cape') },
     { n: 'Golden Mane', r: 'leg', p: 300, gem: 1, a: IMG('it-goldmane') }
   ];
+  ITEMS.forEach(function (it, i) { it.id = ['crown', 'shades', 'neonmane', 'goggles', 'cape', 'goldmane'][i]; it.slot = { crown: 'head', shades: 'eyes', goggles: 'eyes', neonmane: 'mane', goldmane: 'mane', cape: 'back' }[it.id]; });
+  function wardrobe() { var w = lsGet('na_wardrobe', null) || {}; w.owned = w.owned || []; w.on = w.on || {}; return w; }
+  function dressedLeo(cls) {
+    var w = wardrobe(), on = w.on, lay = function (slot, front) { var id = on[slot]; return id ? '<img class="wl w-' + id + (front ? ' f' : ' b') + '" src="' + KIT + 'it-' + id + '.webp" alt="">' : ''; };
+    return '<div class="dleo ' + (cls || '') + '">' + lay('back') + lay('mane') + '<img class="wbody" src="hub/dance/d4.webp" alt="King Leo">' + lay('eyes', 1) + lay('head', 1) + '</div>';
+  }
+  function itemTap(i) {
+    var it = ITEMS[i], w = wardrobe();
+    if (w.owned.indexOf(it.id) < 0) {
+      var cur = it.gem ? 'gems' : 'coins', ok = false;
+      try { ok = NA.spend ? NA.spend(cur, it.p) : false; } catch (e) {}
+      if (!ok) { toast('Not enough ' + cur + ' yet. Keep playing!'); hap('fail'); return; }
+      w.owned.push(it.id); w.on[it.slot] = it.id; hap('success'); sfx.fanfare(); confetti(30); toast(it.n + ' is yours! Leo is wearing it.');
+    } else { w.on[it.slot] = w.on[it.slot] === it.id ? null : it.id; hap('light'); }
+    lsSet('na_wardrobe', w); S = NA.getState(); paintTop(); renderShop();
+  }
   function renderShop() {
     var gift = S.gift || {};
     var h = '<div class="gift-card u-card"><span class="gi">' + I.gift + '</span><div><b class="u-txt u-h3">Lion\'s Gift</b><span class="u-small">' + (gift.ready ? 'Free every 4 hours' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
       (gift.ready ? '<button class="btn press" id="shopGift">Open</button>' : '') + '</div>';
-    h += '<div class="sec-t u-txt u-h3">Royal wardrobe ' + SOON + '</div><div class="items">' + ITEMS.map(function (it) {
-      return '<button class="item u-card press r-' + it.r + '" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
+    var W = wardrobe();
+    h += '<div class="sec-t u-txt u-h3">Royal wardrobe</div><div class="items">' + ITEMS.map(function (it, ix) {
+      var own = W.owned.indexOf(it.id) >= 0, worn = W.on[it.slot] === it.id;
+      return '<button class="item u-card press r-' + it.r + (worn ? ' worn' : '') + '" data-item="' + ix + '">' + (own ? '' : '') + '<span class="u-cost">' + (own ? (worn ? 'WEARING' : 'WEAR') : (it.gem ? I.gem : I.coin) + fmt(it.p)) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
     }).join('') + '</div>';
     h += '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No breaks + a 5th chest slot</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
     h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
@@ -435,7 +453,7 @@
     var c = S.crown || { level: 1, xpInLevel: 0, xpToNext: 50 }, st = S.streak || { n: 0, best: 0, freezes: 0 };
     var totalRuns = GAMES.reduce(function (a, g) { return a + runs(g.id); }, 0), steps = GAMES.reduce(function (a, g) { return a + (road(g.id).step || 0); }, 0);
     $('meSub').textContent = 'Guest · saved on this device';
-    var h = '<div class="prof u-card"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3 class="u-txt u-h2">Royal Guest</h3><p class="u-small">Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
+    var h = '<div class="mestage">' + dressedLeo() + '<button class="u-btn s green press" id="dressBtn">Dress up</button></div><div class="prof u-card"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3 class="u-txt u-h2">Royal Guest</h3><p class="u-small">Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
       '<div class="rbar u-bar"><i style="width:' + Math.round(c.xpInLevel / c.xpToNext * 100) + '%"></i></div></div></div>';
     h += '<div class="sec-t u-txt u-h3">Stats</div><div class="stats"><div><b>' + fmt(totalRuns) + '</b><span>Runs</span></div><div><b>' + steps + '</b><span>Road steps</span></div><div><b>' + (st.best || 0) + '</b><span>Best streak</span></div></div>';
     h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + (stat(g.id) || (unlocked(g.id) ? '—' : 'Crown ' + unlockAt(g.id))) + '</b></div>'; }).join('') + '</div>';
@@ -488,6 +506,7 @@
     if (!RENDER[tab]) tab = 'play';
     var changed = tab !== curTab; curTab = tab;
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === tab); });
+    $('app').classList.toggle('home', tab === 'play');
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
     RENDER[tab]();
     if (tab === 'road') scrollRoadToCurrent();
@@ -961,6 +980,8 @@
     if ((el = t.closest('#dailyCard'))) { e.preventDefault(); launch('slip-lines', el.getAttribute('href'), el.querySelector('.cal-ic')); return; }
     if ((el = t.closest('a.day'))) { e.preventDefault(); launch('slip-lines', el.getAttribute('href'), el); return; }
     if ((el = t.closest('.rt'))) { roadGame = el.dataset.rt; renderRoad(); scrollRoadToCurrent(); return; }
+    if (t.closest('#dressBtn')) { showTab('shop'); return; }
+    if ((el = t.closest('[data-item]'))) { itemTap(+el.dataset.item); return; }
     if (t.closest('[data-soon]')) { toast('Coming soon! The royal tailor is still sewing.'); return; }
     if ((el = t.closest('.set'))) { var k = el.dataset.set, v = !settings()[k]; NA.setSetting(k, v); S = NA.getState(); applySettings(); el.querySelector('.tog').classList.toggle('on', v); if (k === 'haptics' && v) hap('medium'); return; }
     if ((el = t.closest('[data-dev]'))) { devAction(el.dataset.dev); return; }
