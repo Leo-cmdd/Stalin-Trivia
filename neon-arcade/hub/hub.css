@@ -429,3 +429,14 @@ img { -webkit-user-drag: none; }
 .qsheet .q .qt .u-q { font-size: 15px; }
 @media (max-height: 760px) { .play { min-height: 66px; } .play .pth { width: 50px; height: 50px; } .play .lbl { font-size: 32px; } .rail { top: 60px; gap: 8px; } }
 #v-play .venue { left: -12%; right: -12%; height: 96%; }
+/* chest slots live on the right rail as small circles (timer under each), like the other rail buttons */
+#v-play .rail .chests { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+#v-play .rail .slot { width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%; border-width: 3px; }
+#v-play .rail .slot .ch { top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+#v-play .rail .slot .sl { position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%); font-size: 11px; z-index: 2; }
+#v-play .rail .slot.empty .sl, #v-play .rail .slot .ad { display: none; }
+#v-play .rail .slot.empty { background: rgba(44, 15, 92, .55); border: 3px dashed rgba(255, 216, 74, .55); box-shadow: none; }
+#v-play .rail .slot.empty .ch { opacity: .35; width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+#v-play .rail .slot.ready::after { content: '!'; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ruby); border: 2px solid var(--plum); color: #fff; font: 400 13px/16px var(--font-display); text-align: center; }
+#v-play .play { margin-bottom: 6px; }
+@media (max-height: 760px) { #v-play .rail .slot { width: 46px; height: 46px; } #v-play .rail .chests { gap: 10px; } }
