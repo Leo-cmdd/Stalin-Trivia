@@ -303,3 +303,12 @@ html body .overlay .card > .btn.u-ic:active, html body .overlay .card > .lobby-b
 @media (prefers-reduced-motion: reduce) { .u-disco, #playBtn, html body .overlay .card .btn { animation: none !important; } }
 .u-disco::before, html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic)::before, #playBtn::before, .juke .jplay.green::before { animation: u-twinkle 1.84s steps(2) infinite; }
 @keyframes u-twinkle { 50% { opacity: .55; } }
+
+/* the game's logo sits inside its picture on the start card */
+html body .overlay .card.u-start .u-hero { position: relative; }
+html body .overlay .card.u-start .u-hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(0deg, rgba(18, 6, 42, .8), transparent); }
+html body .overlay .card.u-start .u-hero .u-logo { position: absolute; z-index: 1; left: 4%; bottom: 4%; width: 92%; height: 34%; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); animation: u-pop .45s .2s var(--ease-pop) both; }
+html body .overlay .card.u-start .u-hero.small .u-logo { height: 40%; }
+html body .overlay .card > .btn:not(.u-ic) { white-space: nowrap; flex-basis: auto; min-width: 66%; margin-left: auto; margin-right: auto; }
+html body .overlay .card > .btn:not(.u-ic) { width: auto; padding-left: 28px; padding-right: 28px; }
+html body .overlay .card > .u-break { flex: 0 0 100%; height: 0; }
