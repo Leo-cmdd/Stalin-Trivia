@@ -171,12 +171,19 @@
   function bump(id) { var e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
 
   /* ---------------- Leo ---------------- */
-  var leoImg = $('leoImg'), bubbleT = 0, poseT = 0;
+  var leoImg = $('leoImg'), bubbleT = 0, poseT = 0, posing = false, danceI = 0;
+  var DANCE = ['hub/dance/d1.webp', 'hub/dance/d4.webp', 'hub/dance/d2.webp', 'hub/dance/d3.webp'];
+  DANCE.forEach(function (u) { var i = new Image(); i.src = u; });
+  setInterval(function () {
+    if (posing || document.hidden || document.querySelector('.rm')) return;
+    danceI = (danceI + 1) % DANCE.length; leoImg.src = DANCE[danceI];
+    var l = $('leo'); l.classList.remove('beat'); void l.offsetWidth; l.classList.add('beat');
+  }, 460);
   function leoSrc(pose) { return ART[pose] || ART.idle; }
   function setPose(pose, ms) {
-    leoImg.src = leoSrc(pose);
+    posing = pose !== 'idle'; leoImg.src = pose === 'idle' ? DANCE[danceI] : leoSrc(pose);
     clearTimeout(poseT);
-    if (ms) poseT = setTimeout(function () { leoImg.src = leoSrc('idle'); }, ms);
+    if (ms) poseT = setTimeout(function () { posing = false; leoImg.src = DANCE[danceI]; }, ms);
   }
   leoImg.onerror = function () { if (leoImg.src.indexOf(LEO_FALLBACK) < 0) leoImg.src = LEO_FALLBACK; };
   function say(text, ms) {
@@ -257,6 +264,22 @@
         (isDone ? '<span class="tick">' + I.check + '</span>' : '') + '</button>';
     }).join('');
   }
+  var CH_ORDER = { ready: 0, unlocking: 1, locked: 2 };
+  function renderChestRb() {
+    var slots = (S.chests && S.chests.slots) || [], have = slots.filter(Boolean), rb = $('chestRb'); if (!rb) return;
+    var best = have.slice().sort(function (a, b) { return (CH_ORDER[a.status] || 3) - (CH_ORDER[b.status] || 3); })[0];
+    $('chestDisc').innerHTML = chestSVG(best ? best.tier : 'wooden');
+    rb.classList.toggle('ready', !!best && best.status === 'ready'); rb.classList.toggle('none', !best);
+    $('chestLab').textContent = !best ? '' : best.status === 'ready' ? 'OPEN!' : best.status === 'unlocking' ? fmtClock(best.msLeft) : '';
+    var cb = rb.querySelector('.cnt'); if (cb) cb.remove();
+    if (have.length) rb.insertAdjacentHTML('beforeend', '<span class="u-badge cnt">' + have.length + '</span>');
+  }
+  function chestRoom() {
+    renderChests(); var m = (S.chests && S.chests.meter) || 0;
+    var s = sheet('<h3>Chests</h3><div class="chests room">' + $('chests').innerHTML + '</div><div class="meterline"><span class="u-txt">Next chest</span><span class="meter big">' +
+      [0, 1, 2].map(function (i) { return '<i class="' + (i < m ? 'on' : '') + '"></i>'; }).join('') + '</span><span class="u-small">Win with a star</span></div>', 'croom');
+    s.el.addEventListener('click', function (e) { if (e.target.closest('.slot')) s.close(); }, true);
+  }
   var hiddenSlots = [];
   function renderChests() {
     var slots = (S.chests && S.chests.slots) || [null, null, null, null];
@@ -279,9 +302,11 @@
     var tot = 0; for (var j = cr.level; j < L; j++) tot += NA.xpToNext(j);
     var pct = Math.max(4, Math.min(100, Math.round(100 * (tot - left) / tot)));
     el.style.display = '';
-    el.innerHTML = '<div class="gth"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</div><div class="gin"><div class="u-txt gt">' + esc(nxt.title) + ' \u00b7 Crown ' + L + '</div><div class="gb"><div class="u-bar"><i style="width:' + pct + '%"></i></div><span class="u-txt">' + fmt(left) + ' XP</span></div></div>';
+    el.style.setProperty('--p', pct);
+    el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">' + IMG('crown', 'ncr') + L + '</span>';
+    el.dataset.msg = nxt.title + ' opens at Crown ' + L + '. ' + fmt(left) + ' XP to go!';
   }
-  function renderHome() { renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); }
+  function renderHome() { renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {
@@ -314,10 +339,26 @@
         '<div class="foot"><span class="stat' + (st && !lock ? '' : ' muted') + '">' + (lock ? 'Locked' : st || 'Not played yet') + '</span>' +
         '<span class="road-line"><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(g.id) * 100) + '%"></i></span><span class="u-txt u-num">' + step + '</span></span></div></button>';
     }).join('');
+    renderJuke();
     var seenNew = lsGet('na_hub_seen_new', []);
     GAMES.forEach(function (g) { if (unlocked(g.id) && seenNew.indexOf(g.id) < 0) seenNew.push(g.id); });
     lsSet('na_hub_seen_new', seenNew); updateDot();
   }
+  var jIdx = 0;
+  function renderJuke(dir) {
+    var list = gameOrder(), n = list.length; jIdx = (jIdx % n + n) % n; var g = list[jIdx], lock = !unlocked(g.id);
+    $('juke').innerHTML = '<div class="jwin' + (lock ? ' locked' : '') + (dir ? ' in-' + dir : '') + '"><img src="' + g.thumb + '" alt="">' +
+      (lock ? '<div class="jlock">' + I.lock + '<b class="u-txt">Crown ' + unlockAt(g.id) + '</b></div>' : '') + '</div>' +
+      '<img class="jbox" src="hub/jukebox.webp" alt="">' +
+      '<div class="jdots">' + list.map(function (x, i) { return '<i' + (i === jIdx ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      '<div class="jtitle u-txt">' + esc(g.title) + '</div>' +
+      '<button class="jarrow l u-btn purple u-round press" id="jPrev" aria-label="Previous game"><i class="chev"></i></button>' +
+      '<button class="jarrow r u-btn purple u-round press" id="jNext" aria-label="Next game"><i class="chev"></i></button>' +
+      '<button class="jplay u-btn ' + (lock ? 'off' : 'green u-shine') + ' press" id="jPlay" data-g="' + g.id + '">' + (lock ? 'LOCKED' : 'PLAY') + '</button>';
+  }
+  function jStep(d) { jIdx += d; hap('light'); sfx.tick(); renderJuke(d > 0 ? 'r' : 'l'); }
+  (function () { var sx = null; document.addEventListener('pointerdown', function (e) { if (e.target.closest('.jwin')) sx = e.clientX; });
+    document.addEventListener('pointerup', function (e) { if (sx != null && Math.abs(e.clientX - sx) > 40) jStep(e.clientX < sx ? 1 : -1); sx = null; }); })();
   function updateDot() {
     var seenNew = lsGet('na_hub_seen_new', []);
     $('gamesDot').hidden = !GAMES.some(function (g) { return unlocked(g.id) && !runs(g.id) && seenNew.indexOf(g.id) < 0; });
@@ -891,7 +932,12 @@
     var t = e.target, el;
     if ((el = t.closest('.tab'))) { if (el.dataset.tab !== curTab) { hap('light'); showTab(el.dataset.tab); } else if (el.dataset.tab !== 'play') showTab(el.dataset.tab); return; }
     if (t.closest('.pth')) { heroIdx++; hap('light'); renderHero(true); return; }
+    if (t.closest('#jPrev')) { jStep(-1); return; }
+    if (t.closest('#jNext')) { jStep(1); return; }
+    if ((el = t.closest('#jPlay'))) { var jg = el.dataset.g; if (unlocked(jg)) launch(jg, null, document.querySelector('.jwin')); else toast(G[jg].title + ' opens at Crown ' + unlockAt(jg) + '!'); return; }
     if (t.closest('#questRb')) { questSheet(); return; }
+    if (t.closest('#chestRb')) { chestRoom(); return; }
+    if ((el = t.closest('#goal'))) { toast(el.dataset.msg || ''); return; }
     if (t.closest('#playBtn')) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#hero .th')); return; }
     if (t.closest('#swapBtn')) { heroIdx++; hap('light'); renderHero(true); return; }
     if ((el = t.closest('#hero')) && !t.closest('#swapBtn')) { if (curHero) launch(curHero.id, null, el.querySelector('.th')); return; }
@@ -937,7 +983,7 @@
     if (curTab === 'play') {
       if (prevReady !== nowReady) { renderChests(); renderRails(); if (/ready/.test(nowReady) && nowReady !== prevReady) { hap('success'); say(line('chestReady')); } }
       else {
-        (S.chests.slots || []).forEach(function (c, i) { if (c && c.status === 'unlocking') { var l = document.querySelector('.slot[data-slot="' + i + '"] .sl'); if (l) l.textContent = fmtClock(c.msLeft); } });
+        (S.chests.slots || []).forEach(function (c, i) { if (c && c.status === 'unlocking') { var l = document.querySelector('.slot[data-slot="' + i + '"] .sl'); if (l) l.textContent = fmtClock(c.msLeft); } }); renderChestRb();
         if (S.gift && !S.gift.ready) $('giftLab').textContent = fmtLeft(S.gift.msLeft || 0);
       }
     }
