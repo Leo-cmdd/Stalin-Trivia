@@ -44,10 +44,24 @@
     card.querySelectorAll('.how i, .rules .ic').forEach(function (e, i) { e.textContent = i + 1; e.classList.add('u-num'); });
   }
   function leave() { var b = document.querySelector('.lobby-btn') || document.querySelector('.lobby-pill'); if (b) b.click(); else location.href = 'index.html'; }
+  /* start cards: game name in the ribbon, the game's art as the hero, ONE short line, PLAY. No rule lists. */
+  var SLUG = { 'slip-lines': ['slip-lines', 'Tap a line to slide it out'], 'brick-blitz': ['brick-blitz', 'Aim, fire, beat the clock'], 'river-run': ['neon-river', 'Steer left, fire right'],
+    'morro-bootcamp': ['morro', 'Paint the suspects, not the civilians'], 'smash-fest': ['smash-fest', 'Knock every can off the stands'] };
+  function startCard(card) {
+    var page = (location.pathname.split('/').pop() || '').replace('.html', ''), info = SLUG[page];
+    card.classList.add('u-start'); card.dataset.ribbon = document.title || 'Get ready!'; if (card.dataset.ribbon.length > 12) card.classList.add('u-long');
+    if (!info) return;
+    var hero = document.createElement('div'); hero.className = 'u-hero' + (card.querySelector('#secScroll') ? ' small' : '');
+    hero.innerHTML = '<img src="' + base + '../hub/thumbs/' + info[0] + '.webp" alt="">';
+    var line = document.createElement('div'); line.className = 'u-line'; line.textContent = info[1];
+    var logo = card.querySelector('.logo'); logo.parentNode.insertBefore(hero, logo); logo.parentNode.insertBefore(line, logo);
+  }
   function cards() {
     document.querySelectorAll('.overlay .card').forEach(function (card) {
       if (card.dataset.ui) return; card.dataset.ui = '1';
       var hd = card.querySelector('.hd');
+      if (!hd && card.querySelector('.logo')) startCard(card);
+      hd = card.querySelector('.hd');
       if (!hd) { // start cards: a ribbon above the big title
         hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = card.dataset.ribbon || 'Get ready!'; card.insertBefore(hd, card.firstChild);
       } else if (card.firstElementChild !== hd) card.insertBefore(hd, card.firstChild);
