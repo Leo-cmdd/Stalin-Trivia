@@ -389,7 +389,7 @@
       var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1;
       if (i % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
       var cls = i <= step ? 'done' : i === step + 1 ? 'cur' : '';
-      html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
+      html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + ' c' + (i % 5) + (i % 2 ? ' zl' : ' zr') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
         (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i > 1 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
     }
     html += '</div>';
@@ -412,12 +412,12 @@
   ];
   function renderShop() {
     var gift = S.gift || {};
-    var h = '<div class="gift-card u-card"><span class="gi">' + I.gift + '</span><div><b class="u-txt u-h3">Lion\'s Gift</b><span class="u-small">' + (gift.ready ? 'A free chest from the King. Every 4 hours!' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
+    var h = '<div class="gift-card u-card"><span class="gi">' + I.gift + '</span><div><b class="u-txt u-h3">Lion\'s Gift</b><span class="u-small">' + (gift.ready ? 'Free every 4 hours' : 'Next free gift in ' + fmtLeft(gift.msLeft || 0)) + '</span></div>' +
       (gift.ready ? '<button class="btn press" id="shopGift">Open</button>' : '') + '</div>';
     h += '<div class="sec-t u-txt u-h3">Royal wardrobe ' + SOON + '</div><div class="items">' + ITEMS.map(function (it) {
       return '<button class="item u-card press r-' + it.r + '" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + (it.gem ? I.gem : I.coin) + fmt(it.p) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No more breaks between runs. Bonus rewards stay. Plus a 5th chest slot.</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    h += '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No breaks + a 5th chest slot</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
     h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
       return '<button class="item u-card press r-rare" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
