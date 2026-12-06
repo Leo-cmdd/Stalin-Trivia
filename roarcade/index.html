@@ -42,10 +42,11 @@
           <button class="rb press" id="streakRb" aria-label="Streak"><span class="disc" data-icon="flame"></span><span class="lab u-txt" id="streakLab">0 days</span></button>
           <button class="rb press" id="questRb" aria-label="Daily quests"><span class="disc" data-icon="trophy"></span></button>
           <button class="rb press" id="dailyRb" aria-label="Daily puzzle"><span class="disc" data-icon="calendar"></span><span class="lab u-txt">Daily</span></button>
+          <button class="rb press" id="meterRb" aria-label="Chest meter"><span class="disc" data-icon="chestSmall"></span><span class="meter" id="meter"><i></i><i></i><i></i></span></button>
         </div>
         <div class="rail r">
           <button class="rb press" id="giftRb" aria-label="Lion's Gift"><span class="disc" data-icon="gift"></span><span class="lab u-txt" id="giftLab">Gift</span></button>
-          <button class="rb press" id="meterRb" aria-label="Chest meter"><span class="disc" data-icon="chestSmall"></span><span class="meter" id="meter"><i></i><i></i><i></i></span></button>
+          <div class="chests" id="chests"></div>
         </div>
         <button class="leo-wrap" id="leoBtn" aria-label="King Leo"><div class="leo" id="leo"><img id="leoImg" alt=""></div></button>
         <div class="bubble hide" id="bubble"></div>
@@ -59,7 +60,6 @@
 
       <div class="qhead"><span class="u-txt u-h3">Daily quests <b id="qCount">0/3</b></span><span class="u-txt rst" id="qReset"></span></div>
       <div class="quests" id="quests"></div>
-      <div class="chests" id="chests"></div>
     </section>
 
     <section class="view scroll" id="v-games" data-view="games">
