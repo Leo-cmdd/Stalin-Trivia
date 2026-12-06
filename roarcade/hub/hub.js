@@ -506,7 +506,7 @@
     if (!RENDER[tab]) tab = 'play';
     var changed = tab !== curTab; curTab = tab;
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === tab); });
-    $('app').classList.toggle('home', tab === 'play');
+    $('app').classList.toggle('home', tab === 'play'); $('app').classList.toggle('juketab', tab === 'games');
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
     RENDER[tab]();
     if (tab === 'road') scrollRoadToCurrent();
