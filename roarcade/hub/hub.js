@@ -178,6 +178,17 @@
     d2: { ar: 242 / 460, head: [6, -2, 32], eyes: [41, 15, 40], mane: [-2, 1, 104], back: [6, 30, 96] },
     d3: { ar: 314 / 460, head: [24, -3, 28], eyes: [42, 15, 32], mane: [17, 0, 80], back: [14, 30, 80] },
     d4: { ar: 273 / 460, head: [13, -3, 31], eyes: [44, 16, 36], mane: [2, 1, 100], back: [6, 30, 94] } };
+  /* Leo stands on the painted dance floor whatever the phone's shape: the backdrop is drawn at full screen height from the top,
+     and the floor's middle sits at 77% of it. */
+  function placeLeo() {
+    var app = $('app'), w = $('leoBtn'), st = $('stage'); if (!app || !w || !st || !app.classList.contains('home')) return;
+    var a = app.getBoundingClientRect(), s = st.getBoundingClientRect(), floorY = a.top + a.height * 0.77;
+    var size = Math.min(a.width * 0.66, 270, (floorY - s.top) * 0.95);
+    w.style.width = size + 'px'; w.style.height = size + 'px'; w.style.maxHeight = 'none';
+    w.style.bottom = Math.round(s.bottom - floorY) + 'px';
+    var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size - 6) + 'px';
+  }
+  addEventListener('resize', placeLeo);
   function poseKey(src) { var m = /dance\/(d\d)\./.exec(src || ''); return m ? m[1] : null; }
   function dressHome() {
     var k = poseKey(leoImg.getAttribute('src')), P = POSE[k], bx = $('lbox'); if (!bx) return;
@@ -320,7 +331,7 @@
     el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">' + IMG('crown', 'ncr') + L + '</span>';
     el.dataset.msg = nxt.title + ' opens at Crown ' + L + '. ' + fmt(left) + ' XP to go!';
   }
-  function renderHome() { if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = DANCE[danceI]; dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
+  function renderHome() { setTimeout(placeLeo, 0); if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = DANCE[danceI]; dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {
@@ -520,7 +531,7 @@
     if (!RENDER[tab]) tab = 'play';
     var changed = tab !== curTab; curTab = tab;
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === tab); });
-    $('app').classList.toggle('home', tab === 'play'); $('app').classList.toggle('juketab', tab === 'games');
+    $('app').classList.toggle('home', tab === 'play'); setTimeout(placeLeo, 0); $('app').classList.toggle('juketab', tab === 'games');
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
     RENDER[tab]();
     if (tab === 'road') scrollRoadToCurrent();
