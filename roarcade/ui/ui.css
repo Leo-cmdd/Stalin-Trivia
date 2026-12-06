@@ -238,3 +238,26 @@ html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red
 /* watch-ad buttons move to pink so they never look like PLAY */
 html body .overlay .card .btn.ad, .u-btn.ad { --f1: #ff9be0; --f2: #ff3dbb; --f3: #d61f95; --deep: #8f1468; }
 .btn.ad { --f1: #ff9be0; --f2: #ff3dbb; --f3: #d61f95; --deep: #8f1468; }
+
+/* ---------- result screen v2 ---------- */
+/* buttons are compact pills in the middle, not edge to edge */
+html body .overlay .card > .btn:not(.u-ic) { flex: 0 0 66%; margin-left: 17%; margin-right: 17%; padding-left: 14px; padding-right: 14px; } /* compact, but still alone on its row */
+html body .overlay .card > .u-ic { width: 70px; height: 70px; }
+html body .overlay .card > .u-ic .ki { width: 66px; height: 66px; filter: drop-shadow(0 4px 0 rgba(42, 14, 63, .7)); }
+/* lighter inner panel for contrast */
+html body .overlay .card { background: radial-gradient(120% 70% at 50% 0%, #9a63ff 0%, #6f2fe0 45%, #4c1a9e 100%) padding-box, linear-gradient(180deg, #fff0a0, #ffd84a 40%, #e39a12) border-box; }
+/* results: no X, Leo reacts, big stars pop in one by one */
+html body .overlay .card.u-result > .u-x { display: none; }
+html body .overlay .card.u-result .u-leo { position: absolute; z-index: -1; left: -18px; top: -112px; width: 120px; height: 120px; object-fit: contain; animation: u-leoUp .5s .15s var(--ease-pop) both; pointer-events: none; }
+@keyframes u-leoUp { from { transform: translateY(60px) rotate(-8deg); opacity: 0; } }
+html body .overlay .card.u-result .stars { margin: 4px 0 8px; gap: 2px; }
+html body .overlay .card.u-result .stars .ki, html body .overlay .card.u-result .stars .u-g { width: 74px; height: 74px; animation: u-star .45s var(--ease-pop) both; }
+html body .overlay .card.u-result .stars > :nth-child(1) { animation-delay: .25s; transform: rotate(-12deg) translateY(6px); }
+html body .overlay .card.u-result .stars > :nth-child(2) { animation-delay: .5s; transform: translateY(-10px) scale(1.25); }
+html body .overlay .card.u-result .stars > :nth-child(3) { animation-delay: .75s; transform: rotate(12deg) translateY(6px); }
+@keyframes u-star { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .85; } }
+html body .overlay .card .u-rew { display: flex; justify-content: center; gap: 8px; margin: 4px 0 6px; }
+html body .overlay .card .u-rew span { display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 6px; border-radius: 999px; background: #2c0f5c; box-shadow: inset 0 3px 0 rgba(0,0,0,.35), 0 0 0 2px var(--plum); animation: u-pop .35s 1s var(--ease-pop) both; }
+html body .overlay .card .u-rew .ki { width: 28px; height: 28px; }
+html body .overlay .card .u-rew b { font: 400 18px var(--font-display); color: #fff; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; }
+html body .overlay .card.u-result > .tag { font-size: 13px; margin: 2px 0 6px; }

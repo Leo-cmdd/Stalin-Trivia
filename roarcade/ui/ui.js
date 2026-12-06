@@ -76,7 +76,7 @@
     document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
   /* secondary card actions become icon-only buttons (like the bottom nav); the label stays for screen readers */
-  var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP/, 'tab-road'], [/OPTION/, 'gear']];
+  var ICONS = [[/LOBBY/, 'dz-home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'dz-replay'], [/SECTOR|MAP/, 'dz-map'], [/OPTION/, 'dz-gear']];
   function iconize() {
     document.querySelectorAll('.overlay .card .btn.alt, .overlay .card .btn.ghost, .overlay .card .btn.cyan, .overlay .card .lobby-btn').forEach(function (b) {
       if (b.dataset.ic) { if (!b.querySelector('.ki')) paint(b); return; }
@@ -87,6 +87,35 @@
   }
   function paint(b) { b.classList.add('u-ic'); b.innerHTML = UI.ki(b.dataset.ic); }
   UI.iconize = iconize;
+
+  /* result screens: Leo reacts, the stars are the hero, and the rewards from this run are shown. No X (the home icon is the exit). */
+  try { if (window.NA && NA.reportRun && !NA.__uiWrapped) { var orig = NA.reportRun; NA.reportRun = function () { var r = orig.apply(NA, arguments); UI.last = { r: r, t: Date.now(), won: arguments[0] && arguments[0].won }; return r; }; NA.__uiWrapped = 1; } } catch (e) {}
+  var RESULT = /^(winOv|resultOv|clearOv|failOv|reviveOv)$/;
+  function decorate(ov) {
+    var card = ov.querySelector('.card'); if (!card || !RESULT.test(ov.id)) return;
+    card.classList.add('u-result');
+    var stars = card.querySelector('.stars'), full = stars ? stars.querySelectorAll('img[src*="star.webp"]').length : 0;
+    var lose = /fail|revive/i.test(ov.id) || (UI.last && Date.now() - UI.last.t < 4000 && UI.last.won === false) || (stars && !full && stars.textContent.indexOf('★') < 0 && stars.children.length);
+    var leo = card.querySelector('.u-leo'); if (!leo) { leo = document.createElement('img'); leo.className = 'u-leo'; leo.alt = ''; card.appendChild(leo); }
+    leo.src = base + '../brand/leo-' + (lose ? 'sad' : 'happy') + '.webp';
+    var row = card.querySelector('.u-rew'); if (row) row.remove();
+    var L = UI.last && Date.now() - UI.last.t < 6000 ? UI.last.r : null;
+    if (L && (L.xp || L.coins)) {
+      var meter = 0; try { meter = (NA.getState().chests || {}).meter || 0; } catch (e) {}
+      row = document.createElement('div'); row.className = 'u-rew';
+      row.innerHTML = (L.xp ? '<span>' + UI.ki('crown') + '<b>+' + L.xp + '</b></span>' : '') + (L.coins ? '<span>' + UI.ki('coin') + '<b>+' + L.coins + '</b></span>' : '') +
+        '<span>' + UI.ki('chest-wood') + '<b>' + Math.min(meter, 3) + '/3</b></span>';
+      var first = card.querySelector('.btn'); card.insertBefore(row, first);
+    }
+  }
+  function watchResults() {
+    document.querySelectorAll('.overlay').forEach(function (ov) {
+      if (!RESULT.test(ov.id)) return;
+      new MutationObserver(function () { var on = ov.classList.contains('show') || (!ov.classList.contains('hidden') && getComputedStyle(ov).display !== 'none'); if (on && !ov.dataset.dec) { ov.dataset.dec = 1; setTimeout(function () { decorate(ov); }, 30); } if (!on) ov.dataset.dec = ''; })
+        .observe(ov, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchResults); else watchResults();
   function later() { setTimeout(iconize, 60); setTimeout(iconize, 600); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(cards, 0); }); else setTimeout(cards, 0);
