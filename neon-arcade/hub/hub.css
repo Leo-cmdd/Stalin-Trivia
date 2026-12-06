@@ -493,3 +493,13 @@ img { -webkit-user-drag: none; }
 .juke .jplay { position: absolute; z-index: 3; left: 24%; right: 24%; top: 71%; width: auto; min-height: 56px; font-size: 26px; }
 .juke .jdots { position: absolute; z-index: 3; left: 0; right: 0; top: 27.8%; display: flex; justify-content: center; gap: 6px; }
 .juke .jdots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .35); border: 2px solid var(--plum); } .juke .jdots i.on { background: var(--gold); }
+
+/* Leo performs ON the stage; the crowd watches from the front and bounces to the same beat */
+#v-play .stage { overflow: hidden; }
+#v-play .leo-wrap { bottom: 21%; width: min(46vw, 190px); max-height: 56%; z-index: 1; }
+#v-play .crowd { position: absolute; z-index: 2; left: -8%; right: -8%; bottom: -2%; height: 30%; pointer-events: none;
+  background: url(crowd.webp) center bottom / cover no-repeat; transform-origin: 50% 100%; }
+#v-play .crowd.beat { animation: crowdBeat .46s ease-out; }
+@keyframes crowdBeat { 0% { transform: translateY(0); } 35% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+#v-play .nextu { z-index: 4; }
+#v-play .bubble { z-index: 4; }

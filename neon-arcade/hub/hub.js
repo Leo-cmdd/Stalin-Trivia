@@ -177,7 +177,7 @@
   setInterval(function () {
     if (posing || document.hidden || document.querySelector('.rm')) return;
     danceI = (danceI + 1) % DANCE.length; leoImg.src = DANCE[danceI];
-    var l = $('leo'); l.classList.remove('beat'); void l.offsetWidth; l.classList.add('beat');
+    var l = $('leo'), cr = $('crowd'); [l, cr].forEach(function (e) { if (!e) return; e.classList.remove('beat'); void e.offsetWidth; e.classList.add('beat'); });
   }, 460);
   function leoSrc(pose) { return ART[pose] || ART.idle; }
   function setPose(pose, ms) {
