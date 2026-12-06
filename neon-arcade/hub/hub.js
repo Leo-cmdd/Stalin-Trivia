@@ -228,7 +228,7 @@
       '<div class="road-line"><span class="u-txt u-num">' + step + '/50</span><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(h.id) * 100) + '%"></i></span><span class="rw">' + chestSVG(nc % 10 === 0 ? 'gold' : 'silver') + '</span></div>' +
       '</div>' + (list.length > 1 ? '<button class="swap u-btn purple press" id="swapBtn" aria-label="Next game">' + I.swap + '</button>' : '');
     el.style.setProperty('--accent', g.c1); el.style.setProperty('--accent-deep', g.deep);
-    $('playBtn').innerHTML = '<span class="pth" aria-label="Switch game"><img src="' + g.thumb + '" alt="">' + (list.length > 1 ? '<i class="chev"></i>' : '') + '</span><span class="pcol"><span class="lbl">PLAY</span><small class="pname">' + esc(g.title) + '</small></span>';
+    $('playBtn').innerHTML = '<span class="lbl">PLAY NOW</span>';
     if (anim) { el.classList.remove('swapping'); void el.offsetWidth; el.classList.add('swapping'); }
 
   }
@@ -938,7 +938,8 @@
     if (t.closest('#questRb')) { questSheet(); return; }
     if (t.closest('#chestRb')) { chestRoom(); return; }
     if ((el = t.closest('#goal'))) { toast(el.dataset.msg || ''); return; }
-    if (t.closest('#playBtn')) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#hero .th')); return; }
+    if (t.closest('#playBtn')) { var ord = gameOrder(), hi = curHero ? ord.map(function (g) { return g.id; }).indexOf(curHero.id) : 0; jIdx = hi < 0 ? 0 : hi; hap('light'); showTab('games'); return; }
+    if (false) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#hero .th')); return; }
     if (t.closest('#swapBtn')) { heroIdx++; hap('light'); renderHero(true); return; }
     if ((el = t.closest('#hero')) && !t.closest('#swapBtn')) { if (curHero) launch(curHero.id, null, el.querySelector('.th')); return; }
     if (t.closest('#leoBtn')) { leoTap(); return; }

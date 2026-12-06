@@ -503,3 +503,7 @@ img { -webkit-user-drag: none; }
 @keyframes crowdBeat { 0% { transform: translateY(0); } 35% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
 #v-play .nextu { z-index: 4; }
 #v-play .bubble { z-index: 4; }
+
+/* PLAY NOW: a compact green pill in the middle, not edge to edge */
+#v-play #playBtn { align-self: center; width: auto; min-width: 230px; max-width: 72%; min-height: 66px; padding: 8px 34px; justify-content: center; margin: 12px auto 8px; }
+#v-play #playBtn .lbl { font-size: 34px; letter-spacing: .04em; white-space: nowrap; }
