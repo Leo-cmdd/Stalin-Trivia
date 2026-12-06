@@ -347,7 +347,7 @@
   var jIdx = 0;
   function renderJuke(dir) {
     var list = gameOrder(), n = list.length; jIdx = (jIdx % n + n) % n; var g = list[jIdx], lock = !unlocked(g.id);
-    $('juke').innerHTML = '<div class="jwin' + (lock ? ' locked' : '') + (dir ? ' in-' + dir : '') + '"><img src="' + g.thumb + '" alt="">' +
+    $('juke').innerHTML = '<div class="jwin' + (lock ? ' locked' : '') + (dir ? ' in-' + dir : '') + '"><img src="' + g.thumb + '" alt=""><img class="jlogo" src="hub/thumbs/logo-' + g.thumb.split('/').pop().replace('.webp', '') + '.webp" alt="' + esc(g.title) + '">' +
       (lock ? '<div class="jlock">' + I.lock + '<b class="u-txt">Crown ' + unlockAt(g.id) + '</b></div>' : '') + '</div>' +
       '<img class="jbox" src="hub/jukebox.webp" alt="">' +
       '<div class="jdots">' + list.map(function (x, i) { return '<i' + (i === jIdx ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
