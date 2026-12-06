@@ -52,7 +52,8 @@
     card.classList.add('u-start'); card.dataset.ribbon = document.title || 'Get ready!'; if (card.dataset.ribbon.length > 12) card.classList.add('u-long');
     if (!info) return;
     var hero = document.createElement('div'); hero.className = 'u-hero' + (card.querySelector('#secScroll') ? ' small' : '');
-    hero.innerHTML = '<img src="' + base + '../hub/thumbs/' + info[0] + '.webp" alt="">';
+    hero.innerHTML = '<img src="' + base + '../hub/thumbs/' + info[0] + '.webp" alt=""><img class="u-logo" src="' + base + '../hub/thumbs/logo-' + info[0] + '.webp" alt="' + (document.title || '') + '">';
+    card.dataset.ribbon = "Let's play!"; card.classList.remove('u-long');
     var line = document.createElement('div'); line.className = 'u-line'; line.textContent = info[1];
     var logo = card.querySelector('.logo'); logo.parentNode.insertBefore(hero, logo); logo.parentNode.insertBefore(line, logo);
   }
@@ -85,7 +86,8 @@
       new MutationObserver(function () { if (!b.querySelector('.ki')) paint(b); }).observe(b, { childList: true });
     });
   }
-  function paint(b) { b.classList.add('u-ic'); b.innerHTML = UI.ki(b.dataset.ic); }
+  function paint(b) { b.classList.add('u-ic'); b.innerHTML = UI.ki(b.dataset.ic);
+    var p = b.previousElementSibling; if (p && !p.classList.contains('u-ic') && !p.classList.contains('u-break')) { var br = document.createElement('i'); br.className = 'u-break'; b.parentNode.insertBefore(br, b); } }
   UI.iconize = iconize;
 
   /* result screens: Leo reacts, the stars are the hero, and the rewards from this run are shown. No X (the home icon is the exit). */
