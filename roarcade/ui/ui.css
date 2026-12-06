@@ -261,3 +261,45 @@ html body .overlay .card .u-rew span { display: flex; align-items: center; gap: 
 html body .overlay .card .u-rew .ki { width: 28px; height: 28px; }
 html body .overlay .card .u-rew b { font: 400 18px var(--font-display); color: #fff; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; }
 html body .overlay .card.u-result > .tag { font-size: 13px; margin: 2px 0 6px; }
+
+/* ================= DISCO GREEN: the one "press me" button (PLAY, NEXT, RESUME, TRY AGAIN) =================
+   glossy emerald body, a field of glitter that twinkles, a rainbow light sweep, and a soft green glow that pulses on the beat */
+.u-disco, html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic), #playBtn, .juke .jplay.green {
+  --f1: #8dffa3; --f2: #2fe07a; --f3: #0fae55; --deep: #0a6b37;
+  background:
+    radial-gradient(circle at 9% 28%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 18% 66%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 27% 38%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 36% 74%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 44% 22%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 53% 58%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 61% 30%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 69% 72%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 77% 24%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 85% 60%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 93% 36%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 40% 48%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 73% 46%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 22% 50%, rgba(255,255,255,.95) 0 1.6px, transparent 2.4px),
+    linear-gradient(180deg, var(--f1) 0%, var(--f2) 46%, var(--f3) 100%) !important;
+  box-shadow: 0 5px 0 var(--deep), 0 5px 0 3px var(--plum), 0 0 22px rgba(47, 224, 122, .55) !important;
+  animation: u-discoGlow 1.84s ease-in-out infinite;
+}
+.u-disco::after, html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic)::after, #playBtn::after, .juke .jplay.green::after {
+  content: ''; position: absolute; top: -30%; bottom: -30%; left: -60px; width: 46px; transform: skewX(-20deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 120, 230, .45), rgba(255, 255, 255, .85), rgba(120, 220, 255, .45), transparent);
+  animation: u-discoSweep 3.2s ease-in-out infinite;
+}
+@keyframes u-discoSweep { 0%, 70% { left: -60px; } 100% { left: calc(100% + 60px); } }
+@keyframes u-discoGlow { 0%, 100% { box-shadow: 0 5px 0 var(--deep), 0 5px 0 3px var(--plum), 0 0 14px rgba(47, 224, 122, .35); } 50% { box-shadow: 0 5px 0 var(--deep), 0 5px 0 3px var(--plum), 0 0 30px rgba(47, 224, 122, .8); } }
+html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic):active, #playBtn:active { animation: none; }
+
+/* round secondary buttons: the same glossy material (royal purple), a plain 3D icon on top. No mirror ball. */
+html body .overlay .card > .btn.u-ic, html body .overlay .card > .lobby-btn.u-ic { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--plum) !important;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), rgba(255,255,255,0) 42%), linear-gradient(180deg, #b98aff, #8a4bf0 50%, #6b2bd9) !important;
+  box-shadow: 0 4px 0 #3a1580, 0 4px 0 3px var(--plum) !important; overflow: visible; }
+html body .overlay .card > .btn.u-ic .ki, html body .overlay .card > .lobby-btn.u-ic .ki { width: 40px; height: 40px; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .8)); }
+html body .overlay .card > .btn.u-ic:active, html body .overlay .card > .lobby-btn.u-ic:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a1580, 0 1px 0 3px var(--plum) !important; }
+@media (prefers-reduced-motion: reduce) { .u-disco, #playBtn, html body .overlay .card .btn { animation: none !important; } }
+.u-disco::before, html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic)::before, #playBtn::before, .juke .jplay.green::before { animation: u-twinkle 1.84s steps(2) infinite; }
+@keyframes u-twinkle { 50% { opacity: .55; } }

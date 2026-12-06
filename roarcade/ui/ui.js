@@ -76,7 +76,7 @@
     document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
   /* secondary card actions become icon-only buttons (like the bottom nav); the label stays for screen readers */
-  var ICONS = [[/LOBBY/, 'dz-home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'dz-replay'], [/SECTOR|MAP/, 'dz-map'], [/OPTION/, 'dz-gear']];
+  var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP/, 'tab-road'], [/OPTION/, 'gear']];
   function iconize() {
     document.querySelectorAll('.overlay .card .btn.alt, .overlay .card .btn.ghost, .overlay .card .btn.cyan, .overlay .card .lobby-btn').forEach(function (b) {
       if (b.dataset.ic) { if (!b.querySelector('.ki')) paint(b); return; }
