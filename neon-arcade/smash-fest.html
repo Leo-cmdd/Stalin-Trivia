@@ -259,6 +259,7 @@ resize(); build(prog().level); state = 'menu'; menu(); requestAnimationFrame(loo
 window.__SF = { snap: () => items.map(i => [i.t, +i.body.position.x.toFixed(3), +i.body.position.y.toFixed(3), +i.body.position.z.toFixed(3)]), begin, get state() { return state; }, fireScreen: (x, y) => fireAt(targetFrom({ clientX: x, clientY: y })), clearCans: () => items.forEach(i => { if (i.t === 'can') { i.body.wakeUp(); i.body.position.y = -1; } }) };
 </script>
 <script src="ui/ui.js"></script>
+<script src="ui/tutorial.js"></script>
 <script>if (window.UI && UI.game) UI.game('#9fe3ff', '#2a7fb8');</script>
 <script src="lobby.js"></script>
 </body>
