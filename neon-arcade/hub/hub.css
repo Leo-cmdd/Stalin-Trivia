@@ -615,3 +615,8 @@ img { -webkit-user-drag: none; }
 .juke .jtitle { display: none; }
 .juke .jwin.in-l .jlogo, .juke .jwin.in-r .jlogo { animation: u-pop .4s .15s var(--ease-pop) both; }
 .juke .jwin.locked .jlogo { filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); }
+/* bigger Leo; his speech bubble comes from his head */
+#v-play .leo-wrap { width: min(66vw, 270px); max-height: 60%; bottom: 8%; }
+#v-play .bubble { top: auto; left: 50%; bottom: calc(8% + min(66vw, 270px) - 6px); transform: none; max-width: 46%; text-align: left; border-radius: 16px 16px 16px 4px; }
+#v-play .bubble::after { left: 18px; margin-left: 0; }
+#v-play .bubble.hide { transform: scale(.8) translateY(8px); transform-origin: 0 100%; }
