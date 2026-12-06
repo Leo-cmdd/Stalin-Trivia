@@ -173,17 +173,31 @@
   /* ---------------- Leo ---------------- */
   var leoImg = $('leoImg'), bubbleT = 0, poseT = 0, posing = false, danceI = 0;
   var DANCE = ['hub/dance/d1.webp', 'hub/dance/d4.webp', 'hub/dance/d2.webp', 'hub/dance/d3.webp'];
+  var POSE = { // image aspect, and where each outfit slot sits on that pose: [left, top, width] in % of the image
+    d1: { ar: 263 / 460, head: [21, -2, 30], eyes: [50, 19, 36], mane: [12, 2, 96], back: [8, 30, 92] },
+    d2: { ar: 242 / 460, head: [6, -2, 32], eyes: [41, 15, 40], mane: [-2, 1, 104], back: [6, 30, 96] },
+    d3: { ar: 314 / 460, head: [24, -3, 28], eyes: [42, 15, 32], mane: [17, 0, 80], back: [14, 30, 80] },
+    d4: { ar: 273 / 460, head: [13, -3, 31], eyes: [44, 16, 36], mane: [2, 1, 100], back: [6, 30, 94] } };
+  function poseKey(src) { var m = /dance\/(d\d)\./.exec(src || ''); return m ? m[1] : null; }
+  function dressHome() {
+    var k = poseKey(leoImg.getAttribute('src')), P = POSE[k], bx = $('lbox'); if (!bx) return;
+    var w = (typeof wardrobe === 'function') ? wardrobe() : { on: {} }, on = w.on || {};
+    bx.style.aspectRatio = P ? String(P.ar) : '1';
+    var lay = function (slot) { var id = on[slot], p = P && P[slot]; if (!id || !p) return '';
+      return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + p[0] + '%;top:' + p[1] + '%;width:' + p[2] + '%">'; };
+    $('lwB').innerHTML = lay('back') + lay('mane'); $('lwF').innerHTML = lay('eyes') + lay('head');
+  }
   DANCE.forEach(function (u) { var i = new Image(); i.src = u; });
   setInterval(function () {
     if (posing || document.hidden || document.querySelector('.rm')) return;
-    danceI = (danceI + 1) % DANCE.length; leoImg.src = DANCE[danceI];
+    danceI = (danceI + 1) % DANCE.length; leoImg.src = DANCE[danceI]; dressHome();
     var l = $('leo'), cr = $('crowd'); [l, cr].forEach(function (e) { if (!e) return; e.classList.remove('beat'); void e.offsetWidth; e.classList.add('beat'); });
   }, 460);
   function leoSrc(pose) { return ART[pose] || ART.idle; }
   function setPose(pose, ms) {
-    posing = pose !== 'idle'; leoImg.src = pose === 'idle' ? DANCE[danceI] : leoSrc(pose);
+    posing = pose !== 'idle'; leoImg.src = pose === 'idle' ? DANCE[danceI] : leoSrc(pose); dressHome();
     clearTimeout(poseT);
-    if (ms) poseT = setTimeout(function () { posing = false; leoImg.src = DANCE[danceI]; }, ms);
+    if (ms) poseT = setTimeout(function () { posing = false; leoImg.src = DANCE[danceI]; dressHome(); }, ms);
   }
   leoImg.onerror = function () { if (leoImg.src.indexOf(LEO_FALLBACK) < 0) leoImg.src = LEO_FALLBACK; };
   function say(text, ms) {
@@ -306,7 +320,7 @@
     el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">' + IMG('crown', 'ncr') + L + '</span>';
     el.dataset.msg = nxt.title + ' opens at Crown ' + L + '. ' + fmt(left) + ' XP to go!';
   }
-  function renderHome() { renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
+  function renderHome() { if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = DANCE[danceI]; dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {

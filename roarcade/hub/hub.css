@@ -620,3 +620,13 @@ img { -webkit-user-drag: none; }
 #v-play .bubble { top: auto; left: 50%; bottom: calc(8% + min(66vw, 270px) - 6px); transform: none; max-width: 46%; text-align: left; border-radius: 16px 16px 16px 4px; }
 #v-play .bubble::after { left: 18px; margin-left: 0; }
 #v-play .bubble.hide { transform: scale(.8) translateY(8px); transform-origin: 0 100%; }
+
+/* Leo on the home stage wears what you bought: outfit layers sit on the current dance pose */
+#v-play .leo { display: flex; align-items: flex-end; justify-content: center; }
+#v-play .lbox { position: relative; height: 100%; max-width: 100%; }
+#v-play .lbox > img { width: 100%; height: 100%; object-fit: contain; }
+#v-play .lw { position: absolute; inset: 0; pointer-events: none; }
+#v-play .lw.b { z-index: 0; } #v-play .lbox > img { position: relative; z-index: 1; } #v-play .lw.f { z-index: 2; }
+#v-play .lw .wl { position: absolute; height: auto; }
+#v-play .lw .w-crown { transform: rotate(-12deg); }
+#v-play .lw .w-neonmane, #v-play .lw .w-goldmane { transform: scale(1.08); transform-origin: 50% 40%; }
