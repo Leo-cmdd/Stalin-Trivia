@@ -232,3 +232,9 @@ html body .overlay .card.u-start .u-hero.small { width: 34%; }
 html body .overlay .card.u-start .u-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 html body .overlay .card.u-start .u-line { font: 400 19px/1.15 var(--font-display); color: #fff; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); margin: 2px 0 14px; letter-spacing: .01em; }
 html body .overlay .card.u-long .hd { font-size: 21px; padding: 7px 20px 9px; }
+
+/* PLAY is always green: every primary action on a game card (play, next, resume, try again) */
+html body .overlay .card .btn:not(.alt):not(.ad):not(.ghost):not(.cyan):not(.red):not(.u-ic) { --f1: #9cf58a; --f2: #3fd864; --f3: #17a344; --deep: #0d6b2c; }
+/* watch-ad buttons move to pink so they never look like PLAY */
+html body .overlay .card .btn.ad, .u-btn.ad { --f1: #ff9be0; --f2: #ff3dbb; --f3: #d61f95; --deep: #8f1468; }
+.btn.ad { --f1: #ff9be0; --f2: #ff3dbb; --f3: #d61f95; --deep: #8f1468; }

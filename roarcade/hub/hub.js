@@ -447,7 +447,7 @@
       var ic = r.chest ? chestSVG(r.chest) : r.gems ? I.gem : I.coin;
       return '<div class="wd' + (i < got ? ' got' : '') + (i === next ? ' next' : '') + '">D' + (i + 1) + ic + '<span>' + (r.coins || r.gems || TIER_NAME[r.chest]) + '</span></div>';
     }).join('') + '</div>';
-    h += '<div style="display:flex;gap:10px;margin-top:12px">' + (st.repairable ? '<button class="btn green press" id="repairBtn" style="flex:1">' + I.adPlay + ' Repair streak</button>' : '') +
+    h += '<div style="display:flex;gap:10px;margin-top:12px">' + (st.repairable ? '<button class="btn ad press" id="repairBtn" style="flex:1">' + I.adPlay + ' Repair streak</button>' : '') +
       '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze · 300</button></div>';
     h += '<div class="cal" id="calSec"><div class="calhead"><button class="nav u-btn purple s" id="prevM" aria-label="Previous month"><i class="chev l"></i></button><b class="u-txt u-h3" id="monthLbl"></b><button class="nav u-btn purple s" id="nextM" aria-label="Next month"><i class="chev"></i></button></div><div class="days" id="days"></div></div></div>';
     // settings
@@ -714,7 +714,7 @@
     var s = sheet('<button class="x" data-close>×</button><div class="big-ch">' + chestSVG(c.tier) + '</div><h3>' + TIER_NAME[c.tier] + ' Chest</h3>' +
       '<p>' + (c.status === 'locked' ? 'Waiting in line. It starts when the chest ahead of it opens.' : 'Unlocking…') + '</p><div class="timer u-txt" id="shTimer">' + fmtClock(c.msLeft) + '</div>' +
       '<p class="u-small">Inside: ' + TIER_LOOT[c.tier] + '</p><div class="acts">' +
-      (adsLeft > 0 ? '<button class="btn green press" id="adSkip">' + I.adPlay + ' Watch ad: -1 hour <small>(' + adsLeft + ' left)</small></button>' : '') +
+      (adsLeft > 0 ? '<button class="btn ad press" id="adSkip">' + I.adPlay + ' Watch ad: -1 hour <small>(' + adsLeft + ' left)</small></button>' : '') +
       '<button class="btn cyan press" id="gemSkip"' + ((S.gems || 0) < cost ? ' disabled' : '') + '>Open now ' + cost + ' ' + I.gem + '</button></div>');
     var adB = s.el.querySelector('#adSkip'), gemB = s.el.querySelector('#gemSkip');
     if (adB) adB.onclick = function () {
@@ -785,7 +785,7 @@
       strip.style.transition = 'none'; strip.style.transform = 'translateY(' + (-(reelRows.length - 1) * 48) + 'px)'; if (lucky) reel.classList.add('win');
       if (loot.children.length < items.length) loot.innerHTML = items.map(function (it) { return '<div class="lt u-card' + (it.rare ? ' rare' : '') + '" style="animation:none">' + it.ic + '<b class="u-txt u-h3">' + it.v + '</b><small class="u-small">' + it.l + '</small></div>'; }).join('');
       o.querySelector('.skip-note').style.display = 'none';
-      acts.innerHTML = '<button class="btn press u-shine" id="collect" style="min-width:150px">Collect</button>' + (opts.extra && !lucky ? '<button class="btn green press" id="spinAd">' + I.adPlay + ' +1 spin</button>' : '');
+      acts.innerHTML = '<button class="btn press u-shine" id="collect" style="min-width:150px">Collect</button>' + (opts.extra && !lucky ? '<button class="btn ad press" id="spinAd">' + I.adPlay + ' +1 spin</button>' : '');
       acts.querySelector('#collect').onclick = collect;
       var sa = acts.querySelector('#spinAd');
       if (sa) sa.onclick = function () {
@@ -820,7 +820,7 @@
     var g = S.gift || {};
     if (!g.ready) { toast('Next Lion\'s Gift in ' + fmtLeft(g.msLeft || 0) + '.'); return; }
     var s = sheet('<button class="x" data-close>×</button><div class="big-ch">' + chestSVG('wooden') + '</div><h3>Lion\'s Gift</h3><p>' + esc(line('adOffer')) + '</p>' +
-      '<div class="acts"><button class="btn green press" id="gUp">' + I.adPlay + ' Watch ad: silver chest</button><button class="btn press" id="gFree">Open wooden chest</button></div>');
+      '<div class="acts"><button class="btn ad press" id="gUp">' + I.adPlay + ' Watch ad: silver chest</button><button class="btn press" id="gFree">Open wooden chest</button></div>');
     function run(tier, p) {
       s.close();
       Promise.resolve(p).then(function (res) {
