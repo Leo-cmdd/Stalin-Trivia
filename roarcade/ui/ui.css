@@ -216,3 +216,11 @@ html body .overlay .card > .hd, html body .overlay .card > .newbest { flex: 0 0 
 html body .overlay .card > .btn.alt, html body .overlay .card > .btn.ghost, html body .overlay .card > .lobby-btn { flex: 1 1 calc(50% - 5px); font-size: 18px; min-height: 48px; padding: 8px 6px; margin-top: 12px; }
 html body .overlay .card .stars { margin-top: 6px; }
 html body .overlay .card, .u-modal { isolation: isolate; } /* ribbon tails fold behind the ribbon, in front of the card */
+
+/* icon-only secondary actions on game cards (replay, lobby, map, options): no plate, just the 3D icon */
+html body .overlay .card { column-gap: 22px; }
+html body .overlay .card > .btn.u-ic, html body .overlay .card > .lobby-btn.u-ic { flex: 0 0 auto; width: 66px; height: 66px; min-height: 0; padding: 0; margin-top: 14px; border: 0; border-radius: 50%;
+  background: none !important; box-shadow: none !important; overflow: visible; }
+html body .overlay .card > .u-ic::before { display: none; }
+html body .overlay .card > .u-ic .ki { width: 60px; height: 60px; filter: drop-shadow(0 4px 0 rgba(42, 14, 63, .8)); transition: transform .12s; }
+html body .overlay .card > .u-ic:active .ki { transform: translateY(3px) scale(.94); }
