@@ -61,5 +61,19 @@
     });
     document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
+  /* secondary card actions become icon-only buttons (like the bottom nav); the label stays for screen readers */
+  var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP/, 'tab-road'], [/OPTION/, 'gear']];
+  function iconize() {
+    document.querySelectorAll('.overlay .card .btn.alt, .overlay .card .btn.ghost, .overlay .card .btn.cyan, .overlay .card .lobby-btn').forEach(function (b) {
+      if (b.dataset.ic) { if (!b.querySelector('.ki')) paint(b); return; }
+      var t = (b.textContent || '').toUpperCase(), hit = ICONS.filter(function (m) { return m[0].test(t); })[0];
+      if (!hit) return; b.dataset.ic = hit[1]; b.setAttribute('aria-label', (b.textContent || '').trim().toLowerCase()); paint(b);
+      new MutationObserver(function () { if (!b.querySelector('.ki')) paint(b); }).observe(b, { childList: true });
+    });
+  }
+  function paint(b) { b.classList.add('u-ic'); b.innerHTML = UI.ki(b.dataset.ic); }
+  UI.iconize = iconize;
+  function later() { setTimeout(iconize, 60); setTimeout(iconize, 600); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(cards, 0); }); else setTimeout(cards, 0);
 })();
