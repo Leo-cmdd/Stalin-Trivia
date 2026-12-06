@@ -73,7 +73,7 @@
 @keyframes u-fade { from { opacity: 0; } } @keyframes u-fadeout { to { opacity: 0; } }
 .u-modal { width: 100%; max-width: 358px; margin: auto; padding: 38px 18px 18px; text-align: center; color: #fff; animation: u-pop .28s var(--ease-pop); }
 @keyframes u-pop { from { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.04); } }
-.u-ribbon, .overlay .card .hd { position: relative; z-index: 2; display: block; width: max-content; max-width: calc(100% + 28px); margin: -58px auto 14px; padding: 7px 30px 9px;
+.u-ribbon, .overlay .card .hd { position: relative; display: block; width: max-content; max-width: calc(100% + 28px); margin: -58px auto 14px; padding: 7px 30px 9px;
   font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.05; letter-spacing: .03em; text-transform: uppercase; color: #fff; text-align: center;
   background: linear-gradient(180deg, #ff6fd0 0%, #ff3dbb 50%, #d61f95 100%); border: 3px solid var(--plum); border-radius: 12px;
   box-shadow: 0 0 0 3px #ffd84a, 0 0 0 6px var(--plum), 0 6px 0 6px var(--plum), inset 0 3px 0 rgba(255, 255, 255, .45);
@@ -84,7 +84,7 @@
 .u-ribbon::after, .overlay .card .hd::after { right: -22px; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
 .u-x { position: absolute; z-index: 3; top: -20px; right: -14px; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid var(--plum); cursor: pointer; touch-action: manipulation;
   background: linear-gradient(180deg, #ff8fa0, #ff4a6a 50%, #d81e46); box-shadow: 0 4px 0 #8a0f2a, 0 4px 0 3px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .5); }
-.u-x::before, .u-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 5px; margin: -2.5px 0 0 -10px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px var(--plum); transform: rotate(45deg); }
+.u-x::before, .u-x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 6px; margin: -3px 0 0 -10px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
 .u-x::after { transform: rotate(-45deg); }
 .u-x:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a0f2a, 0 1px 0 3px var(--plum); }
 .u-modal p { font: 700 15px/1.35 var(--font-ui); color: #efe6ff; margin-top: 8px; }
@@ -208,3 +208,11 @@ html body .overlay .card .btn.alt, html body .overlay .card .btn.cyan { backgrou
 html body .overlay .card .btn.ad { background: linear-gradient(180deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%) !important; }
 html body .overlay .card .btn.ghost { background: linear-gradient(180deg, #b98aff, #8a4bf0 45%, #6b2bd9) !important; box-shadow: 0 5px 0 #3a1580, 0 5px 0 3px var(--plum) !important; }
 html body .overlay .card .btn.ad { flex-direction: column; gap: 2px; }
+
+/* result/pause cards: ONE wide primary, the secondary buttons side by side underneath */
+html body .overlay .card { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; column-gap: 10px; }
+html body .overlay .card > * { flex: 0 0 100%; min-width: 0; }
+html body .overlay .card > .hd, html body .overlay .card > .newbest { flex: 0 0 auto; }
+html body .overlay .card > .btn.alt, html body .overlay .card > .btn.ghost, html body .overlay .card > .lobby-btn { flex: 1 1 calc(50% - 5px); font-size: 18px; min-height: 48px; padding: 8px 6px; margin-top: 12px; }
+html body .overlay .card .stars { margin-top: 6px; }
+html body .overlay .card, .u-modal { isolation: isolate; } /* ribbon tails fold behind the ribbon, in front of the card */
