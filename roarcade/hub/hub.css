@@ -530,3 +530,63 @@ img { -webkit-user-drag: none; }
 #v-play .bubble { top: auto; bottom: 64%; max-width: 62%; font-size: 12.5px; }
 #v-play .leo-wrap { width: min(50vw, 206px); }
 #v-play .nextu { bottom: 26%; left: 8px; }
+
+/* ========== full-bleed home: the stage fills the screen; header, buttons and nav float on top ========== */
+#app.home { background: #1a0838 url(stage.webp) center top / cover no-repeat; }
+#app.home .u-topbar { background: linear-gradient(180deg, rgba(26, 8, 56, .85), rgba(26, 8, 56, 0)); border: 0; box-shadow: none; }
+#app.home .u-nav { background: linear-gradient(0deg, rgba(26, 8, 56, .95), rgba(26, 8, 56, .55)); box-shadow: none; border-top: 0; }
+#app.home::before { display: none; }
+#app.home #v-play { background: none !important; }
+#v-play .stage { background: none !important; box-shadow: none !important; border-radius: 0; margin: 0; overflow: visible; }
+#v-play .crowd { position: absolute; z-index: 2; left: -10%; right: -10%; bottom: -6px; height: 44%; background: url(crowd.webp) center top / cover no-repeat; pointer-events: none; transform-origin: 50% 100%; }
+#v-play .crowd::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(0deg, rgba(26, 8, 56, .9), rgba(26, 8, 56, 0)); }
+#v-play #playBtn { position: relative; z-index: 5; }
+#v-play .leo-wrap { bottom: 30%; }
+#v-play .nextu { bottom: 34%; }
+/* top bar chips: room for the number, smaller "+" */
+.u-chip { min-width: 104px; padding-right: 3px; }
+.u-chip .num { padding-right: 6px; }
+.u-plus { width: 22px; height: 22px; }
+.u-plus::before { width: 10px; height: 3.5px; margin: -1.75px 0 0 -5px; } .u-plus::after { width: 3.5px; height: 10px; margin: -5px 0 0 -1.75px; }
+
+/* ========== jukebox: big, fills the width ========== */
+#v-games.on { align-items: flex-start; overflow-y: auto; overflow-x: hidden; }
+.juke { height: auto; width: 100%; max-width: none; margin: 4px auto 0; }
+.juke .jarrow { width: 54px; height: 54px; } .juke .jplay { min-height: 62px; font-size: 30px; } .juke .jtitle { font-size: 26px; }
+
+/* ========== road: zones are big banners, the current step's Leo is bigger ========== */
+.zone-tile { height: 200px; margin: 30px 0 30px 0; padding: 0 16px 18px; border-radius: 24px; justify-content: flex-end; align-items: center; text-align: center; overflow: hidden;
+  background: linear-gradient(0deg, rgba(26, 8, 56, .92) 0%, rgba(26, 8, 56, .15) 55%, rgba(26, 8, 56, 0)) , #2a0e55 !important;
+  border: 4px solid #ffd84a !important; box-shadow: 0 0 0 3px var(--plum), 0 8px 0 3px var(--plum), 0 0 26px rgba(255, 61, 187, .45) !important; }
+.zone-tile img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 40%; right: auto; bottom: auto; z-index: -1; }
+.zone-tile .zn { font-size: 16px; } .zone-tile b { max-width: none; font-size: 30px; }
+.rstep .me { width: 66px; height: 66px; top: -30px; right: -10px; }
+
+/* ========== Me: Leo big on his own little stage, wearing what you bought ========== */
+.mestage { position: relative; height: 330px; margin: 0 -14px 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  background: radial-gradient(60% 18% at 50% 90%, rgba(255, 61, 187, .55), transparent 70%), url(stage.webp) center 35% / cover no-repeat; border-radius: 0 0 26px 26px; }
+.mestage #dressBtn { position: absolute; right: 16px; bottom: 14px; width: auto; }
+.dleo { position: relative; height: 290px; aspect-ratio: 273 / 460; margin-bottom: 8px; }
+.dleo .wbody { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+.dleo .wl { position: absolute; object-fit: contain; }
+.dleo .wl.b { z-index: 1; } .dleo .wl.f { z-index: 3; }
+.dleo .w-crown { left: 20%; top: -9%; width: 36%; height: 22%; transform: rotate(-12deg); }
+.dleo .w-shades, .dleo .w-goggles { left: 40%; top: 15%; width: 44%; height: 20%; }
+.dleo .w-neonmane, .dleo .w-goldmane { left: 2%; top: -2%; width: 100%; height: 52%; transform: scale(1.12); }
+.dleo .w-cape { left: -6%; top: 26%; width: 112%; height: 56%; }
+.item.worn { box-shadow: 0 0 0 3px var(--plum), 0 0 0 6px #2fe07a, 0 6px 0 6px var(--plum); }
+/* fixes: Leo stands on the dance floor; jukebox always fits; zone art visible */
+#v-play .leo-wrap { bottom: 23%; max-height: 50%; }
+#v-play .crowd { height: 30%; }
+#v-play .nextu { bottom: 30%; }
+.juke { width: min(100%, calc((100dvh - 160px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * .5926)); }
+.zone-tile { isolation: isolate; background: #2a0e55 !important; }
+.zone-tile img { z-index: 0; }
+.zone-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(26, 8, 56, .92) 0%, rgba(26, 8, 56, .2) 55%, rgba(26, 8, 56, 0)); }
+.zone-tile .zn, .zone-tile b { z-index: 2; }
+#app.home { background-position: center 0; background-size: auto 112%; }
+#v-play .leo-wrap { bottom: 15%; } #v-play .crowd { height: 24%; } #v-play .nextu { bottom: 26%; }
+.juke { width: min(100%, calc((100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * .5926)); }
+#app.home { background-size: auto 100%; background-position: center top; }
+#v-play .leo-wrap { bottom: 22%; } #v-play .crowd { height: 19%; } #v-play .nextu { bottom: 30%; }
+#v-play .leo-wrap { bottom: 10%; } #v-play .nextu { bottom: 34%; }
