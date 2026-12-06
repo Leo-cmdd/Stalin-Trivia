@@ -46,17 +46,18 @@
         </div>
         <div class="rail r">
           <button class="rb press" id="giftRb" aria-label="Lion's Gift"><span class="disc" data-icon="gift"></span><span class="lab u-txt" id="giftLab">Gift</span></button>
-          <div class="chests" id="chests"></div>
+          <button class="rb press" id="chestRb" aria-label="Chests"><span class="disc" id="chestDisc"></span><span class="clab u-txt" id="chestLab"></span></button>
         </div>
         <button class="leo-wrap" id="leoBtn" aria-label="King Leo"><div class="leo" id="leo"><img id="leoImg" alt=""></div></button>
         <div class="bubble hide" id="bubble"></div>
         <div class="vname u-txt" id="vname"></div>
-        <div class="goal u-card" id="goal"></div>
+        <button class="nextu press" id="goal" aria-label="Next game to unlock"></button>
+        <div class="chests" id="chests" hidden></div>
       </div>
 
       <div class="hero u-card" id="hero"></div>
 
-      <button class="play u-btn xl u-shine" id="playBtn" aria-label="Play"><span class="lbl">PLAY</span></button>
+      <button class="play u-btn xl green u-shine" id="playBtn" aria-label="Play"><span class="lbl">PLAY</span></button>
 
       <div class="qhead"><span class="u-txt u-h3">Daily quests <b id="qCount">0/3</b></span><span class="u-txt rst" id="qReset"></span></div>
       <div class="quests" id="quests"></div>
@@ -66,6 +67,7 @@
       <div class="vh"><h2 class="u-txt u-h1">Games</h2><p class="u-small" id="gamesSub"></p></div>
       <a class="daily u-card press" id="dailyCard" href="#"></a>
       <div class="grid" id="grid"></div>
+      <div class="juke" id="juke"></div>
     </section>
 
     <section class="view scroll" id="v-road" data-view="road">
