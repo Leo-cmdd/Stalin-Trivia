@@ -479,7 +479,7 @@ img { -webkit-user-drag: none; }
 .juke .jbox { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(26, 8, 48, .5)); }
 .juke .jwin { position: absolute; left: 22.2%; top: 31.5%; width: 55.6%; height: 30.5%; overflow: hidden; z-index: 1; background: #12062a; }
 .juke .jwin img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.juke .jwin.locked img { filter: grayscale(.6) brightness(.5); }
+.juke .jwin.locked img:first-child { filter: grayscale(.6) brightness(.5); }
 .juke .jwin .jlock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .juke .jwin .jlock .ki { width: 56px; height: 56px; }
 .juke .jwin .jlock b { font-size: 22px; }
@@ -607,3 +607,11 @@ img { -webkit-user-drag: none; }
 .juke { width: 110% !important; margin: 8px 0 0 -5% !important; align-self: flex-start; }
 #v-games.on { justify-content: flex-start; }
 .juke .jarrow.l { left: 9%; } .juke .jarrow.r { right: 9%; }
+
+/* each game's own logo sits inside its picture in the jukebox window */
+.juke .jwin .jlogo { position: absolute; left: 5%; right: 5%; bottom: 4%; width: 90%; height: 30%; object-fit: contain; z-index: 2; filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); }
+.juke .jwin::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(0deg, rgba(18, 6, 42, .75), transparent); z-index: 1; }
+.juke .jwin .jlock { z-index: 3; justify-content: flex-start; padding-top: 14%; }
+.juke .jtitle { display: none; }
+.juke .jwin.in-l .jlogo, .juke .jwin.in-r .jlogo { animation: u-pop .4s .15s var(--ease-pop) both; }
+.juke .jwin.locked .jlogo { filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); }
