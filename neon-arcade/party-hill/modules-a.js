@@ -18,11 +18,17 @@
     const A = ctx.P;
     const lamps = [];
     let bell;
-    if (p.panel) { // elevator floor: the call button on the wall, the indicator bulbs above the doors blink the rhythm
-      const [px, py] = PH.IMG(p.panel[0], p.panel[1]);
+    if (ctx.elev) { // elevator floor: the call button on the wall, the indicator bulbs above the doors blink the rhythm
+      const [px, py] = PH.IMG(...(p.panel || [903, 791]));
       bell = ctx.add('<img src="party-hill/elev/callpanel.webp" alt="" draggable="false">', px, py, 56, 108, 'bell callpanel');
-      const bs = (p.bulbR || 34) * 2 * PH.IK;
-      p.bulbs.forEach(([bx, by]) => { const [x, y] = PH.IMG(bx, by); lamps.push(ctx.add('', x, y, bs, bs, 'lamp bulb')); });
+      const bulbs = p.bulbs || ctx.scene.bulbs;
+      if (bulbs.length === n) {
+        const bs = (p.bulbR || 34) * 2 * PH.IK;
+        bulbs.forEach(([bx, by]) => { const [x, y] = PH.IMG(bx, by); lamps.push(ctx.add('', x, y, bs, bs, 'lamp bulb')); });
+      } else { // more beats than painted bulbs: a row of small bulbs on the lintel
+        const [, by] = PH.IMG(0, bulbs[0][1]);
+        for (let i = 0; i < n; i++) lamps.push(ctx.add('', 180 - (n - 1) * 13 + i * 26, by, 20, 20, 'lamp bulb'));
+      }
     } else {
       bell = ctx.add(A.bell(), 150, 300, 110, 134, 'bell');
       const lw = 34, span = (n - 1) * 44;
@@ -91,6 +97,10 @@
         el.style.animationDelay = (i * 0.3) + 's';
         clueEls.push(el);
       });
+    } else if (p.clue === 'icecream' && ctx.elev) { // a menu board on the wall
+      ctx.add(A.frame('', 100, 168), 60, 270, 100, 168, 'deco');
+      const ice = ctx.add(A.icecream(seq), 60, 274, 66, 116, 'deco');
+      clueEls.push(ice);
     } else if (p.clue === 'icecream') {
       ctx.add(A.frame('', 120, 200), 75, 170, 120, 200, 'deco');
       const ice = ctx.add(A.icecream(seq), 75, 175, 80, 140, 'deco');
@@ -135,22 +145,28 @@
     const R = rng(p.seed || 7);
     const full = []; const maxLen = Math.max(...p.rounds);
     for (let i = 0; i < maxLen; i++) { let c; do { c = Math.floor(R() * cols.length); } while (i > 0 && c === full[i - 1] && R() < 0.7); full.push(c); }
-    ctx.add(A.speaker(), 34, 220, 56, 84, 'deco bounce');
-    ctx.add(A.speaker(), 326, 220, 56, 84, 'deco bounce');
-    ctx.add(A.disco(), 180, 70, 70, 80, 'deco spin');
-    const pads = [];
+    const E = ctx.elev;
     const two = cols.length <= 4;
+    if (E) ctx.console(180, two ? 432 : 412, two ? 344 : 262, two ? 112 : 172); // the DJ deck in front of the lift
+    else {
+      ctx.add(A.speaker(), 34, 220, 56, 84, 'deco bounce');
+      ctx.add(A.speaker(), 326, 220, 56, 84, 'deco bounce');
+      ctx.add(A.disco(), 180, 70, 70, 80, 'deco spin');
+    }
+    const pads = [];
     cols.forEach((c, i) => {
-      const x = two ? 125 + (i % 2) * 110 : 90 + (i % 3) * 90;
-      const y = two ? 175 + Math.floor(i / 2) * 110 : 170 + Math.floor(i / 3) * 100;
-      const el = ctx.add(A.pad(c, false), x, y, 96, 96, 'padc');
+      const x = E ? (two ? 180 + (i - 1.5) * 80 : 110 + (i % 3) * 70) : two ? 125 + (i % 2) * 110 : 90 + (i % 3) * 90;
+      const y = E ? (two ? 428 : 374 + Math.floor(i / 3) * 74) : two ? 175 + Math.floor(i / 2) * 110 : 170 + Math.floor(i / 3) * 100;
+      const el = ctx.add(A.pad(c, false), x, y, E ? (two ? 72 : 64) : 96, E ? (two ? 72 : 64) : 96, 'padc');
       el.dataset.ph = 'pad' + i; el.dataset.i = i;
       pads.push(el);
       ctx.tap(el, () => input(i));
     });
-    const eye = ctx.add(PH.art.icon('eye', 50), 60, 400, 64, 58, 'replay');
+    const eye = ctx.add(PH.art.icon('eye', 50), E ? 306 : 60, E ? 300 : 400, 64, 58, 'replay');
     eye.dataset.ph = 'replay';
-    const roundLamps = p.rounds.map((_, i) => ctx.add('', 150 - (p.rounds.length - 1) * 16 + i * 32, 380, 22, 22, 'lamp small'));
+    const bulbs = E ? ctx.liftBulbs() : [];
+    if (E) bulbs.slice(p.rounds.length).forEach((b) => b.remove());
+    const roundLamps = E && p.rounds.length <= bulbs.length ? bulbs.slice(0, p.rounds.length) : p.rounds.map((_, i) => ctx.add('', 150 - (p.rounds.length - 1) * 16 + i * 32, 380, 22, 22, 'lamp small'));
     let round = 0, pos = 0, demoing = false, token = 0;
     function light(i, on) { pads[i].innerHTML = A.pad(cols[i], on); pads[i].classList.toggle('lit', on); pads[i].dataset.lit = on ? '1' : ''; }
     async function demo() {
@@ -232,7 +248,10 @@
       ctx.add(A.palm(), 300, 200, 100, 140, 'deco');
     }
     if (p.clue === 'upside' || p.upside) {
-      if (p.clue === 'upside') {
+      if (p.clue === 'upside' && ctx.elev) {
+        poster = ctx.add(A.G.codeFrame(code, 180), 62, 250, 112, 82, 'deco');
+        poster.dataset.ph = 'poster';
+      } else if (p.clue === 'upside') {
         ctx.add(A.frame('<rect x="10" y="10" width="160" height="40" rx="6" fill="#6b2bd9"/><circle cx="40" cy="30" r="10" fill="#ffd84a"/><circle cx="140" cy="30" r="10" fill="#2ff3ff"/>', 180, 200), 120, 180, 180, 200, 'deco');
         poster = ctx.add(big(code, 180), 120, 200, 150, 90, 'deco');
         poster.dataset.ph = 'poster';
@@ -252,20 +271,22 @@
       const R = rng(p.seed || 3);
       const kinds = p.kinds; // [{color, n}]
       const spots = [];
-      for (let gx = 0; gx < 6; gx++) for (let gy = 0; gy < 4; gy++) spots.push([40 + gx * 54 + (gy % 2) * 14, 75 + gy * 58]);
+      if (ctx.elev) { for (let gx = 0; gx < 3; gx++) for (let gy = 0; gy < 5; gy++) spots.push([24 + gx * 36 + (gy % 2) * 8, 168 + gy * 50]); }
+      else for (let gx = 0; gx < 6; gx++) for (let gy = 0; gy < 4; gy++) spots.push([40 + gx * 54 + (gy % 2) * 14, 75 + gy * 58]);
       for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
       let s = 0;
       kinds.forEach((k) => {
         for (let i = 0; i < k.n; i++) {
           const [x, y] = spots[s++];
-          const el = ctx.add(PH.art.svg(40, 40, PH.art.shapePath(PH.art.SHAPE_OF[k.color], 20, 20, 16, PH.art.COLORS[k.color], '#2b2350')), x, y, 36, 36, 'deco');
+          const el = ctx.add(PH.art.svg(40, 40, PH.art.shapePath(PH.art.SHAPE_OF[k.color], 20, 20, 16, PH.art.COLORS[k.color], '#2b2350')), x, y, ctx.elev ? 30 : 36, ctx.elev ? 30 : 36, 'deco');
           el.dataset.count = k.color;
         }
       });
       if (p.leaf) {
-        cover = ctx.add(A.leaf(), p.leaf[0], p.leaf[1], 170, 136, 'cover');
+        const lf = ctx.elev ? [70, 300] : p.leaf;
+        cover = ctx.add(A.leaf(), lf[0], lf[1], ctx.elev ? 124 : 170, ctx.elev ? 100 : 136, 'cover');
         cover.dataset.ph = 'leaf';
-        ctx.drag(cover, { onEnd: (x, y) => { if (Math.hypot(x - p.leaf[0], y - p.leaf[1]) > 90) coverGone = true; } });
+        ctx.drag(cover, { onEnd: (x, y) => { if (Math.hypot(x - lf[0], y - lf[1]) > (ctx.elev ? 70 : 90)) coverGone = true; } });
       }
       extra.kinds = kinds;
     }
@@ -276,7 +297,7 @@
     return {
       nudge: () => cover && !coverGone ? cover : poster || pad.el.querySelector('.kdisp'),
       async solve() {
-        if (cover && !coverGone) { await ctx.ghostDrag(cover, p.clue === 'curtain' ? -20 : 60, p.clue === 'curtain' ? (ctx.elev ? 252 : 185) : 470); coverGone = true; cover.classList.add('parked'); }
+        if (cover && !coverGone) { await ctx.ghostDrag(cover, p.clue === 'curtain' ? -20 : ctx.elev ? 180 : 60, p.clue === 'curtain' ? (ctx.elev ? 252 : 185) : 470); coverGone = true; cover.classList.add('parked'); }
         await ctx.wait(300);
         await pad.solve();
       },
@@ -289,10 +310,10 @@
     const need = p.need || 2.2;
     const dir = p.dir || 1;
     const punch = p.target === 'punch';
-    const E = ctx.elev && !punch;
+    const E = ctx.elev;
     const tkx = E ? 56 : dir > 0 ? 95 : 265, tky = E ? 120 : 140;
     ctx.add(E ? A.G.table(120) : PH.art.svg(150, 20, '<rect x="0" y="0" width="150" height="14" rx="4" fill="#8a4a24"/><rect x="10" y="14" width="8" height="10" fill="#6a3a1a"/><rect x="132" y="14" width="8" height="10" fill="#6a3a1a"/>'), tkx, E ? 198 : 196, E ? 120 : 150, E ? 60 : 20, 'deco');
-    const tank = ctx.add(punch ? A.jug() : E ? A.G.tank(1) : A.tank(1), tkx, tky + (E ? 46 : 0), 110, 100, 'tank');
+    const tank = ctx.add(punch ? A.jug() : E ? A.G.tank(1) : A.tank(1), tkx, tky + (E ? (punch ? 30 : 46) : 0), punch && E ? 84 : 110, punch && E ? 120 : 100, 'tank');
     tank.dataset.ph = 'tank';
     if (dir < 0) tank.style.transform = 'scaleX(-1)';
     const tx = E ? 112 : punch ? 190 : 200;
@@ -300,7 +321,7 @@
     const stream = E ? ctx.add('', tx, 316, 12, 210, 'stream') : ctx.add('', tx, 280, 14, 220, 'stream');
     let vine = null, bowl = null;
     if (punch) {
-      bowl = ctx.add(A.punch(0), tx, potY, 160, 100, 'pot');
+      bowl = ctx.add(A.punch(0), E ? 130 : tx, potY, E ? 150 : 160, E ? 94 : 100, 'pot');
     } else {
       vine = ctx.add(E ? A.G.vine() : PH.art.svg(60, 300, '<path d="M30 300 Q10 250 30 200 Q50 150 30 100 Q10 50 30 0" stroke="#2fa84f" stroke-width="8" fill="none"/>' + [40, 90, 140, 190, 240].map((y, i) => `<ellipse cx="${i % 2 ? 46 : 14}" cy="${y}" rx="14" ry="8" fill="#43c766"/>`).join('')), tx, E ? potY - 150 : potY - 160, 60, E ? 270 : 300, 'vine');
       vine.style.clipPath = 'inset(100% 0 0 0)';
@@ -390,15 +411,16 @@
       // "the drop": shake N times to fill the hype meter
       const need = p.need || 6;
       const art = p.art === 'confetti' ? A.confetti() : A.speaker();
-      const main = ctx.add(art, 180, 230, p.art === 'confetti' ? 110 : 120, p.art === 'confetti' ? 170 : 180, 'shaker');
+      const E = ctx.elev, mx = E ? 64 : 180, my = E ? 300 : 230;
+      const main = ctx.add(art, mx, my, (p.art === 'confetti' ? 110 : 120) * (E ? 0.75 : 1), (p.art === 'confetti' ? 170 : 180) * (E ? 0.75 : 1), 'shaker');
       main.dataset.ph = 'shaker';
-      const meter = ctx.add('<i></i>', 300, 230, 26, 180, 'meter tall');
+      const meter = ctx.add('<i></i>', E ? 306 : 300, E ? 300 : 230, 26, E ? 160 : 180, 'meter tall');
       let c = 0, finished = false;
       ctx.shakeButton(() => {
         if (finished) return;
         c++; ctx.wiggle(main); ctx.sfx('pop'); ctx.haptic('light');
         meter.firstChild.style.height = (c / need * 100) + '%';
-        ctx.burst(180, 160, 6);
+        ctx.burst(mx, my - 70, 6);
         if (c >= need) { finished = true; ctx.confetti(); ctx.good(main); ctx.unlockDoor(); ctx.after(600, ctx.done); }
       });
       return {
@@ -466,7 +488,7 @@
     const A = ctx.P;
     const pos = p.pos || [[62, 90], [240, 410]];
     const latch = p.latch != null ? p.latch : 350; // short grace so a mouse can still do it quickly
-    if (p.lift !== false) {
+    if (p.lift !== false && !ctx.elev) {
       ctx.add(PH.art.svg(150, 260, '<rect x="2" y="2" width="146" height="256" rx="8" fill="#9aa4b8" stroke="#2b2350" stroke-width="4"/><rect x="12" y="30" width="60" height="222" fill="#c9d3e6" stroke="#2b2350" stroke-width="3"/><rect x="78" y="30" width="60" height="222" fill="#c9d3e6" stroke="#2b2350" stroke-width="3"/><rect x="50" y="6" width="50" height="18" rx="4" fill="#1c1446"/><path d="M62 20 L75 10 L88 20Z" fill="#2ff3ff"/>'), 160, 250, 150, 260, 'deco lift');
     }
     const cols = ['red', 'blue', 'yellow', 'green'];
@@ -586,7 +608,7 @@
     const ring = ctx.add('<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(42,14,63,.55)" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle class="rp" cx="50" cy="50" r="44" fill="none" stroke="#ffd84a" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 50 50)"/></svg>', HX, HY + 4, E ? 100 : 190, E ? 100 : 190, 'ring');
     let tempt = null;
     if (p.tempt) {
-      tempt = ctx.add(A.button('red'), 240, 330, 100, 100, 'tempt');
+      tempt = ctx.add(A.button('red'), E ? 180 : 240, E ? 452 : 330, E ? 92 : 100, E ? 92 : 100, 'tempt');
       tempt.dataset.ph = 'tempt';
     }
     let t = 0, finished = false;
