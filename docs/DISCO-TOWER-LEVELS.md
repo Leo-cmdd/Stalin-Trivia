@@ -16,8 +16,16 @@ was the smallest thing on screen.
    its own elevator. The engine maps image pixels to the stage (`PH.IMG`), so props are placed by
    pointing at the painting.
 
-Engine: a floor opts in with `elevator: '<scene>'` (see `ELEV` in `party-hill/engine.js`).
-Floors without it keep the old door until they are redone.
+Engine: a floor opts in with `elevator: '<scene>'` (see `ELEV` in `party-hill/engine.js`). All 100
+floors use it now; the old door only remains as a fallback.
+
+## Layout zones in an elevator scene (stage is 360 x 520)
+- Elevator: x 122–238, y 176–390. Nothing covers it except a board console.
+- Walls: left x 0–115, right x 245–360. Clues, pictures, keypads, call panels, plants.
+- Floor strip: y 400–520. Buttons, jars, bricks, cushions, the cat.
+- Board puzzles (wires, marble maze, window lights, pipes, DJ pads) sit on a brass console
+  (`ctx.console`) in front of the lift's lower doors.
+- `ctx.liftBulbs()` returns the scene's indicator bulbs; any solved floor lights them gold.
 
 ## District 1, Lobby Lounge: plan
 | # | Floor | Puzzle in the room | New art |
@@ -34,3 +42,22 @@ Floors without it keep the old door until they are redone.
 | 10 | Rooftop DJ Party | Copy the light pattern on the DJ deck, then shake for confetti | party lobby + DJ deck |
 
 Rule for every new floor: reuse the district's lobby, and change only the props and the clue.
+
+## The tower: 10 districts, 100 floors
+| Floors | District | Scene | Party floor |
+|---|---|---|---|
+| 1–10 | Lobby Lounge | `lobby` | 10 |
+| 11–20 | Roller Rink | `rink` | 20 |
+| 21–30 | Karaoke Club | `karaoke` | 30 |
+| 31–40 | Sky Lounge | `sky` | 40 |
+| 41–50 | Pool Party | `pool` | 50 |
+| 51–60 | Neon Arcade | `arcade` | 60 |
+| 61–70 | Velvet Cinema | `cinema` | 70 |
+| 71–80 | Golden Ballroom | `ballroom` | 80 |
+| 81–90 | Fashion Runway | `runway` | 90 |
+| 91–100 | Royal Penthouse | `penthouse` | 100 (5 steps) |
+
+Every 10th floor is a party in the `party` rooftop scene and chains 3 to 5 puzzles. Later districts use
+bigger boards (4x4 lights, 6x4 pipes, 8-plug wires, 7x7 marble mazes with holes), stricter rhythms
+and longer waits. Pipe and maze layouts come from a generator that checks each one is solvable, and
+every floor is auto-solved in the browser before a release.

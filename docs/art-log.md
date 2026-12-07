@@ -92,3 +92,22 @@ Model gpt-image-2, quality high, 3 image calls. Panel on flat #00ff00, keyed/des
 | 3 | generations | brass art-deco call panel with one round button (green screen) → `elev/callpanel.webp` | 1024x1024 | none |
 
 Door halves `elev/lobby-leaf-l/r.webp` are crops of call 1 (opening x 348–676, y 530–1139, seam x 515).
+
+## Disco Tower district lobbies (floors 10–100)
+
+Model gpt-image-2, quality high, 10 image calls, all `edits` of the floor-1 lobby (call 1 above) so the gold elevator keeps its place and size. All viewed; none regenerated.
+
+| call | output | notes |
+|---|---|---|
+| 1 | `bg/rink-elev.webp` Roller Rink | opening matches the lobby |
+| 2 | `bg/karaoke-elev.webp` Karaoke Club | matches |
+| 3 | `bg/sky-elev.webp` Sky Lounge (night skyline) | matches |
+| 4 | `bg/pool-elev.webp` Pool Party | elevator drifted: opening x 400–716, y 515–1126, seam 557 |
+| 5 | `bg/arcade-elev.webp` Neon Arcade | matches |
+| 6 | `bg/cinema-elev.webp` Velvet Cinema | matches |
+| 7 | `bg/ballroom-elev.webp` Golden Ballroom | matches |
+| 8 | `bg/runway-elev.webp` Fashion Runway | drifted: opening x 352–686, y 504–1112, seam 523 |
+| 9 | `bg/penthouse-elev.webp` Royal Penthouse | matches |
+| 10 | `bg/party-elev.webp` rooftop party (every 10th floor) | matches |
+
+Door halves `elev/<scene>-leaf-l/r.webp` are crops of each scene at its measured opening; every scene reuses `elev/lobby-inside.webp` for the lit cab.
