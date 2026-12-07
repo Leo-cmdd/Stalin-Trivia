@@ -80,3 +80,15 @@ Model gpt-image-2, quality high, 10 image calls (budget 40). No transparent bg: 
 | 4 | generations | seamless royal-purple disco-floor lattice tile | 1024x1024 | none |
 | 5 | edits | sheet D: gear, calendar, sound, music, haptic, bolt, home, outfit, ad | 1024x1024 | sheet A |
 | 6-10 | generations | venue dioramas: garage, rink, nightclub, rooftop, palace (no Leo) | 1536x1024 | none |
+
+## Disco Tower elevator floors (floor 1 template)
+
+Model gpt-image-2, quality high, 3 image calls. Panel on flat #00ff00, keyed/despilled locally. All viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | lobby with centred gold elevator, doors closed, 3 indicator bulbs, empty wall panel right | 1024x1536 | bg/lower.webp |
+| 2 | edits | same lobby, doors open, lit disco cab (only the door opening is used: `elev/lobby-inside.webp`) | 1024x1536 | call 1 |
+| 3 | generations | brass art-deco call panel with one round button (green screen) → `elev/callpanel.webp` | 1024x1024 | none |
+
+Door halves `elev/lobby-leaf-l/r.webp` are crops of call 1 (opening x 348–676, y 530–1139, seam x 515).

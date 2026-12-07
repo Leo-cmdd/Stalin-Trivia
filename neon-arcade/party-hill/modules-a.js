@@ -16,17 +16,21 @@
     const beat = p.beat || 420;
     const n = gaps.length + 1;
     const A = ctx.P;
-    const bell = ctx.add(A.bell(), 150, 300, 110, 134, 'bell');
-    bell.dataset.ph = 'bell';
-    // lamps above the bell
     const lamps = [];
-    const lw = 34, span = (n - 1) * 44;
-    for (let i = 0; i < n; i++) {
-      const l = ctx.add('', 150 - span / 2 + i * 44, 150, lw, lw, 'lamp');
-      lamps.push(l);
+    let bell;
+    if (p.panel) { // elevator floor: the call button on the wall, the indicator bulbs above the doors blink the rhythm
+      const [px, py] = PH.IMG(p.panel[0], p.panel[1]);
+      bell = ctx.add('<img src="party-hill/elev/callpanel.webp" alt="" draggable="false">', px, py, 56, 108, 'bell callpanel');
+      const bs = (p.bulbR || 34) * 2 * PH.IK;
+      p.bulbs.forEach(([bx, by]) => { const [x, y] = PH.IMG(bx, by); lamps.push(ctx.add('', x, y, bs, bs, 'lamp bulb')); });
+    } else {
+      bell = ctx.add(A.bell(), 150, 300, 110, 134, 'bell');
+      const lw = 34, span = (n - 1) * 44;
+      for (let i = 0; i < n; i++) lamps.push(ctx.add('', 150 - span / 2 + i * 44, 150, lw, lw, 'lamp'));
+      // a little lion portrait so the room has a host
+      ctx.add(PH.art.P.frame('<circle cx="40" cy="44" r="24" fill="#ff9a2e"/><circle cx="40" cy="46" r="15" fill="#ffc94a"/><path d="M26 22 L30 10 L36 18 L40 6 L44 18 L50 10 L54 22Z" fill="#ffd84a"/>', 80, 80), 300, 140, 70, 70, 'deco');
     }
-    // a little lion portrait so the room has a host
-    ctx.add(PH.art.P.frame('<circle cx="40" cy="44" r="24" fill="#ff9a2e"/><circle cx="40" cy="46" r="15" fill="#ffc94a"/><path d="M26 22 L30 10 L36 18 L40 6 L44 18 L50 10 L54 22Z" fill="#ffd84a"/>', 80, 80), 300, 140, 70, 70, 'deco');
+    bell.dataset.ph = 'bell';
     let demoOn = true;
     function demo() {
       let t = 0;
@@ -53,7 +57,7 @@
       ctx.sfx('tap'); ctx.wiggle(bell);
       lamps.forEach((l, i) => l.classList.toggle('mine', i < taps.length));
       if (taps.length === n) {
-        if (check()) { finished = true; demoOn = false; ctx.good(bell); ctx.unlockDoor(); ctx.after(400, ctx.done); }
+        if (check()) { finished = true; demoOn = false; ctx.good(bell); ctx.unlockDoor(); bell.classList.add('lit'); lamps.forEach((l) => { l.classList.remove('mine'); l.classList.add('lit'); }); ctx.after(400, ctx.done); }
         else { ctx.wrong(bell); taps = []; ctx.after(500, () => lamps.forEach((l) => l.classList.remove('mine'))); }
       }
       ctx.after(beat * Math.max(...gaps) * 2.6 + 400, () => { if (!finished && taps.length && performance.now() - taps[taps.length - 1] > beat * Math.max(...gaps) * 2.6 + 300) { taps = []; lamps.forEach((l) => l.classList.remove('mine')); } });
