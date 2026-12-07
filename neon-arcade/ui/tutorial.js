@@ -25,7 +25,7 @@
     'smash-fest': { start: '#playBtn', steps: [
       { a: 'tap', x: 50, y: 42, t: 'Tap the wall to fire' },
       { a: 'hold', x: 50, y: 42, t: 'Hold to keep firing' },
-      { a: 'none', icon: 'trophy', t: 'Knock every can off the stands' } ] },
+      { a: 'none', icon: 'trophy', t: 'Knock every can off the stand' } ] },
     'party-hill': { start: '.mnode', after: 1100, steps: [
       { a: 'tap', x: 50, y: 50, t: 'Tap things in the room' },
       { a: 'none', icon: 'star', t: 'Find the clues and solve the puzzle' },

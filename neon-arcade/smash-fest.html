@@ -17,7 +17,7 @@
   #hud img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 3px; object-fit: contain; }
   #board { flex: 1; position: relative; margin-top: 8px; border-radius: 22px; overflow: hidden; border: 4px solid var(--plum); box-shadow: 0 0 0 3px #ffd84a, 0 6px 0 3px var(--plum); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  #cannon { position: absolute; left: 50%; bottom: -14px; width: 56%; max-width: 280px; transform: translateX(-50%); transform-origin: 50% 85%; pointer-events: none; transition: transform .12s; z-index: 2; }
+  #cannon { position: absolute; left: 50%; bottom: 0; width: 58%; max-width: 290px; transform: translate(-50%, 47%); transform-origin: 50% 100%; pointer-events: none; transition: transform .12s; z-index: 2; }
   #cannon.kick { animation: kick .18s; } @keyframes kick { 40% { margin-bottom: -16px; } }
   .overlay { display: none; } .overlay.show { display: flex; }
 </style>
@@ -40,8 +40,8 @@
   <div class="tag">Blast the wall from behind the festival cannon and knock every tin can off its stand.</div>
   <ul class="how">
     <li><i></i><span><b>Tap or hold</b> on the wall to aim and fire snowballs.</span></li>
-    <li><i></i><span>Knock blocks <b>off the stands</b>. Stone takes 3 hits.</span></li>
-    <li><i></i><span>Knock down <b>every can</b> before you run out of balls.</span></li>
+    <li><i></i><span>Knock the cans <b>off the stand</b>. Blocks fall too!</span></li>
+    <li><i></i><span>Clear <b>every can</b> before you run out of balls.</span></li>
   </ul>
   <button class="btn" id="playBtn">PLAY LEVEL 1</button>
   <div class="best" id="bestStart"></div>
@@ -75,7 +75,7 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 import * as CANNON from './vendor/cannon-es-0.20.0.js';
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-const NUM = 30, S = 0.8, TOP = 1.6, PEDX = [-3.6, 0, 3.6], CAN_R = 0.34, CAN_H = 0.78, G = 14, BALL_R = 0.34, BALL_V = 27;
+const NUM = 30, S = 0.8, GAP = .03, DEPTH = 1.9, TOP = 1.6, CAN_R = 0.38, CAN_H = 0.8, G = 14, BALL_R = 0.3, BALL_V = 19, STEP = 1 / 180;
 const prog = () => store.get('sf_prog', { level: 1, stars: [] });
 const NA_haptic = k => { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -86,15 +86,16 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.e
 renderer.domElement.id = 'cv'; host.querySelector('canvas').replaceWith(renderer.domElement);
 host.style.background = '#cfe3ff url(smash-fest/bg.webp) center bottom / cover no-repeat';
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
-camera.position.set(0, 3.9, 11.5); 
+const CAM_Y = 3.4; camera.position.set(0, CAM_Y, 11.5);
 scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x9a8cc8, 1.5));
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.2); sun.position.set(-6, 12, 9); sun.castShadow = true;
-Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 11, bottom: -3, near: 1, far: 40 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0008; scene.add(sun);
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 9, bottom: -3, near: 1, far: 40 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0008; scene.add(sun);
 const shadowGround = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .22 })); shadowGround.rotation.x = -Math.PI / 2; shadowGround.receiveShadow = true; scene.add(shadowGround);
+let halfW = 3.6;
 function resize() {
   const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
-  const aspect = r.width / r.height, d = camera.position.z, halfW = 5.75; camera.aspect = aspect;
-  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfW / d / aspect)); camera.lookAt(0, 3.2, 0); camera.updateProjectionMatrix();
+  const aspect = r.width / r.height, d = camera.position.z; camera.aspect = aspect;
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfW / d / aspect)); camera.lookAt(0, 2.9, 0); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 
@@ -106,139 +107,153 @@ const M = {
   stone: new THREE.MeshStandardMaterial({ map: tex('stone'), roughness: .9, color: 0x9aa2bd }),
   canSide: new THREE.MeshStandardMaterial({ map: tex('can'), roughness: .3, metalness: 0, emissive: 0x223355, emissiveIntensity: .15 }),
   canTop: new THREE.MeshStandardMaterial({ color: 0xe8edf5, roughness: .25, metalness: .15 }),
-  cone: new THREE.MeshStandardMaterial({ map: tex('cone'), roughness: .5 }),
   wood: new THREE.MeshStandardMaterial({ color: 0xe07a26, roughness: .6 }), gold: new THREE.MeshStandardMaterial({ color: 0xffc23a, roughness: .35, metalness: .5 }),
   ball: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .55, emissive: 0x1a2a44, emissiveIntensity: .25 })
 };
 M.canSide.map.repeat.set(1.6, 1); M.canSide.map.wrapS = THREE.RepeatWrapping;
-const GEO = { box: new THREE.BoxGeometry(S, S, S), can: new THREE.CylinderGeometry(CAN_R, CAN_R, CAN_H, 22), cone: new THREE.ConeGeometry(.24, .5, 18), ball: new THREE.SphereGeometry(BALL_R, 20, 14) };
+const GEO = { box: new THREE.BoxGeometry(S, S, S), can: new THREE.CylinderGeometry(CAN_R, CAN_R, CAN_H, 24), ball: new THREE.SphereGeometry(BALL_R, 20, 14) };
 
 /* ---------- physics world ---------- */
-let world, items = [], balls = [], level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', endT = 0, shake = 0, aimTarget = null, down = false, holdT = 0;
-// per-material physics: weight (mass for one cube), friction and bounce
-const PHYS = { ice: { mass: .9, f: .22, r: .04 }, crate: { mass: .6, f: .6, r: .06 }, stone: { mass: 2.6, f: .85, r: .01 }, can: { mass: .35, f: .35, r: .22 }, ball: { mass: 4, f: .3, r: .35 }, ground: { f: .8, r: .1 } };
+let world, items = [], balls = [], level = 1, shotsLeft = 0, shotsMax = 0, score = 0, frame = 0, state = 'menu', endT = 0, shake = 0, aimTarget = null, down = false, holdT = 0, standHalf = 2, maxUp = 0;
+// per-material physics: weight, friction and bounce. Low bounce everywhere keeps pieces from hopping.
+const PHYS = { ice: { mass: .9, f: .3, r: 0 }, crate: { mass: .6, f: .6, r: 0 }, stone: { mass: 2.4, f: .8, r: 0 }, can: { mass: .3, f: .5, r: .05 }, ball: { mass: 1.4, f: .4, r: .1 }, ground: { f: .9, r: 0 } };
 const MAT = {}; Object.keys(PHYS).forEach(k => MAT[k] = new CANNON.Material(k));
 const sceneItems = new THREE.Group(); scene.add(sceneItems);
 
-function pedestalMesh(x) {
+function pedestalMesh(w) {
   const g = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, .22, 1.3), M.wood); top.position.y = TOP - .11; top.castShadow = top.receiveShadow = true;
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(3.5, .06, 1.36), M.gold); trim.position.y = TOP - .24;
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.32, .42, TOP - .3, 16), M.wood); leg.position.y = (TOP - .3) / 2; leg.castShadow = true;
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(.75, .85, .16, 20), M.wood); foot.position.y = .08; foot.castShadow = foot.receiveShadow = true;
-  g.add(top, trim, leg, foot); g.position.x = x; return g;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w, .22, DEPTH), M.wood); top.position.y = TOP - .11; top.castShadow = top.receiveShadow = true;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + .1, .06, DEPTH + .06), M.gold); trim.position.y = TOP - .24;
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.36, .48, TOP - .3, 18), M.wood); leg.position.y = (TOP - .3) / 2; leg.castShadow = true;
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(.85, .95, .16, 22), M.wood); foot.position.y = .08; foot.castShadow = foot.receiveShadow = true;
+  g.add(top, trim, leg, foot); return g;
 }
 
+/* One stand per level: a wall of blocks with a neat pyramid of cans on top.
+   Row lists go bottom to top; each row is centred, so a shorter row sits between the pieces below it. */
 function layout(n) {
-  const R = rng(n * 7717 + 5), rows = Math.min(4 + Math.floor(n / 4), 8), colsCan = Math.min(2 + (n > 6) + (n > 14), 4), hc = Math.min(rows, 2 + Math.floor(n / 6)), stoneP = Math.min(.22, .012 * n), out = [];
-  PEDX.forEach((px, pi) => { for (let c = 0; c < 4; c++) {
-    const x = px - 1.5 * S + c * S, midCan = pi === 1 && c >= (4 - colsCan) / 2 && c < (4 - colsCan) / 2 + colsCan;
-    let y = TOP;
-    for (let r = 0; r < rows; r++) {
-      let t; if (midCan && r < hc) t = 'can'; else { const q = R(); t = q < stoneP ? 'stone' : q < stoneP + .24 ? 'crate' : 'ice'; }
-      const h = t === 'can' ? CAN_H : S; out.push({ t, x, y: y + h / 2 + .001, top: t === 'can' && r === hc - 1 }); y += h + .002;
-    } } });
+  const R = rng(n * 7717 + 5), baseW = Math.min(5, 3 + Math.floor((n - 1) / 6)), blockRows = Math.min(3, 1 + Math.floor((n - 1) / 5));
+  const canBase = Math.min(baseW - 1, 3), stoneP = n < 4 ? 0 : Math.min(.3, .02 * n), rows = [];
+  for (let r = 0; r < blockRows; r++) { const row = []; for (let c = 0; c < baseW; c++) { const q = R(); row.push(n === 1 ? (c === 1 ? 'crate' : 'ice') : q < stoneP ? 'stone' : q < stoneP + .3 ? 'crate' : 'ice'); } rows.push(row); }
+  for (let k = canBase; k >= 1; k--) rows.push(Array(k).fill('can'));
+  const out = []; let y = TOP;
+  rows.forEach(row => { const h = row[0] === 'can' ? CAN_H : S; row.forEach((t, c) => out.push({ t, x: (c - (row.length - 1) / 2) * (S + GAP), y: y + h / 2 + .004 })); y += h + .008; });
   const cans = out.filter(o => o.t === 'can').length;
-  return { items: out, shots: Math.max(14, Math.round(10 + cans * 1.5 - n * .15)) };
+  return { items: out, baseW, shots: Math.max(4, Math.round(2 + cans * .7 + blockRows)) };
 }
 
 function build(n) {
-  level = n; frame = 0; score = 0; endT = 0; shake = 0; balls = []; items = [];
+  level = n; frame = 0; score = 0; endT = 0; shake = 0; balls = []; items = []; maxUp = 0;
   while (sceneItems.children.length) sceneItems.remove(sceneItems.children[0]);
-  world = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) }); world.allowSleep = true; world.solver.iterations = 25; world.solver.tolerance = 1e-4; world.broadphase = new CANNON.SAPBroadphase(world);
-  world.defaultContactMaterial.friction = .5; world.defaultContactMaterial.restitution = .05;
-  const ks = Object.keys(PHYS); ks.forEach((a, i) => ks.slice(i).forEach(b => world.addContactMaterial(new CANNON.ContactMaterial(MAT[a], MAT[b], { friction: Math.sqrt(PHYS[a].f * PHYS[b].f), restitution: Math.max(PHYS[a].r, PHYS[b].r) }))));
+  world = new CANNON.World({ gravity: new CANNON.Vec3(0, -G, 0) }); world.allowSleep = true; world.solver.iterations = 30; world.solver.tolerance = 1e-5; world.broadphase = new CANNON.NaiveBroadphase();
+  const ks = Object.keys(PHYS); ks.forEach((a, i) => ks.slice(i).forEach(b => world.addContactMaterial(new CANNON.ContactMaterial(MAT[a], MAT[b], {
+    friction: Math.sqrt(PHYS[a].f * PHYS[b].f), restitution: Math.max(PHYS[a].r, PHYS[b].r),
+    contactEquationStiffness: 5e7, contactEquationRelaxation: 4, frictionEquationStiffness: 5e7, frictionEquationRelaxation: 4 }))));
   const ground = new CANNON.Body({ mass: 0, material: MAT.ground, shape: new CANNON.Plane() }); ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0); world.addBody(ground);
-  PEDX.forEach(x => {
-    const top = new CANNON.Body({ mass: 0, material: MAT.crate, shape: new CANNON.Box(new CANNON.Vec3(1.7, .11, .65)) }); top.position.set(x, TOP - .11, 0); world.addBody(top);
-    const leg = new CANNON.Body({ mass: 0, shape: new CANNON.Cylinder(.32, .42, TOP - .3, 10) }); leg.position.set(x, (TOP - .3) / 2, 0); world.addBody(leg);
-    sceneItems.add(pedestalMesh(x));
-  });
-  const L = layout(n);
+  const L = layout(n), w = L.baseW * (S + GAP) + .8; standHalf = w / 2;
+  // static bodies get their position in the constructor so their bounds are right from the first step
+  world.addBody(new CANNON.Body({ mass: 0, material: MAT.ground, position: new CANNON.Vec3(0, TOP - .11, 0), shape: new CANNON.Box(new CANNON.Vec3(w / 2, .11, DEPTH / 2)) }));
+  world.addBody(new CANNON.Body({ mass: 0, material: MAT.ground, position: new CANNON.Vec3(0, (TOP - .3) / 2, 0), shape: new CANNON.Cylinder(.36, .48, TOP - .3, 12) }));
+  sceneItems.add(pedestalMesh(w));
   L.items.forEach(it => {
     let body, mesh;
     if (it.t === 'can') {
-      body = new CANNON.Body({ mass: PHYS.can.mass, material: MAT.can, shape: new CANNON.Cylinder(CAN_R, CAN_R, CAN_H, 14), linearDamping: .04, angularDamping: .05 });
+      body = new CANNON.Body({ mass: PHYS.can.mass, material: MAT.can, shape: new CANNON.Cylinder(CAN_R, CAN_R, CAN_H, 12), linearDamping: .05, angularDamping: .2 });
       mesh = new THREE.Mesh(GEO.can, [M.canSide, M.canTop, M.canTop]);
-      if (it.top) { const c = new THREE.Mesh(GEO.cone, M.cone); c.position.y = CAN_H / 2 + .25; c.castShadow = true; mesh.add(c); }
     } else {
-      body = new CANNON.Body({ mass: PHYS[it.t].mass, material: MAT[it.t], shape: new CANNON.Box(new CANNON.Vec3(S / 2 - .002, S / 2 - .002, S / 2 - .002)), linearDamping: .04, angularDamping: .06 });
+      body = new CANNON.Body({ mass: PHYS[it.t].mass, material: MAT[it.t], shape: new CANNON.Box(new CANNON.Vec3(S / 2, S / 2, S / 2)), linearDamping: .05, angularDamping: .2 });
       mesh = new THREE.Mesh(GEO.box, M[it.t]);
     }
-    body.position.set(it.x, it.y, 0); body.sleepSpeedLimit = .18; body.sleepTimeLimit = .5; world.addBody(body); body.sleep();
+    body.position.set(it.x, it.y, 0); body.sleepSpeedLimit = .12; body.sleepTimeLimit = .4; world.addBody(body);
     mesh.castShadow = mesh.receiveShadow = true; sceneItems.add(mesh);
-    items.push({ t: it.t, body, mesh, cleared: false, rest: 0, fade: 0 });
+    items.push({ t: it.t, body, mesh, cleared: false, rest: 0, fade: 0, home: it });
   });
+  // let the pile settle onto real contacts before the player sees it, then freeze it perfectly still
+  for (let i = 0; i < 150; i++) world.step(STEP);
+  items.forEach(i => { i.body.position.x = i.home.x; i.body.position.z = 0; i.body.quaternion.set(0, 0, 0, 1); i.body.velocity.setZero(); i.body.angularVelocity.setZero(); i.body.sleep(); });
+  halfW = Math.max(2.9, standHalf + 1.1); resize();
   shotsMax = shotsLeft = L.shots; hud(); sync();
 }
 const alive = () => items.filter(i => i.t === 'can' && !i.cleared).length;
 function hud() { $('lvl').textContent = 'LEVEL ' + level; $('balls').textContent = shotsLeft; $('left').textContent = alive(); }
 
-/* ---------- shooting: a real ball flies from the cannon into the wall ---------- */
-const ray = new THREE.Raycaster(), wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), MUZZLE = new THREE.Vector3(0, 1.2, 9.6);
+/* ---------- shooting: a real ball flies from the cannon into the pile ---------- */
+const ray = new THREE.Raycaster(), wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), MUZZLE = new THREE.Vector3(0, .9, 9.6);
 function targetFrom(e) {
   const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, camera);
   const p = new THREE.Vector3(); return ray.ray.intersectPlane(wallPlane, p) ? p : null;
 }
 function fireAt(T) {
   if (state !== 'play' || shotsLeft <= 0 || !T) return;
-  shotsLeft--; hud(); NA_haptic('light'); shake = .12;
-  const P = MUZZLE.clone(); P.x = T.x * .12; const aimPt = T.clone(); aimPt.z = -.3;
+  shotsLeft--; hud(); NA_haptic('light'); shake = .1;
+  const P = MUZZLE.clone(); P.x = T.x * .12; const aimPt = T.clone(); aimPt.z = 0;
   const d = aimPt.clone().sub(P), t = d.length() / BALL_V, v = d.divideScalar(t); v.y += .5 * G * t;
-  const body = new CANNON.Body({ mass: PHYS.ball.mass, material: MAT.ball, shape: new CANNON.Sphere(BALL_R), linearDamping: .01 });
-  body.position.set(P.x, P.y, P.z); body.velocity.set(v.x, v.y, v.z); body.ccdSpeedThreshold = 1; world.addBody(body);
+  const body = new CANNON.Body({ mass: PHYS.ball.mass, material: MAT.ball, shape: new CANNON.Sphere(BALL_R), linearDamping: .01, angularDamping: .3 });
+  body.allowSleep = false; body.position.set(P.x, P.y, P.z); body.velocity.set(v.x, v.y, v.z); world.addBody(body);
   const mesh = new THREE.Mesh(GEO.ball, M.ball); mesh.castShadow = true; sceneItems.add(mesh);
-  balls.push({ body, mesh, born: frame });
-  cannonEl.style.transform = `translateX(-50%) rotate(${Math.max(-25, Math.min(25, T.x * 4.5))}deg)`; cannonEl.classList.remove('kick'); void cannonEl.offsetWidth; cannonEl.classList.add('kick');
+  balls.push({ body, mesh, born: frame, fade: 0 });
+  cannonEl.style.transform = `translate(-50%, 47%) rotate(${Math.max(-12, Math.min(12, T.x * 3))}deg)`; cannonEl.classList.remove('kick'); void cannonEl.offsetWidth; cannonEl.classList.add('kick');
 }
 const cannonEl = document.createElement('img'); cannonEl.src = 'smash-fest/cannon.webp'; cannonEl.id = 'cannon'; cannonEl.alt = ''; host.appendChild(cannonEl);
 renderer.domElement.addEventListener('pointerdown', e => { if (state !== 'play') return; renderer.domElement.setPointerCapture(e.pointerId); down = true; aimTarget = targetFrom(e); holdT = 0; fireAt(aimTarget); });
 renderer.domElement.addEventListener('pointermove', e => { if (down) aimTarget = targetFrom(e); });
 const up = () => { down = false; }; renderer.domElement.addEventListener('pointerup', up); renderer.domElement.addEventListener('pointercancel', up);
 
-/* ---------- the wall rests asleep (perfectly still) until something next to a piece moves ---------- */
-function wakeNeighbours() {
-  const movers = [];
-  items.forEach(i => { if (!i.gone && i.body.sleepState === CANNON.Body.AWAKE && i.body.velocity.length() > .3) movers.push(i.body.position); });
-  balls.forEach(b => movers.push(b.body.position)); holes.forEach(h => movers.push(h)); holes = [];
-  if (!movers.length) return;
-  items.forEach(i => { if (i.gone || i.body.sleepState !== CANNON.Body.SLEEPING) return; const p = i.body.position;
-    for (const m of movers) if (Math.abs(p.x - m.x) < S * 1.35 && Math.abs(p.y - m.y) < S * 1.7 && Math.abs(p.z - m.z) < 1.4) { i.body.wakeUp(); break; } });
+/* ---------- the pile sleeps (perfectly still) until something moves; then the whole pile is awake,
+   so nothing is ever left floating, and it falls asleep again once it has settled ---------- */
+function wakeAll() {
+  let moving = balls.some(b => !b.fade && b.body.position.z > -2 && b.body.position.z < 2.5 && b.body.position.y > .5);
+  if (!moving) for (const i of items) if (!i.gone && i.body.sleepState === CANNON.Body.AWAKE && i.body.velocity.lengthSquared() > .04) { moving = true; break; }
+  if (moving) items.forEach(i => { if (!i.gone && i.body.sleepState === CANNON.Body.SLEEPING) i.body.wakeUp(); });
 }
-let holes = [];
+
+/* a ball wedged under an edge can make the solver fling a piece upward; real knocks here are mostly
+   sideways, so cap upward speed and spin, which keeps pieces from hopping off the pile */
+const UP_MAX = 1.3, SPIN_MAX = 9;
+function calm() {
+  for (const i of items) { if (i.gone || i.body.sleepState === CANNON.Body.SLEEPING) continue; const v = i.body.velocity, w = i.body.angularVelocity;
+    if (v.y > UP_MAX) v.y = UP_MAX; const s = w.length(); if (s > SPIN_MAX) w.scale(SPIN_MAX / s, w); }
+}
+
 /* ---------- loop ---------- */
 function sync() {
   items.forEach(i => { i.mesh.position.copy(i.body.position); i.mesh.quaternion.copy(i.body.quaternion); });
   balls.forEach(b => { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); });
 }
-let last = performance.now();
+let last = performance.now(), acc = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (state === 'play' || state === 'won') {
-    world.step(1 / 60, dt, 4); frame++; wakeNeighbours();
-    if (down && aimTarget && ++holdT % 14 === 0) fireAt(aimTarget);
+    acc += dt; let n = 0; while (acc >= STEP && n < 9) { wakeAll(); world.step(STEP); calm(); acc -= STEP; n++; } if (n === 9) acc = 0;
+    frame++;
+    if (down && aimTarget && ++holdT % 16 === 0) fireAt(aimTarget);
     items.forEach(i => {
       if (i.gone) return; const p = i.body.position;
-      if (!i.cleared && (p.y < TOP - .25 || Math.abs(p.z) > 1.1 || Math.abs(p.x) > 6.2)) { i.cleared = true; if (i.t === 'can') { score += 300; NA_haptic('medium'); } else score += 25; hud(); }
-      if (i.cleared) { // pieces on the snow settle, then pop away
-        if (p.y < .9 && i.body.velocity.length() < .4) i.rest++; else i.rest = 0;
-        if (i.rest > 70 || p.y < -5) i.fade++;
-        if (i.fade) { const k = Math.max(0, 1 - i.fade / 18); i.mesh.scale.setScalar(k); if (k === 0) { i.gone = true; holes.push(i.body.position.clone()); world.removeBody(i.body); sceneItems.remove(i.mesh); } }
+      if (!i.cleared) maxUp = Math.max(maxUp, i.body.velocity.y);
+      if (!i.cleared && (p.y < TOP - .3 || Math.abs(p.z) > DEPTH / 2 + .3 || Math.abs(p.x) > standHalf + .45)) { i.cleared = true; if (i.t === 'can') { score += 300; NA_haptic('medium'); } else score += 25; hud(); }
+      if (i.cleared) { // pieces settle in the snow, then shrink away
+        if (p.y < 1 && i.body.velocity.length() < .5) i.rest++; else i.rest = 0;
+        if (i.rest > 50 || p.y < -5) i.fade++;
+        if (i.fade) { const k = Math.max(0, 1 - i.fade / 16); i.mesh.scale.setScalar(k); if (k === 0) { i.gone = true; world.removeBody(i.body); sceneItems.remove(i.mesh); } }
       }
     });
-    balls = balls.filter(b => { if (frame - b.born > 200 || b.body.position.y < -5) { world.removeBody(b.body); sceneItems.remove(b.mesh); return false; } return true; });
+    balls = balls.filter(b => {
+      if (!b.fade && (frame - b.born > 150 || b.body.position.y < BALL_R + .05 || b.body.position.z < -3)) b.fade = 1;
+      if (b.fade) { const k = Math.max(0, 1 - b.fade++ / 14); b.mesh.scale.setScalar(k); if (k === 0) { world.removeBody(b.body); sceneItems.remove(b.mesh); return false; } }
+      return true;
+    });
     if (state === 'play' && !alive()) { state = 'won'; endT = 70; }
     else if (state === 'play' && shotsLeft <= 0 && !endT) endT = 160;
     if (endT > 0 && --endT === 0) { if (state === 'won') win(); else if (alive()) lose(); else { state = 'won'; endT = 20; } }
     sync();
   }
-  shake *= .85; camera.position.x = (Math.random() - .5) * shake; camera.position.y = 3.9 + (Math.random() - .5) * shake;
+  shake *= .85; camera.position.x = (Math.random() - .5) * shake; camera.position.y = CAM_Y + (Math.random() - .5) * shake;
   renderer.render(scene, camera); requestAnimationFrame(loop);
 }
 
 /* ---------- flow ---------- */
 function show(id) { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); if (id) $(id).classList.add('show'); }
-function begin(n) { build(n); state = 'play'; show(null); window.__naT0 = performance.now(); }
+function begin(n) { build(n); state = 'play'; show(null); last = performance.now(); acc = 0; window.__naT0 = performance.now(); }
 function menu() { const p = prog(); $('playBtn').textContent = 'PLAY LEVEL ' + p.level; const tot = p.stars.reduce((a, b) => a + (b || 0), 0); $('bestStart').textContent = tot ? 'STARS ' + tot + '/' + NUM * 3 : ''; show('startOv'); }
 function win() {
   state = 'over'; score += shotsLeft * 40; const r = shotsLeft / shotsMax, stars = r >= .4 ? 3 : r >= .15 ? 2 : 1, p = prog();
@@ -253,10 +268,10 @@ $('nextBtn').onclick = () => begin(Math.min(NUM, level + 1));
 $('replayBtn').onclick = $('retryBtn').onclick = $('restartBtn').onclick = () => begin(level);
 $('resetBtn').onclick = () => { if (state === 'play') begin(level); };
 $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'pause'; $('pauseTag').textContent = 'Level ' + level; show('pauseOv'); };
-$('resumeBtn').onclick = () => { state = 'play'; last = performance.now(); show(null); };
-$('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 8; shotsMax = Math.max(shotsMax, 8); state = 'play'; endT = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
+$('resumeBtn').onclick = () => { state = 'play'; last = performance.now(); acc = 0; show(null); };
+$('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 5; shotsMax = Math.max(shotsMax, 5); state = 'play'; endT = 0; last = performance.now(); acc = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
 resize(); build(prog().level); state = 'menu'; menu(); requestAnimationFrame(loop);
-window.__SF = { snap: () => items.map(i => [i.t, +i.body.position.x.toFixed(3), +i.body.position.y.toFixed(3), +i.body.position.z.toFixed(3)]), begin, get state() { return state; }, fireScreen: (x, y) => fireAt(targetFrom({ clientX: x, clientY: y })), clearCans: () => items.forEach(i => { if (i.t === 'can') { i.body.wakeUp(); i.body.position.y = -1; } }) };
+window.__SF = { snap: () => items.map(i => [i.t, +i.body.position.x.toFixed(3), +i.body.position.y.toFixed(3), +i.body.position.z.toFixed(3)]), begin, maxUp: () => maxUp, get world() { return world; }, get state() { return state; }, fireScreen: (x, y) => fireAt(targetFrom({ clientX: x, clientY: y })), clearCans: () => items.forEach(i => { if (i.t === 'can') { i.body.wakeUp(); i.body.position.y = -1; } }) };
 </script>
 <script src="ui/ui.js"></script>
 <script src="ui/tutorial.js"></script>
