@@ -43,7 +43,7 @@
       let path = '';
       pts.forEach((p, i) => { path += (i ? ` Q ${(pts[i - 1].x + p.x) / 2 + (i % 2 ? 40 : -40)} ${(pts[i - 1].y + p.y) / 2} ` : 'M ') + `${p.x.toFixed(0)} ${p.y.toFixed(0)}`; });
       const locked = d.from > reached;
-      html += `<section class="district ${d.night ? 'night' : ''} ${locked ? 'locked' : ''}" style="height:${SEC_H}px;background-image:${TINT[idx % 4]},url('party-hill/bg/${ROOMS[idx % 4]}.webp');background-position:center,50% 50%">`;
+      html += `<section class="district ${d.night ? 'night' : ''} ${locked ? 'locked' : ''}" style="height:${SEC_H}px;background-image:${d.scene ? TINT[d.night ? 2 : 1] : TINT[idx % 4]},url('party-hill/bg/${d.scene ? d.scene + '-elev' : ROOMS[idx % 4]}.webp');background-position:center,50% 50%">`;
       html += `<div class="dname"><small>DISTRICT ${d.n}</small>${d.name}</div>`;
       html += `<svg class="mpath" width="${W}" height="${SEC_H}" viewBox="0 0 ${W} ${SEC_H}"><path d="${path}" fill="none" stroke="rgba(30,15,60,.55)" stroke-width="16" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff6e8" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/></svg>`;
       pts.forEach((p) => {
