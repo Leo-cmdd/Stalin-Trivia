@@ -5,6 +5,9 @@ could not be opened from the build environment (blocked hosts), so this rests on
 structure, not a floor-by-floor replay.
 
 ## How 100 Floors works
+0. **The goal is always the lift button.** (From the user, who knows the game.) Every floor is about
+   finding the call button, uncovering it, or getting it to work. Pressing it opens the doors.
+   The core loop never changes; only the way to reach the button does.
 1. **One room, one elevator, one question.** Every floor is a straight-on view of an elevator. The
    whole screen asks one thing: how do these doors open?
 2. **The room is the puzzle.** Nearly every object on screen matters. There's almost no decoration
@@ -41,15 +44,18 @@ structure, not a floor-by-floor replay.
 - Board mini-games (pipes, mazes, lights) move to later districts as a variety layer, not the core.
 
 ## Draft plan: floors 1-10 in the new style
-| # | Floor | What the player does |
+Every floor ends the same way: press the lift button, the dial turns, the doors open. The puzzle is
+always "where is the button, and how do I get it to work?"
+
+| # | Floor | Where the button is / how to reach it |
 |---|---|---|
-| 1 | Hello Doors | The doors are just stuck: swipe them apart with two fingers |
-| 2 | Call Button | Press the call button 3 times; the floor dial turns to 2 and the doors open |
-| 3 | Colour Code | A picture on the wall shows 3 colours; press the matching buttons on the panel in order |
-| 4 | Shake It | The key sits on top of the elevator frame; shake the phone to drop it, drag it to the lock |
-| 5 | Lights Out | Room goes dark; the light switch glows; the code is painted in glow paint on the wall |
-| 6 | Upside Down | The floor number above the doors reads wrong; turn the phone over |
-| 7 | Hammer Time | A hammer sits in a glass case; take it (inventory), break the case under the panel |
-| 8 | Tilt | A marble on a shelf: tilt so it rolls into the hole that releases the doors |
-| 9 | Patience | Do nothing for 10 seconds; touching anything resets the clock |
-| 10 | Party Floor | The doors open onto the disco: combine three earlier tricks in one room |
+| 1 | Hello Button | The button is right there: press it (teaches the goal) |
+| 2 | Behind the Picture | No button. Drag the picture on the wall aside: it's behind it |
+| 3 | Dead Button | Pressing does nothing. Shake the phone: the loose cover falls off and the wires connect |
+| 4 | Colour Code | Three buttons; the wall picture's colours say which order |
+| 5 | Lights Out | The lights go out; the real button glows in the dark on the other wall |
+| 6 | Upside Down | The panel is mounted upside down; turn the phone over to press the right one |
+| 7 | Hammer Time | The button is behind glass. Take the hammer from the plant pot (inventory), break the glass |
+| 8 | Tilt | The button is on a ball that fell under the chair; tilt to roll it out, drag it into the panel |
+| 9 | Patience | Pressing it makes the lift go away. Wait 10 seconds without touching anything |
+| 10 | Party Floor | Three buttons hidden around the room, each needing an earlier trick |
