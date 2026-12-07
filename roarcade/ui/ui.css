@@ -116,8 +116,8 @@
 .u-chip > .ki { position: absolute; left: -9px; top: 50%; width: 38px; height: 38px; margin-top: -19px; }
 .u-chip .num { flex: 1; text-align: left; padding-left: 4px; }
 .u-plus { position: relative; width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--plum); background: linear-gradient(180deg, #9cf58a, #2fcf5b 55%, #17a344); box-shadow: 0 2px 0 #0d6b2c, inset 0 1px 0 rgba(255, 255, 255, .6); }
-.u-plus::before, .u-plus::after { content: ''; position: absolute; left: 50%; top: 50%; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--plum); }
-.u-plus::before { width: 12px; height: 4px; margin: -2px 0 0 -6px; } .u-plus::after { width: 4px; height: 12px; margin: -6px 0 0 -2px; }
+/* the plus is one drawn shape with one outline, so the bars join cleanly in the middle */
+.u-plus::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%232a0e3f' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 72% no-repeat; }
 
 /* ---------- bottom nav: the selected tab widens, turns gold and shows its label ---------- */
 .u-nav { position: relative; z-index: 6; flex: none; display: flex; align-items: stretch; gap: 6px; height: calc(74px + env(safe-area-inset-bottom, 0px));

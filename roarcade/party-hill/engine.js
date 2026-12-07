@@ -6,6 +6,14 @@
   const VW = 360, VH = 520;
   const DOOR = { x: 320, y: 395, w: 64, h: 110 };
   PH.VW = VW; PH.VH = VH; PH.DOOR = DOOR;
+  /* Generated elevator scenes are 1024x1536 images drawn to cover the 360x520 stage:
+     IMG maps a point in the image's pixels to stage units. */
+  const IK = VW / 1024, IOY = (1536 * IK - VH) / 2;
+  const IMG = (x, y) => [x * IK, y * IK - IOY];
+  PH.IMG = IMG; PH.IK = IK;
+  const ELEV = {
+    lobby: { bg: 'party-hill/bg/lobby-elev.webp', ins: 'party-hill/elev/lobby-inside.webp', l: 'party-hill/elev/lobby-leaf-l.webp', r: 'party-hill/elev/lobby-leaf-r.webp', rect: [348, 530, 676, 1139] },
+  };
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -458,12 +466,20 @@
     layout();
     clearStage();
     const theme = f.theme || 'pink';
-    $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
-    const d = $('door');
-    d.className = f.door === false ? 'gone' : '';
-    const dp = Object.assign({}, DOOR, f.door || {});
-    d.style.left = (dp.x - DOOR.w / 2) + 'px'; d.style.top = (dp.y - DOOR.h / 2) + 'px';
-    d.innerHTML = PH.art.door(theme);
+    const d = $('door'), E = ELEV[f.elevator];
+    if (E) {
+      $('backdrop').innerHTML = `<img alt="" draggable="false" src="${E.bg}" style="position:absolute;left:0;top:${-IOY}px;width:${VW}px;height:${1536 * IK}px;display:block">`;
+      const [x0, y0] = IMG(E.rect[0], E.rect[1]), [x1, y1] = IMG(E.rect[2], E.rect[3]);
+      d.className = 'elev';
+      Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+      d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
+    } else {
+      $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
+      d.className = f.door === false ? 'gone' : '';
+      const dp = Object.assign({}, DOOR, f.door || {});
+      Object.assign(d.style, { left: (dp.x - DOOR.w / 2) + 'px', top: (dp.y - DOOR.h / 2) + 'px', width: '', height: '' });
+      d.innerHTML = PH.art.door(theme);
+    }
     $('ftNum').textContent = (f.party ? 'PARTY FLOOR ' : 'FLOOR ') + n;
     $('ftName').textContent = f.name;
     $('play').classList.toggle('party', !!f.party);

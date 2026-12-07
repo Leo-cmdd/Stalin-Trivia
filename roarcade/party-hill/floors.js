@@ -30,8 +30,8 @@
 
   PH.floors = [
     /* ---------- District 1: Lobby Lounge (one input each, teaching floors) ---------- */
-    { n: 1, name: 'Doorbell', theme: 'pink', par: 20, clue: ['tap3'], lion: 'Ring for the King, darling!',
-      steps: [{ type: 'knock', p: { gaps: [1, 1], beat: 450 } }] },
+    { n: 1, name: 'Call the Lift', theme: 'pink', par: 20, clue: ['tap3'], lion: 'Ring for the King, darling!', elevator: 'lobby',
+      steps: [{ type: 'knock', p: { gaps: [1, 1], beat: 450, panel: [903, 791], bulbs: [[433, 418], [512, 418], [590, 418]], bulbR: 34 } }] },
     { n: 2, name: 'Bead Curtain', theme: 'yellow', par: 30, clue: ['swipe', 'count'],
       steps: [{ type: 'codeLock', p: { code: '527', clue: 'curtain' } }] },
     { n: 3, name: 'Laundry Line', theme: 'teal', par: 30, clue: ['order'],
