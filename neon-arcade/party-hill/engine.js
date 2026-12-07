@@ -250,7 +250,9 @@
     let alive = true;
     const layer = $('layer');
     const ctx = {
-      VW, VH, DOOR, layer, step, floor: S.floor, art: PH.art, P: PH.art.P,
+      VW, VH, layer, step, floor: S.floor, art: PH.art, P: PH.art.P,
+      get DOOR() { return S.doorPt || DOOR; },
+      get elev() { return !!S.doorPt; },
       get fast() { return S.fast; },
       get solving() { return S.solvingAll || S.hintLevel >= 3; },
       alive: () => alive,
@@ -406,7 +408,7 @@
   /* ---------------- keypad widget (shared by code floors) ---------------- */
   function keypad(ctx, o) {
     const len = o.code.length;
-    const panel = document.createElement('div'); panel.className = 'keypad';
+    const panel = document.createElement('div'); panel.className = 'keypad' + (o.brass ? ' brass' : '');
     panel.style.left = (o.x != null ? o.x : 8) + 'px'; panel.style.top = (o.y != null ? o.y : 338) + 'px';
     let html = '<div class="kdisp">';
     for (let i = 0; i < len; i++) html += '<span class="slot"></span>';
@@ -473,12 +475,14 @@
       d.className = 'elev';
       Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
       d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
+      S.doorPt = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
     } else {
       $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
       d.className = f.door === false ? 'gone' : '';
       const dp = Object.assign({}, DOOR, f.door || {});
       Object.assign(d.style, { left: (dp.x - DOOR.w / 2) + 'px', top: (dp.y - DOOR.h / 2) + 'px', width: '', height: '' });
       d.innerHTML = PH.art.door(theme);
+      S.doorPt = null;
     }
     $('ftNum').textContent = (f.party ? 'PARTY FLOOR ' : 'FLOOR ') + n;
     $('ftName').textContent = f.name;
