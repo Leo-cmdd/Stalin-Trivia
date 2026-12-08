@@ -59,3 +59,6 @@ always "where is the button, and how do I get it to work?"
 | 8 | Tilt | The button is on a ball that fell under the chair; tilt to roll it out, drag it into the panel |
 | 9 | Patience | Pressing it makes the lift go away. Wait 10 seconds without touching anything |
 | 10 | Party Floor | Three buttons hidden around the room, each needing an earlier trick |
+
+## Mockups (direction B)
+`docs/concepts/disco-b-floors-1-2-7.png`: floor 1 (button in plain sight), floor 2 (crooked picture hides it), floor 7 (button behind glass, hammer in the plant pot). 3 image calls, edits of direction B. Future mockups go on one thumbnail sheet per call to save credits.
