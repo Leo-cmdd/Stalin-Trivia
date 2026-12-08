@@ -34,3 +34,28 @@ Floors without it keep the old door until they are redone.
 | 10 | Rooftop DJ Party | Copy the light pattern on the DJ deck, then shake for confetti | party lobby + DJ deck |
 
 Rule for every new floor: reuse the district's lobby, and change only the props and the clue.
+
+## District 1 reboot (2026-12-08): the 100 Floors rule, direction B
+The gold lobby felt "Bollywood". District 1 is rebuilt in direction B (calm 70s lobby, orange doors,
+cream walls, teal stripe), following `docs/DISCO-TOWER-100FLOORS-INSIGHTS.md`: every floor is about
+finding the lift's call button and getting it to work; pressing it opens the doors.
+
+- Scene `retro` in `ELEV` (`party-hill/engine.js`); art in `party-hill/retro/` (lobby, open cab, door
+  leaves cropped from the lobby, 9 keyed props).
+- One module, `lift` (`party-hill/modules-lift.js`), one variant per floor.
+- Screenshot sheet: `docs/concepts/disco-b-floors-1-10.png`.
+
+| # | Floor | Variant | How the button works |
+|---|---|---|---|
+| 1 | Hello Button | hello | Press it |
+| 2 | Behind the Picture | picture | Drag the crooked picture aside |
+| 3 | Loose Plate | loose | Shake 3 times; the blank plate falls off |
+| 4 | Colour Code | colours | Press the caps in the picture's order: sun, red band, sea |
+| 5 | Lights Out | dark | The plate is fake; tap the disco ball, the real button glows on the left wall |
+| 6 | Upside Down | upside | Turn the phone over (or FLIP), then press |
+| 7 | Hammer Time | hammer | Tap the plant for the hammer, drag it onto the glass, press |
+| 8 | Runaway Button | tilt | Tilt to roll the cap out from under the chair, drag it onto the plate, press |
+| 9 | Patience, Darling | patience | Pressing sends the lift away; wait 8 s without touching |
+| 10 | Party Floor | picture → dark → hammer | Three buttons in a row |
+
+Floors 11–40 still use the old style until their districts are redone the same way.

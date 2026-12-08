@@ -284,6 +284,33 @@
   html body .hrow .tag.ad { background: linear-gradient(180deg, #9cf58a, #17a344); color: #fff; -webkit-text-stroke: 3px #0d6b2c; paint-order: stroke fill; }
   html body .hrow.used .tag { background: #8a4bf0; color: #fff; }
   html body #pips i.done { background: var(--gold); } html body #pips i.cur { background: #fff; }
+
+  /* District 1 reboot: calm 70s lobby, generated props (party-hill/retro/) */
+  .obj.rp img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  html body .obj.rp, html body .obj.rp.hit, html body .obj.rp.dragg { filter: drop-shadow(0 3px 3px rgba(60,30,10,.35)); }
+  .obj.rp { transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
+  .obj.rp.crooked { transform: rotate(-7deg); }
+  .obj.rp.crooked.aside { transform: rotate(-16deg); }
+  .obj.rp.cover.tilt1 { transform: rotate(7deg); transform-origin: 30% 12%; }
+  .obj.rp.cover.tilt2 { transform: rotate(19deg); transform-origin: 30% 12%; }
+  .obj.rp.fall { animation: rpFall .7s ease-in forwards; }
+  @keyframes rpFall { to { transform: translateY(420px) rotate(70deg); opacity: 0; } }
+  .obj.rp.flipped { transform: rotate(180deg); }
+  html body .obj.rp.lit, html body .obj.rp.cap.on { filter: drop-shadow(0 0 10px #ffc860) drop-shadow(0 0 4px #ffb030); }
+  .obj.rp.cap.c-sun img { filter: sepia(1) saturate(6) hue-rotate(-32deg) brightness(.95); }
+  .obj.rp.cap.c-red img { filter: sepia(1) saturate(9) hue-rotate(-48deg) brightness(.7); }
+  .obj.rp.cap.c-sea img { filter: sepia(1) saturate(2.2) hue-rotate(140deg) brightness(.78); }
+  .obj.rp.cap.on { transform: scale(.92); }
+  .obj.shade { background: radial-gradient(circle at 54% 52%, rgba(8,5,16,.78), rgba(4,2,10,.93)); opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .obj.shade.on { opacity: 1; }
+  .obj.rp.glow { opacity: 0; pointer-events: none; }
+  .obj.rp.glow.on { opacity: 1; pointer-events: auto; animation: rpGlow 1.4s ease-in-out infinite; }
+  @keyframes rpGlow { 50% { filter: drop-shadow(0 0 16px #ffc860) drop-shadow(0 0 6px #ffb030); } }
+  .obj.ballHit { border-radius: 50%; }
+  .obj.rp.hammer.rise { animation: rpRise .5s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes rpRise { from { transform: translateY(50px) scale(.6); opacity: 0; } }
+  .obj.rp.cap.rolling { transition: none; }
+  #room.flipped { transform: rotate(180deg); transition: transform .6s cubic-bezier(.5,0,.3,1); }
 </style>
 <link rel="stylesheet" href="ui/ui.css">
 </head>
@@ -348,6 +375,7 @@
 <script src="party-hill/engine.js"></script>
 <script src="party-hill/modules-a.js"></script>
 <script src="party-hill/modules-b.js"></script>
+<script src="party-hill/modules-lift.js"></script>
 <script src="party-hill/floors.js"></script>
 <script src="party-hill/map.js"></script>
 <script>

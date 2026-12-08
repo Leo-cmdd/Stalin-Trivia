@@ -92,3 +92,15 @@ Model gpt-image-2, quality high, 3 image calls. Panel on flat #00ff00, keyed/des
 | 3 | generations | brass art-deco call panel with one round button (green screen) → `elev/callpanel.webp` | 1024x1024 | none |
 
 Door halves `elev/lobby-leaf-l/r.webp` are crops of call 1 (opening x 348–676, y 530–1139, seam x 515).
+
+## Disco Tower District 1 reboot (direction B)
+
+Model gpt-image-2, quality high, 3 image calls. Props on flat #00ff00, keyed/despilled locally, sliced on a 3x3 grid. All viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | empty lobby: chair and call plate removed → `retro/lobby.webp` | 1024x1536 | docs/concepts/disco-direction-b.webp |
+| 2 | edits | same lobby, doors open on a lit wood cab → `retro/inside.webp` (opening only) | 1024x1536 | call 1 |
+| 3 | generations | props sheet: panel, panel-lit, picture, chair, plant, hammer, glass, button, cover | 1024x1024 | none |
+
+Door halves `retro/leaf-l/r.webp` are crops of call 1 (opening x 392–680, y 544–1204, seam x 534).
