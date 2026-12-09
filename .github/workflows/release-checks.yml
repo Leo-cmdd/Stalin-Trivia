@@ -1,0 +1,16 @@
+# Fails a pull request if a release build would leak a debug switch, drop the CSP, or use a vulnerable dependency.
+name: release-checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  release-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/build-release.js --target=web --out=/tmp/web
+      - run: node tools/build-release.js --target=native --out=/tmp/native
+      - run: cd app && npm ci --ignore-scripts && npm audit --omit=dev

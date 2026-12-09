@@ -1,0 +1,16 @@
+node_modules/
+dist/
+app/www/
+app/android/
+app/ios/
+app/roarcade.config.local.json
+app/firebase/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+google-services.json
+GoogleService-Info.plist
+local.properties
+.DS_Store

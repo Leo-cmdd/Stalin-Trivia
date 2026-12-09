@@ -426,6 +426,20 @@
   }
 
   /* ---------------- render: shop ---------------- */
+  /* Remove Ads card: real purchase in the native app (NA_Iap from the app wrapper), "Soon" on the web build. */
+  function noAdsCard() {
+    var iap = window.NA_Iap, owned = !!((S.ads && S.ads.noAds) || (iap && iap.owned));
+    var body = '<span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No breaks + a 5th chest slot</span></div>';
+    if (owned) return '<div class="sec-t u-txt u-h3">No more breaks</div><div class="noads u-card">' + body.replace('No breaks + a 5th chest slot', 'Thank you! Ads are removed') + '<span class="u-btn s off" style="pointer-events:none">Owned</span></div>';
+    if (iap && iap.available) return '<div class="sec-t u-txt u-h3">No more breaks</div><button class="noads u-card press" data-iap="buy">' + body + '<span class="u-btn s" style="pointer-events:none">' + esc(iap.price || '') + '</span></button>' +
+      '<button class="btn ghost press" data-iap="restore" style="margin-top:8px">Restore purchase</button>';
+    return '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1">' + body + '<span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+  }
+  function iapTap(what) {
+    var iap = window.NA_Iap; if (!iap) return;
+    var run = what === 'restore' ? iap.restore() : iap.buy();
+    run.then(function (ok) { S = NA.getState(); renderAll(); toast(ok ? 'Ads removed. Thank you!' : (what === 'restore' ? 'No purchase found to restore.' : 'The purchase did not go through.')); });
+  }
   var SOON = '<span class="u-pill soonp">' + IMG('lock') + 'Soon</span>';
   var ITEMS = [
     { n: 'Party Crown', r: 'common', p: 500, a: IMG('it-crown') },
@@ -460,7 +474,7 @@
       var own = W.owned.indexOf(it.id) >= 0, worn = W.on[it.slot] === it.id;
       return '<button class="item u-card press r-' + it.r + (worn ? ' worn' : '') + '" data-item="' + ix + '">' + (own ? '' : '') + '<span class="u-cost">' + (own ? (worn ? 'WEARING' : 'WEAR') : (it.gem ? I.gem : I.coin) + fmt(it.p)) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
     }).join('') + '</div>';
-    h += '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1"><span class="na-ic">' + I.noads + '</span><div><b class="u-txt u-h3">Remove ads</b><span class="u-small">No breaks + a 5th chest slot</span></div><span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    h += noAdsCard();
     h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
       return '<button class="item u-card press r-rare" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
@@ -497,7 +511,8 @@
     var s = settings();
     function tog(k, ic, label, sub) { return '<button class="set" data-set="' + k + '"><span class="si">' + I[ic] + '</span><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="tog' + (s[k] ? ' on' : '') + '"></i></button>'; }
     h += '<div class="sec-t u-txt u-h3" id="setSec">SETTINGS</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
-      tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>';
+      tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>' +
+      (window.NA_Consent && NA_Consent.privacyOptionsRequired ? '<button class="btn ghost press" data-privacy="1" style="margin-top:8px">Privacy choices</button>' : '');
     h += '<div class="sec-t u-txt u-h3">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
       '<button class="btn cyan press" data-dev="chest">Give Gold chest</button><button class="btn cyan press" data-dev="hour">Skip 1 hour</button>' +
       '<button class="btn red press" data-dev="reset" style="grid-column:1/-1">Reset all progress</button></div>';
@@ -1007,6 +1022,8 @@
     if ((el = t.closest('.rt'))) { roadGame = el.dataset.rt; renderRoad(); scrollRoadToCurrent(); return; }
     if (t.closest('#dressBtn')) { showTab('shop'); return; }
     if ((el = t.closest('[data-item]'))) { itemTap(+el.dataset.item); return; }
+    if ((el = t.closest('[data-iap]'))) { iapTap(el.dataset.iap); return; }
+    if (t.closest('[data-privacy]')) { window.NA_Consent && NA_Consent.privacyOptions(); return; }
     if (t.closest('[data-soon]')) { toast('Coming soon! The royal tailor is still sewing.'); return; }
     if ((el = t.closest('.set'))) { var k = el.dataset.set, v = !settings()[k]; NA.setSetting(k, v); S = NA.getState(); applySettings(); el.querySelector('.tog').classList.toggle('on', v); if (k === 'haptics' && v) hap('medium'); return; }
     if ((el = t.closest('[data-dev]'))) { devAction(el.dataset.dev); return; }
@@ -1065,6 +1082,7 @@
   if (isFirstLaunch()) { paintTop(); renderHome(); splash(true); }
   else { arrive(true); if (wantSplash()) splash(false); }
   window.addEventListener('pageshow', function (e) { if (e.persisted) arrive(false); });
+  if (window.NA_Iap && NA_Iap.onChange) NA_Iap.onChange(function () { try { S = NA.getState(); renderAll(); } catch (e) {} });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h === 'calendar') showTab('me', { scrollTo: 'calSec' }); else if (RENDER[h] && h !== curTab) showTab(h); });
   window.__hub = { crownUp: crownUpModal, theatre: theatre, collectPending: collectPending, showTab: showTab, reveal: reveal, renderAll: renderAll, state: function () { return S; } };
 })();
