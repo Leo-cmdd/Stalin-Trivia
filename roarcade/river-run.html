@@ -171,6 +171,8 @@
   #tutText { display: inline-block; padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .88); border: 3px solid #ffd84a; box-shadow: 0 4px 0 #2a0e3f; font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; line-height: 1.15; color: #fff; max-width: 88%; }
   #tutText small { display: block; font-family: Rubik, sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 3px; }
   #tutArrow { position: absolute; width: 0; height: 0; display: none; font-size: 40px; line-height: 1; }
+  #tutArrow::before { content: ''; position: absolute; left: -14px; top: -4px; width: 0; height: 0; border: 14px solid transparent; border-top: 24px solid #ffd84a; border-bottom: 0; filter: drop-shadow(0 0 0 #2a0e3f) drop-shadow(0 3px 0 #2a0e3f); }
+  #tutArrow.flip::before { border-top: 0; border-bottom: 24px solid #ffd84a; top: -20px; }
   #tutArrow.show { display: block; animation: handPulse .8s ease-in-out infinite; }
   @keyframes handPulse { 50% { transform: translateY(-8px); } }
 
@@ -228,7 +230,7 @@
   .btn.alt { margin-top: 11px; color: #00262a; background: linear-gradient(#a8fbff, #2fd4ff); box-shadow: 0 5px 0 #0f6b8a; font-size: 19px; }
   .btn.ad { margin-top: 11px; color: #2a1000; background: linear-gradient(#fff0a8, #ffc23d); box-shadow: 0 5px 0 #8a5a00, 0 0 18px rgba(255, 216, 74, .5); font-size: 18px; }
   .btn.ad small { display: block; font: 700 11px Rubik, sans-serif; letter-spacing: .5px; }
-  .btn.ghost { margin-top: 11px; color: var(--muted); background: rgba(255, 255, 255, .05); border: 2px solid rgba(255, 255, 255, .18); box-shadow: none; font-size: 17px; }
+  .btn.ghost { margin-top: 11px; color: var(--muted); background: none; border: 0; box-shadow: none; font-size: 17px; }
   .btn:disabled { opacity: .45; }
   .best { margin-top: 10px; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .5px; }
   .big { font-family: 'Lilita One', Rubik, sans-serif; font-size: 54px; line-height: 1; margin: 4px 0 2px; text-shadow: 0 4px 0 #1a0630, 0 0 20px rgba(255, 61, 187, .6); }
@@ -292,7 +294,7 @@
   <div id="banner"></div>
   <div id="callout"></div>
   <div id="tut"><div id="tutText"></div></div>
-  <div id="tutArrow">👇</div>
+  <div id="tutArrow"></div>
 
   <!-- Start / sector select -->
   <div id="startOv" class="overlay show">
@@ -1246,7 +1248,7 @@ function collect(o) {
   ring(o.x, 6, o.z, BOOST[k].c, 14); Snd.pickup(); hap('light');
   addScore(50);
   if (D.n <= 2) activateBoost(k);
-  else { S.slot = k; popup(p.x, PLANE_Y + 6, p.z + 30, BOOST[k].name + ' READY: TAP ⚡', BOOST[k].c, 19); }
+  else { S.slot = k; popup(p.x, PLANE_Y + 6, p.z + 30, BOOST[k].name + ' READY: TAP IT', BOOST[k].c, 19); }
 }
 
 /* ---- bosses ---- */
@@ -2698,10 +2700,10 @@ function updateTutorial() {
   if (st.at === 'ammo') r = elAmmoBox.getBoundingClientRect();
   if (r) {
     const up = st.at === 'fuel' || st.at === 'ammo';
-    elTutArrow.textContent = up ? '👆' : '👇';
+    elTutArrow.classList.toggle('flip', up);
     elTutArrow.style.left = (r.left - ar.left + r.width / 2 - 20) + 'px';
     elTutArrow.style.top = (up ? r.bottom - ar.top + 4 : r.top - ar.top - 46) + 'px';
-    elTutArrow.className = 'show';
+    elTutArrow.className = 'show' + (up ? ' flip' : '');
   } else elTutArrow.className = '';
 }
 

@@ -370,14 +370,15 @@ const Snd = {
     o.connect(g).connect(this.ac.destination);
     o.start(t); o.stop(t + dur + .02);
   },
-  hit() { const n = performance.now(); if (n - this.lastHit < 45) return; this.lastHit = n; this.tone(520 + Math.random() * 260, .045, 'square', .018); },
-  pop() { this.tone(320, .14, 'triangle', .07, 760); },
-  pickup() { this.tone(880, .09, 'sine', .06, 1320); },
-  boom() { this.tone(160, .35, 'sawtooth', .07, 40); },
+  buzz(k) { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} },
+  hit() { const n = performance.now(); if (n - this.lastHit < 45) return; this.lastHit = n; if (n - (this.lastBuzz || 0) > 110) { this.lastBuzz = n; this.buzz('light'); } this.tone(520 + Math.random() * 260, .045, 'square', .018); },
+  pop() { this.buzz('medium'); this.tone(320, .14, 'triangle', .07, 760); },
+  pickup() { this.buzz('light'); this.tone(880, .09, 'sine', .06, 1320); },
+  boom() { this.buzz('heavy'); this.tone(160, .35, 'sawtooth', .07, 40); },
   laser() { this.tone(1400, .18, 'sawtooth', .03, 300); },
-  bonus() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .16, 'triangle', .08, 0, i * .08)); },
-  bad() { this.tone(220, .3, 'square', .06, 90); },
-  end() { [784, 659, 523, 392].forEach((f, i) => this.tone(f, .22, 'triangle', .08, 0, i * .12)); },
+  bonus() { this.buzz('success'); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .16, 'triangle', .08, 0, i * .08)); },
+  bad() { this.buzz('medium'); this.tone(220, .3, 'square', .06, 90); },
+  end() { this.buzz('fail'); [784, 659, 523, 392].forEach((f, i) => this.tone(f, .22, 'triangle', .08, 0, i * .12)); },
 };
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
