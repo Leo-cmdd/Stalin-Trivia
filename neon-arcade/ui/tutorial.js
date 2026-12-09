@@ -23,8 +23,8 @@
       { a: 'none', icon: 'lock', t: "Blue boards are civilians. Don't paint them!" },
       { a: 'tap', x: 22, y: 88, t: 'Out of paint? Tap RELOAD' } ] },
     'smash-fest': { start: '#playBtn', steps: [
-      { a: 'tap', x: 50, y: 42, t: 'Tap the wall to fire' },
-      { a: 'hold', x: 50, y: 42, t: 'Hold to keep firing' },
+      { a: 'drag', x: 50, y: 62, x2: 38, y2: 44, t: 'Drag to aim. The dots show the flight' },
+      { a: 'tap', x: 38, y: 44, t: 'Let go to fire' },
       { a: 'none', icon: 'trophy', t: 'Knock every can off the stand' } ] },
     'party-hill': { start: '.mnode', after: 1100, steps: [
       { a: 'tap', x: 50, y: 50, t: 'Tap things in the room' },

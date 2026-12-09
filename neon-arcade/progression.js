@@ -23,7 +23,7 @@
                         zones: ['Lobby Lounge', 'Roller Rink', 'Karaoke Club', 'Sky Lounge', 'Rooftop Party'], item: 'climber_cape' },
     'morro-bootcamp': { name: 'Morro Boot Camp', type: 'score', unlock: 5, base: 4000, sps: 2500,
                         zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'], item: 'paintball_mask' },
-    'smash-fest':     { name: 'Smash Fest', type: 'puzzle', unlock: 6, base: 2500, sps: 1e4,
+    'smash-fest':     { name: 'Smash Fiesta', type: 'puzzle', unlock: 6, base: 2500, sps: 1e4,
                         zones: ['Snowy Square', 'Ice Rink', 'Lantern Lane', 'Frozen Lake', 'Aurora Stage'], item: 'snow_scarf' }
   };
   var GAME_IDS = Object.keys(GAMES);
@@ -427,6 +427,10 @@
       if (first) xp += 40; else if (firstToday) xp *= 2;
       if (S.today.runs >= 40) xp = Math.round(xp / 2);
       var coins = 5 + 3 * stars;
+      if (g && r.extra && +r.extra.bonusCoins > 0) { // bonus level coins (e.g. a piñata): capped, full only on the first clear
+        var bm = g.meta.bonus || (g.meta.bonus = {}), bk = String(r.level);
+        coins += Math.min(bm[bk] ? 10 : 60, Math.floor(+r.extra.bonusCoins)); bm[bk] = 1;
+      }
       S.today.runs++; if (S.today.games.indexOf(game) < 0 && c) S.today.games.push(game);
       S.ads.lifeRuns++; S.ads.runsSinceInter++;
       grant(acc, { xp: xp, coins: coins }, 'run');

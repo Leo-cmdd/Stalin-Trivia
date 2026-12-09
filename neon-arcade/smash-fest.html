@@ -111,21 +111,22 @@ const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.ma
    World scale: one block is 0.8 m. Gravity is a little above real so toys fall with weight.
    Physics runs at a fixed 240 Hz (4 substeps per 60 Hz frame) and is drawn interpolated.
    ===================================================================================== */
-const S = 0.8, DEPTH = 1.9, TOP = 1.6, CAN_R = 0.36, CAN_H = 0.8, G = 17, STEP = 1 / 240, FLIGHT = 0.7, CAN_M = .15;
+const S = 0.8, TOP = 1.6, CAN_R = 0.36, CAN_H = 0.8, G = 17, STEP = 1 / 240, FLIGHT = 0.7, CAN_M = .15;
 let GB = 20; // balls fly under lighter gravity until their first hit, so the arc is a clear lob but still lands with a push
 const CAM = { x: 0, y: 3.4, z: 11.5, ly: 2.9 };
+let DEPTH = 1.9; // stand depth (z); the domino level uses a long one
 
 /* ---------- ball types. r = radius (m), mass (kg-ish), f = friction, e = bounce ---------- */
 const BALLS = {
   beach:    { name: 'Beach Ball', desc: 'Big, light and bouncy', img: 'ball-beach', r: .56, mass: .4, f: .7, e: .82, drag: .12 },
   cannon:   { name: 'Cannonball', desc: 'Heavy iron. Shoves whole stacks', img: 'ball-cannon', r: .42, mass: 3.5, f: .35, e: .04, drag: .02 },
-  snow:     { name: 'Snowball', desc: 'Shatters into chunks that keep flying', img: 'ball', r: .46, mass: 2.2, f: .5, e: 0, drag: .02, shatter: true },
+  snow:     { name: 'Snowball', desc: 'Shatters into chunks that keep flying', img: 'ball', r: .46, mass: 1.6, f: .5, e: 0, drag: .02, shatter: true },
   split:    { name: 'Split Shot', desc: 'Splits into three in mid-air', img: 'ball-split', r: .44, mass: 2.4, f: .5, e: .2, drag: .02, split: true },
   firework: { name: 'Firework', desc: 'Bursts with a bang on impact', img: 'ball-firework', r: .42, mass: 1.4, f: .5, e: .1, drag: .02, boom: true, ih: 256, iw: 184 },
   disco:    { name: 'Disco Ball', desc: 'Giant, heavy, unstoppable', img: 'ball-disco', r: .74, mass: 14, f: .4, e: .08, drag: .01 }
 };
 const MINI = { img: 'ball-mini', r: .28, mass: 1.2, f: .5, e: .25, drag: .02 };
-const CHUNK = { r: .17, mass: .3, f: .6, e: .05 };
+const CHUNK = { r: .2, mass: .35, f: .6, e: .05 };
 
 /* ---------- materials: friction and bounce per material, contact pairs are combined below ---------- */
 const PH = {
@@ -147,7 +148,7 @@ const LEVELS = [
   { q: 'split*5', stand: 5.4, build: B => { B.row('ice', 6); B.row('can', 6); B.row('can', 3, 0, .9); } },                                  // 6 split shot: a long wall
   { q: 'snow,split,cannon,snow,split', stand: 4.6, build: B => { [-1.6, 1.6].forEach(x => { B.put('stone', x); B.put('stone', x); }); B.put('can', -.45); B.put('can', .45); B.plank(0, 4.2); B.row('can', 4, 0, .1); B.row('can', 3); } }, // 7 bridge with cans under it
   { q: 'firework*4', stand: 5.2, build: B => { B.row('stone', 6, 0, .02); B.row('ice', 6, 0, .02); B.put('crate', -1.65); B.put('crate', 1.65); B.row('can', 4, 0, .02); B.put('can', -1.65); B.put('can', 1.65); } }, // 8 firework: stone fort
-  { q: 'beach,snow,cannon,split,firework', stand: 7, build: B => { B.put('crate', -2.9); B.put('can', -2.9); B.dominoes(-1.9, 6, .78); B.put('crate', 3.0); B.put('crate', 3.0); B.put('can', 3.0); B.put('can', 3.0); } }, // 9 dominoes
+  { q: 'cannon,snow,beach,split', stand: 4.4, depth: 4.6, build: B => { [-1.1, 1.1].forEach(x => B.dominoes(x, 5)); } }, // 9 domino lanes running away from you
   { pinata: 6, q: 'split,firework,cannon,snow,beach,split,firework,cannon,snow,beach' },                                                       // 10 piñata
   { q: 'disco*3', stand: 4.8, build: B => { B.row('stone', 5); B.row('stone', 5); B.row('ice', 5); B.row('can', 5); B.row('can', 4); B.row('can', 3); } }, // 11 disco ball
   { q: 'cannon,split,snow,firework,disco,snow', stand: 5.6, build: B => { [-1.7, 1.7].forEach(x => { for (let i = 0; i < 4; i++) B.put(i % 2 ? 'ice' : 'crate', x); }); B.plank(0, 4.4); B.row('can', 3, 0, .5); B.put('can', -1.7); B.put('can', 1.7); } }, // 12 twin towers
@@ -159,7 +160,7 @@ const NUM = LEVELS.length;
 const KIND = {
   ice:   { w: S, h: S, d: S, mat: 'ice', look: 'ice' }, crate: { w: S, h: S, d: S, mat: 'wood', look: 'crate' }, stone: { w: S, h: S, d: S, mat: 'stone', look: 'stone' },
   can:   { w: CAN_R * 2, h: CAN_H, d: CAN_R * 2, mat: 'can', can: true },
-  slab:  { w: .3, h: 1.7, d: S, mat: 'ice', look: 'ice' }
+  domino: { w: .9, h: 1.4, d: .2, mat: 'ice', look: 'ice' }
 };
 function parseQueue(q) { const out = []; q.split(',').forEach(p => { const [t, n] = p.split('*'); for (let i = 0; i < (+n || 1); i++) out.push(t.trim()); }); return out; }
 function plan(n) {
@@ -170,10 +171,11 @@ function plan(n) {
   const B = {
     put, plank: (x, w) => put('plank', x, w),
     row: (k, n, x = 0, gap = .03) => { const w = KIND[k].w; for (let i = 0; i < n; i++) put(k, x + (i - (n - 1) / 2) * (w + gap)); },
-    dominoes: (x0, n, sp) => { for (let i = 0; i < n; i++) put('slab', x0 + i * sp); }
+    // a lane of n dominoes from the front of the stand to the back, each a little taller, with a can on top
+    dominoes: (x, n) => { for (let i = 0; i < n; i++) { const z = 1.75 - i * .78, h = 1.15 + i * .3; pieces.push({ k: 'domino', x, z, y: TOP + h / 2 + .002, w: .9, h, d: .2 }, { k: 'can', x, z: z - .02, y: TOP + h + CAN_H / 2 + .004, w: CAN_R * 2, h: CAN_H, d: CAN_R * 2 }); } }
   };
   if (L.build) L.build(B);
-  return { pieces, queue: parseQueue(L.q), stand: L.stand || 3, pinata: L.pinata || 0 };
+  return { pieces, queue: parseQueue(L.q), stand: L.stand || 3, depth: L.depth || 1.9, pinata: L.pinata || 0 };
 }
 
 /* =====================================================================================
@@ -320,7 +322,7 @@ function debris(p, mat, n, power, dir) {
     spawn(img, p.clone().add(new THREE.Vector3(rand(-.2, .2), rand(-.2, .2), rand(0, .2))), { v, g: G, life: rand(.5, .9), s0: img === 'twinkle' ? .45 : rand(.16, .3), s1: img === 'puff2' ? .6 : undefined, rv: rand(-12, 12), drag: .4, bounce: .08, fadeAt: .6 });
   }
 }
-function puffAt(p, s, n, img) { for (let i = 0; i < (n || 1); i++) spawn(img || 'puff', p.clone().add(new THREE.Vector3(rand(-.15, .15), rand(-.1, .1), 0)), { v: new THREE.Vector3(rand(-.6, .6), rand(.2, .9), 0), life: rand(.45, .7), s0: s * .5, s1: s * rand(1, 1.3), drag: 2, op: .9, fadeAt: .25 }); }
+function puffAt(p, s, n, img) { for (let i = 0; i < (n || 1); i++) spawn(img || 'puff', p.clone().add(new THREE.Vector3(rand(-.15, .15), rand(-.1, .1), 0)), { v: new THREE.Vector3(rand(-.6, .6), rand(.2, .9), 0), life: rand(.3, .45), s0: s * .5, s1: s * rand(1, 1.3), drag: 2, op: .9, fadeAt: .25 }); }
 
 /* =====================================================================================
    Physics world
@@ -366,10 +368,10 @@ function addItem(p) {
   } else {
     const mass = PH[K.mat].density * p.w * p.h * p.d;
     body = new CANNON.Body({ mass, material: MAT[K.mat], shape: new CANNON.Box(new CANNON.Vec3(p.w / 2, p.h / 2, p.d / 2)) });
-    mesh = new THREE.Mesh(K.look === 'plank' ? plankGeo(p.w, p.h, p.d) : p.k === 'slab' ? new THREE.BoxGeometry(p.w, p.h, p.d) : GEO.box, M[K.look]);
+    mesh = new THREE.Mesh(K.look === 'plank' ? plankGeo(p.w, p.h, p.d) : p.k === 'domino' ? new THREE.BoxGeometry(p.w, p.h, p.d) : GEO.box, M[K.look]);
   }
   body.linearDamping = .02; body.angularDamping = .08; body.sleepSpeedLimit = .18; body.sleepTimeLimit = .35;
-  body.position.set(p.x, p.y, 0); world.addBody(body); body.sleep(); // stacks rest perfectly still until something touches them
+  body.position.set(p.x, p.y, p.z || 0); world.addBody(body); body.sleep(); // stacks rest perfectly still until something touches them
   mesh.castShadow = mesh.receiveShadow = true; sceneItems.add(mesh);
   const it = { t: K.can ? 'can' : p.k, mat: K.mat, body, mesh, cleared: false, rest: 0, fade: 0, hitT: 0 };
   body.item = it;
@@ -388,7 +390,7 @@ function build(n) {
   while (sceneItems.children.length) sceneItems.remove(sceneItems.children[0]);
   fx.forEach(f => { fxGroup.remove(f.s); f.s.material.dispose(); }); fx.length = 0; pendingFx.length = 0;
   makeWorld();
-  const P = plan(n); queue = P.queue.slice(); shotsMax = queue.length;
+  const P = plan(n); queue = P.queue.slice(); shotsMax = queue.length; DEPTH = P.depth;
   if (P.pinata) { buildPinata(P.pinata); halfW = 3.3; lookY = CAM.ly + .3; }
   else {
     const w = P.stand + .6; standHalf = w / 2;
@@ -463,7 +465,7 @@ function addBall(kind, def, P, v, extra) {
   const b = Object.assign({ kind, def, body, s, sh, born: simTime, hits: 0, firstHit: null, rot: 0, lastV: new CANNON.Vec3().copy(v), trailT: 0, prevP: new THREE.Vector3().copy(P), squash: 0 }, extra || {});
   body.addEventListener('collide', e => { if (b.dead) return; const sp = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (sp < 1) return; b.hits++;
     if (!b.firstHit && e.body.isGround && simTime - b.born < .15) return;
-    if (!b.firstHit) { const n = new THREE.Vector3().copy(e.contact.ni); if (e.contact.bi !== body) n.negate(); b.firstHit = { other: e.body, speed: sp, n, at: simTime }; } else b.hitOther = { other: e.body, speed: sp }; });
+    if (!b.firstHit) { const n = new THREE.Vector3().copy(e.contact.ni); if (e.contact.bi !== body) n.negate(); /* n points out of the ball into what it hit */ b.firstHit = { other: e.body, speed: sp, n, at: simTime }; } else b.hitOther = { other: e.body, speed: sp }; });
   balls.push(b); return b;
 }
 function fire(T) {
@@ -478,7 +480,7 @@ function fire(T) {
   const mz = muzzle(new THREE.Vector3()); mz.z += .05;
   spawn('flash', mz, { life: .12, s0: .7, s1: 1.1, add: true, order: 12, depthTest: false, fadeAt: .3 });
   const fwd = v.clone().normalize();
-  for (let i = 0; i < 6; i++) spawn(i % 2 ? 'puff' : 'puff2', mz.clone().add(new THREE.Vector3(rand(-.12, .12), rand(-.05, .12), -.1)), { v: fwd.clone().multiplyScalar(rand(1.5, 4)).add(new THREE.Vector3(rand(-1.1, 1.1), rand(-.2, .8), 0)), life: rand(.35, .6), s0: .25, s1: rand(.6, .9), drag: 5, op: .9, fadeAt: .15, order: 11, depthTest: false });
+  for (let i = 0; i < 6; i++) spawn(i % 2 ? 'puff' : 'puff2', mz.clone().add(new THREE.Vector3(rand(-.12, .12), rand(-.05, .12), -.1)), { v: fwd.clone().multiplyScalar(rand(.8, 2)).add(new THREE.Vector3(rand(-1.4, 1.4), rand(-.2, .9), 0)), life: rand(.22, .38), s0: .22, s1: rand(.55, .8), drag: 7, op: .85, fadeAt: .1, order: 11, depthTest: false });
   NA_haptic('medium'); Snd.fire(kind); return true;
 }
 function splitBall(b) {
@@ -487,18 +489,26 @@ function splitBall(b) {
   [-1, 0, 1].forEach(s => { const P = new THREE.Vector3(p.x + s * .3, p.y, p.z), V = new CANNON.Vec3(v.x + s * 2.5, v.y + (s ? -.3 : .2), v.z); addBall('mini', MINI, P, V); });
 }
 function shatter(b, at) {
-  // the snowball breaks into chunks that keep its momentum, fanned out around the line of flight
-  const p = b.body.position, v0 = b.lastV, sp = v0.length(), dir = new THREE.Vector3(v0.x, v0.y, v0.z).normalize(); b.dead = true; Snd.crunch(); NA_haptic('medium');
-  const n = 7, side = new THREE.Vector3(1, 0, 0), up = new THREE.Vector3().crossVectors(dir, side).normalize(); side.crossVectors(up, dir).normalize();
-  for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2 + rand(-.3, .3), cone = rand(.35, .7);
-    const d = dir.clone().multiplyScalar(Math.cos(cone)).addScaledVector(side, Math.sin(cone) * Math.cos(a)).addScaledVector(up, Math.sin(cone) * Math.sin(a) * .7);
-    if (at && at.n) { const into = d.dot(at.n); if (into < 0) d.addScaledVector(at.n, -into * .6); }
-    const P = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(d, .12), c = addBall('chunk', Object.assign({ img: 'chunk' + (1 + i % 3) }, CHUNK), P, new CANNON.Vec3(d.x * sp * .72, d.y * sp * .72 + 1.2, d.z * sp * .72));
+  // the snowball splats: the part of its speed along the surface carries on, the part into the surface
+  // sprays out sideways along it, so the chunks keep flying and hit the pieces next to the one it struck
+  const p = b.body.position, v0 = new THREE.Vector3(b.lastV.x, b.lastV.y, b.lastV.z); b.dead = true; Snd.crunch(); NA_haptic('medium'); hitStop(.06); shake(.12);
+  const n = at && at.n ? at.n.clone().normalize().negate() : v0.clone().normalize().negate(); // n: out of the struck surface, toward the ball
+  const vn = n.clone().multiplyScalar(v0.dot(n)), vt = v0.clone().sub(vn), into = vn.length();
+  const e1 = new THREE.Vector3().crossVectors(n, new THREE.Vector3(0, 1, 0)); if (e1.lengthSq() < .01) e1.set(1, 0, 0); e1.normalize();
+  const e2 = new THREE.Vector3().crossVectors(e1, n).normalize(); if (e2.y < 0) e2.negate();
+  // the struck piece takes the snowball's push (the ball is removed in the step it lands, so hand the momentum over)
+  const hit = at && at.other; if (hit && hit.mass > 0) { hit.wakeUp(); const J = n.clone().multiplyScalar(-Math.min(into * b.def.mass * .08, hit.mass * 1.5)); hit.applyImpulse(new CANNON.Vec3(J.x, J.y, J.z), new CANNON.Vec3(p.x - n.x * b.def.r, p.y - n.y * b.def.r, p.z - n.z * b.def.r)); }
+  const N = 8;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + rand(-.25, .25), side = Math.cos(a) * 1.3, lift = Math.sin(a) * .22 - .04;
+    const d = e1.clone().multiplyScalar(side).addScaledVector(e2, lift).normalize();
+    const V = vt.clone().multiplyScalar(.85).addScaledVector(d, into * rand(.65, .95)).addScaledVector(n, into * rand(.05, .18)).addScaledVector(v0, .15);
+    const P = new THREE.Vector3(p.x, p.y, p.z).addScaledVector(d, .14);
+    const c = addBall('chunk', Object.assign({ img: 'chunk' + (1 + i % 3) }, CHUNK), P, new CANNON.Vec3(V.x, V.y, V.z));
     c.chunk = true; c.root = b; c.rv = rand(-14, 14);
   }
-  for (let i = 0; i < 4; i++) spawn('puff', new THREE.Vector3(p.x, p.y, p.z), { v: new THREE.Vector3(rand(-2, 2), rand(0, 2), rand(-1, 1.5)), life: rand(.4, .6), s0: .4, s1: 1.2, drag: 4, op: .95, fadeAt: .2 });
-  for (let i = 0; i < 6; i++) spawn('twinkle', new THREE.Vector3(p.x, p.y, p.z), { v: new THREE.Vector3(rand(-3, 3), rand(0, 4), rand(-1, 2)), g: 6, life: .5, s0: .3, s1: .1, rv: 4 });
+  for (let i = 0; i < 4; i++) spawn('puff', new THREE.Vector3(p.x, p.y, p.z + .2), { v: e1.clone().multiplyScalar(rand(-4, 4)).add(new THREE.Vector3(0, rand(0, 1.5), rand(0, 1))), life: rand(.22, .32), s0: .35, s1: .9, drag: 5, op: .9, fadeAt: .1 });
+  for (let i = 0; i < 8; i++) spawn('twinkle', new THREE.Vector3(p.x, p.y, p.z), { v: new THREE.Vector3(rand(-4, 4), rand(0, 4), rand(-1, 2)), g: 6, life: .5, s0: .3, s1: .1, rv: 4 });
 }
 function boom(b) {
   const c = b.body.position, R = 2.1; b.dead = true; Snd.bang(); NA_haptic('heavy'); shake(.32); hitStop(.09);
@@ -520,8 +530,8 @@ function impact(b) { // first contact of a whole ball: hit-stop, debris, sound, 
   if (it || other.mass === 0) {
     const big = h.speed > 5 && (it || heavy);
     if (big) { hitStop(heavy ? .085 : .055); shake(heavy ? .22 : .12); NA_haptic(heavy ? 'heavy' : 'light'); }
-    if (it) debris(p.clone().addScaledVector(h.n, -b.def.r * .8), it.mat === 'can' ? 'can' : it.mat, heavy ? 7 : 4, Math.min(6, h.speed * .45), new THREE.Vector3(0, 0, -1));
-    if (h.speed > 4) puffAt(p, heavy ? 1 : .7, heavy ? 2 : 1, 'puff2');
+    if (it) debris(p.clone().addScaledVector(h.n, b.def.r * .8), it.mat === 'can' ? 'can' : it.mat, heavy ? 7 : 4, Math.min(6, h.speed * .45), new THREE.Vector3(0, 0, -1));
+    if (h.speed > 4) puffAt(p, heavy ? .8 : .55, 1, 'puff2');
     b.squash = 1;
   }
 }
@@ -530,17 +540,17 @@ function impact(b) { // first contact of a whole ball: hit-stop, debris, sound, 
    Piñata bonus level: it swings on its rope; every hit knocks coins loose, and when it
    cracks open gold coins rain down and fly into the counter.
    ===================================================================================== */
-const PIN_W = 2.3, PIN_H = PIN_W * 512 / 449, ANCHOR = new CANNON.Vec3(0, 11, 0), ROPE = 5.4;
+const PIN_W = 2.7, PIN_H = PIN_W * 512 / 449, ANCHOR = new CANNON.Vec3(0, 10.6, 1.2), ROPE = 5.9;
 function buildPinata(hp) {
-  const body = new CANNON.Body({ mass: 3, material: BMAT.pinata, shape: new CANNON.Box(new CANNON.Vec3(.95, .55, .45)), linearDamping: .12, angularDamping: .6 });
+  const body = new CANNON.Body({ mass: 3, material: BMAT.pinata, shape: new CANNON.Box(new CANNON.Vec3(1.1, .65, .5)), linearDamping: .12, angularDamping: .6 });
   body.shapeOffsets[0].set(0, -.15, 0);
-  body.position.set(0, ANCHOR.y - ROPE, 0); body.allowSleep = false; body.pinata = true; world.addBody(body);
+  body.position.set(0, ANCHOR.y - ROPE, ANCHOR.z); body.allowSleep = false; body.pinata = true; world.addBody(body);
   const anchor = new CANNON.Body({ mass: 0, position: ANCHOR }); world.addBody(anchor);
   world.addConstraint(new CANNON.PointToPointConstraint(anchor, new CANNON.Vec3(0, 0, 0), body, new CANNON.Vec3(0, ROPE, 0)));
   body.velocity.set(2.6, 0, 0); // already swinging when the level starts
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex('pinata'), transparent: true, depthWrite: false })); sprite.scale.set(PIN_W, PIN_H, 1); sprite.center.set(.5, .48); sprite.renderOrder = 4; sceneItems.add(sprite);
   tex('pinata-cracked');
-  const shadowBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, .8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shadowBox.castShadow = true; sceneItems.add(shadowBox);
+  const shadowBox = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shadowBox.castShadow = true; sceneItems.add(shadowBox);
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1, 6), M.rope); rope.castShadow = true; sceneItems.add(rope);
   pin = { body, sprite, rope, shadowBox, hp, max: hp, alive: true, flash: 0, wob: 0, hitBy: new Set(), prevP: new THREE.Vector3().copy(body.position) };
   body.addEventListener('collide', e => {
@@ -615,7 +625,7 @@ function physStep() {
     if (b.splitAt && simTime >= b.splitAt) { splitBall(b); continue; }
     if (b.firstHit && !b.done1) {
       b.done1 = true; impact(b);
-      if (b.def.shatter && b.firstHit.speed > 2) { shatter(b, b.firstHit); continue; }
+      if (b.def.shatter && b.firstHit.speed > 2) { window.__dbg = { n: b.firstHit.n.toArray().map(v => +v.toFixed(2)), v: [b.lastV.x, b.lastV.y, b.lastV.z].map(v => +v.toFixed(1)), oth: b.firstHit.other.item && b.firstHit.other.item.t, ov0: b.firstHit.other.velocity.toArray().map(v => +v.toFixed(1)) }; shatter(b, b.firstHit); window.__dbg.ov1 = b.firstHit.other.velocity.toArray().map(v => +v.toFixed(1)); continue; }
       if (b.def.boom) { boom(b); continue; }
       if (b.def.drag) b.body.linearDamping = b.def.drag;
     }

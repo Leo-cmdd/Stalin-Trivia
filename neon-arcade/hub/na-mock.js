@@ -11,7 +11,7 @@
     'neon-river': { name: 'Neon River', unlock: 3, zones: ['Canyon', 'Delta', 'Storm', 'Night', 'Volcano'] },
     'party-hill': { name: 'Disco Tower', unlock: 4, zones: ['Lobby Lounge', 'Roller Rink', 'Karaoke Club', 'Sky Lounge', 'Rooftop Party'] },
     'morro-bootcamp': { name: 'Morro Boot Camp', unlock: 5, zones: ['Rookie Yard', 'Stairway', 'Market Square', 'Water Tank', 'Summit'] },
-    'smash-fest': { name: 'Smash Fest', unlock: 6, zones: ['Snowy Square', 'Ice Rink', 'Lantern Lane', 'Frozen Lake', 'Aurora Stage'] }
+    'smash-fest': { name: 'Smash Fiesta', unlock: 6, zones: ['Snowy Square', 'Ice Rink', 'Lantern Lane', 'Frozen Lake', 'Aurora Stage'] }
   };
   var IDS = Object.keys(GAMES);
   var CH = { wooden: [0, 20, 40, 10], silver: [H, 60, 120, 25], gold: [3 * H, 200, 350, 60], royal: [8 * H, 600, 900, 150] };

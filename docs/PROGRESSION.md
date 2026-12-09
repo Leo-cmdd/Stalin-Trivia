@@ -47,7 +47,7 @@ table). The level is derived from total XP and is never stored. No cap: past 30 
 | Chest opened | Wooden 10, Silver 25, Gold 60, Royal 150 |
 | Road step | 10 |
 
-**Coins per run:** `5 + 3·stars` (5–14). **Crown level-up reward:** `100 + 20·L` coins; every 5th level adds a
+**Coins per run:** `5 + 3·stars` (5–14), plus bonus-level coins from `extra.bonusCoins` (Smash Fiesta's piñata): up to 60 on the first clear of that level, up to 10 on replays. **Crown level-up reward:** `100 + 20·L` coins; every 5th level adds a
 Gold chest, 10 gems and item `lion_crown_<L>`; levels 10/20/30 add `theme_1/2/3`.
 
 ### 1.2 Unlock order
