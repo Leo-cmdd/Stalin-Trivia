@@ -124,3 +124,4 @@ Model gpt-image-2, quality high, 8 image calls (edits). Each dance pose (`hub/da
 only the mane: neon (cyan/pink/violet) and solid gold → `hub/dance/dN-neon.webp`, `dN-gold.webp`, keyed and cropped back to the
 original size so they swap 1:1. All viewed; none regenerated. Crown, eyewear and cape stay overlays, anchored per pose in `POSE`
 (`hub/hub.js`) over the crown and shades painted into the poses.
+Cape (2026-12-09): 4 more edits, the cape added to each pose on #00ff00; only cape-coloured pixels outside the body were kept → `hub/dance/dN-cape.webp`, drawn as a full-size layer behind the body.
