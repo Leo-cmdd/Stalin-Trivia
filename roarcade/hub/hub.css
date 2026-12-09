@@ -628,8 +628,6 @@ img { -webkit-user-drag: none; }
 #v-play .lw { position: absolute; inset: 0; pointer-events: none; }
 #v-play .lw.b { z-index: 0; } #v-play .lbox > img { position: relative; z-index: 1; } #v-play .lw.f { z-index: 2; }
 #v-play .lw .wl { position: absolute; height: auto; }
-#v-play .lw .w-crown { transform: rotate(-12deg); }
-#v-play .lw .w-neonmane, #v-play .lw .w-goldmane { transform: scale(1.08); transform-origin: 50% 40%; }
 
 /* jukebox: as big as possible, but its PLAY button always stays above the menu bar (base still runs behind it) */
 .juke { width: min(110vw, calc((100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / .8 * .5926)) !important;

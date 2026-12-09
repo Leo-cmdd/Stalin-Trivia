@@ -173,36 +173,18 @@
   /* ---------------- Leo ---------------- */
   var leoImg = $('leoImg'), bubbleT = 0, poseT = 0, posing = false, danceI = 0;
   var DANCE = ['hub/dance/d1.webp', 'hub/dance/d4.webp', 'hub/dance/d2.webp', 'hub/dance/d3.webp'];
-  /* Outfit anchors per dance pose, measured on the art: [centre x %, centre y %, width % of the image width, tilt deg].
-     Each pose already has a small tilted crown and star shades painted in, so the Party Crown and the eyewear sit
-     exactly over them (same tilt) and replace them. Manes are whole-pose art swaps (hub/dance/dN-neon|gold.webp);
-     the cape is a per-pose layer drawn behind the body (hub/dance/dN-cape.webp). */
-  var POSE = {
-    d1: { ar: 263 / 460, head: [32, 8, 40, -14], eyes: [61.3, 29.0, 14.7, -4.1] },
-    d2: { ar: 242 / 460, head: [23, 7, 42, -14], eyes: [56.2, 26.0, 17.7, -12.4] },
-    d3: { ar: 314 / 460, head: [32, 6, 33, -14], eyes: [56.1, 24.7, 12.2, -9.1] },
-    d4: { ar: 273 / 460, head: [36, 6, 38, -14], eyes: [60.6, 27.2, 14.9, -8.2] } };
-  /* eyes anchors above are the painted lenses: [midpoint x %, y %, lens-to-lens span % of width, eye-line tilt deg].
-     The eyewear art is drawn turned the other way from Leo's head, so it is mirrored; per item (measured on the mirrored art):
-     lens span as a fraction of the image width, lens midpoint (fraction of width / height), eye-line tilt. */
-  var EYEWEAR = { shades: { span: 0.419, mx: 0.57, my: 0.484, tilt: -7.7 }, goggles: { span: 0.346, mx: 0.586, my: 0.486, tilt: -8.5 } };
-  var MANE_ART = { neonmane: 'neon', goldmane: 'gold' };
+  /* Outfits are generated pose art: Leo was drawn wearing each item in each dance pose (docs/art-log.md), so nothing is pasted on.
+     Body art per pose = mane (orange / neon / gold) x Party Crown (it replaces the small crown painted in the poses):
+     hub/dance/dN[-neon|-gold][-crown].webp. Eyewear (dN-shades|goggles.webp) and the cape's front (dN-cape-front.webp: shoulder
+     pieces and clasps) are full-size layers over the body; the cape's back (dN-cape.webp) is a full-size layer behind it. */
+  var POSE = { d1: { ar: 263 / 460 }, d2: { ar: 242 / 460 }, d3: { ar: 314 / 460 }, d4: { ar: 273 / 460 } };
+  var MANE_ART = { neonmane: '-neon', goldmane: '-gold' };
+  function poseSrc(k, on) { on = on || {}; return 'hub/dance/' + k + (MANE_ART[on.mane] || '') + (on.head === 'crown' ? '-crown' : '') + '.webp'; }
   function danceSrc() { var k = poseKey(DANCE[danceI]); return poseSrc(k, (typeof wardrobe === 'function' ? wardrobe() : { on: {} }).on); }
-  function poseSrc(k, on) { var v = MANE_ART[(on || {}).mane]; return 'hub/dance/' + k + (v ? '-' + v : '') + '.webp'; }
-  // one outfit layer as an <img> placed on pose k
-  function wearLayer(k, slot, id) {
-    var P = POSE[k]; if (!id || !P) return '';
-    if (id === 'cape') return '<img class="wl w-cape" src="hub/dance/' + k + '-cape.webp" alt="" style="left:0;top:0;width:100%;height:100%">'; // cape drawn on each pose, behind the body
-    var a = P[slot]; if (!a) return '';
-    var E = slot === 'eyes' && EYEWEAR[id];
-    if (E) { // cover the painted shades: same lens midpoint, slightly wider, same tilt, mirrored
-      var ew = a[2] * 1.06 / E.span;
-      return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + (a[0] - E.mx * ew).toFixed(1) + '%;top:' + (a[1] - E.my * ew * P.ar).toFixed(1) +
-        '%;width:' + ew.toFixed(1) + '%;height:auto;transform:rotate(' + (a[3] - E.tilt).toFixed(1) + 'deg) scaleX(-1)">';
-    }
-    var hPct = a[2] * P.ar; // the item images are square: their height as a % of the pose height
-    return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + (a[0] - a[2] / 2).toFixed(1) + '%;top:' + (a[1] - hPct / 2).toFixed(1) +
-      '%;width:' + a[2] + '%;height:auto;transform:rotate(' + a[3] + 'deg)">';
+  function layer(k, file, cls) { return '<img class="wl ' + cls + '" src="hub/dance/' + k + '-' + file + '.webp" alt="" style="left:0;top:0;width:100%;height:100%">'; }
+  function behindLayers(k, on) { return on.back === 'cape' ? layer(k, 'cape', 'b w-cape') : ''; }
+  function frontLayers(k, on) {
+    return (on.eyes === 'shades' || on.eyes === 'goggles' ? layer(k, on.eyes, 'f w-' + on.eyes) : '') + (on.back === 'cape' ? layer(k, 'cape-front', 'f w-capef') : '');
   }
   /* Leo stands on the painted dance floor whatever the phone's shape: the backdrop is drawn at full screen height from the top,
      and the floor's middle sits at 77% of it. */
@@ -221,9 +203,16 @@
     var w = (typeof wardrobe === 'function') ? wardrobe() : { on: {} }, on = w.on || {};
     bx.style.aspectRatio = P ? String(P.ar) : '1';
     if (P) { var want = poseSrc(k, on); if (leoImg.getAttribute('src') !== want) leoImg.setAttribute('src', want); }
-    $('lwB').innerHTML = P ? wearLayer(k, 'back', on.back) : ''; $('lwF').innerHTML = P ? wearLayer(k, 'eyes', on.eyes) + wearLayer(k, 'head', on.head) : '';
+    $('lwB').innerHTML = P ? behindLayers(k, on) : ''; $('lwF').innerHTML = P ? frontLayers(k, on) : '';
   }
-  DANCE.forEach(function (u) { ['', '-neon', '-gold', '-cape'].forEach(function (v) { var i = new Image(); i.src = u.replace('.webp', v + '.webp'); }); });
+  function preloadOutfit() { // only the art the current outfit needs
+    var on = (typeof wardrobe === 'function' ? wardrobe() : { on: {} }).on || {};
+    DANCE.forEach(function (u) { var k = poseKey(u), list = [poseSrc(k, on)];
+      if (on.eyes === 'shades' || on.eyes === 'goggles') list.push('hub/dance/' + k + '-' + on.eyes + '.webp');
+      if (on.back === 'cape') list.push('hub/dance/' + k + '-cape.webp', 'hub/dance/' + k + '-cape-front.webp');
+      list.forEach(function (src) { var i = new Image(); i.src = src; }); });
+  }
+  preloadOutfit();
   setInterval(function () {
     if (posing || document.hidden || document.querySelector('.rm')) return;
     danceI = (danceI + 1) % DANCE.length; leoImg.src = danceSrc(); dressHome();
@@ -477,8 +466,8 @@
   ITEMS.forEach(function (it, i) { it.id = ['crown', 'shades', 'neonmane', 'goggles', 'cape', 'goldmane'][i]; it.slot = { crown: 'head', shades: 'eyes', goggles: 'eyes', neonmane: 'mane', goldmane: 'mane', cape: 'back' }[it.id]; });
   function wardrobe() { var w = lsGet('na_wardrobe', null) || {}; w.owned = w.owned || []; w.on = w.on || {}; return w; }
   function dressedLeo(cls) {
-    var on = wardrobe().on, lay = function (slot, front) { return wearLayer('d4', slot, on[slot]).replace('class="wl ', 'class="wl ' + (front ? 'f ' : 'b ')); };
-    return '<div class="dleo ' + (cls || '') + '">' + lay('back') + '<img class="wbody" src="' + poseSrc('d4', on) + '" alt="King Leo">' + lay('eyes', 1) + lay('head', 1) + '</div>';
+    var on = wardrobe().on;
+    return '<div class="dleo ' + (cls || '') + '">' + behindLayers('d4', on) + '<img class="wbody" src="' + poseSrc('d4', on) + '" alt="King Leo">' + frontLayers('d4', on) + '</div>';
   }
   function itemTap(i) {
     var it = ITEMS[i], w = wardrobe();
@@ -488,7 +477,7 @@
       if (!ok) { toast('Not enough ' + cur + ' yet. Keep playing!'); hap('fail'); return; }
       w.owned.push(it.id); w.on[it.slot] = it.id; hap('success'); sfx.fanfare(); confetti(30); toast(it.n + ' is yours! Leo is wearing it.');
     } else { w.on[it.slot] = w.on[it.slot] === it.id ? null : it.id; hap('light'); }
-    lsSet('na_wardrobe', w); S = NA.getState(); paintTop(); renderShop();
+    lsSet('na_wardrobe', w); preloadOutfit(); S = NA.getState(); paintTop(); renderShop();
   }
   function renderShop() {
     var gift = S.gift || {};
