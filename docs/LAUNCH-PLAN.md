@@ -11,10 +11,9 @@ _Written 2026-12-09. The coordinating chat starts these sessions; each one reads
    Batch props on one sheet per call to save credits.
 4. Test with Playwright on `file://` URLs at 390x844 (a local web server is not allowed in these sessions).
    `party-hill.html?floor=N` plus `window.__PH_TEST.solve()` auto-solves Disco Tower floors.
-5. When done: `git fetch origin main && git merge origin/main`, re-test, push your branch, then merge into `main`
-   (`git checkout main && git merge --ff-only <branch>` or a normal merge if needed) and push `main`.
-   Then run `tools/deploy-pages.sh` from `main` to update https://leo-cmdd.github.io/Stalin-Trivia/roarcade/ .
-   If a push is rejected because main moved, fetch, merge again, re-test, push.
+5. When done: `git fetch origin main && git merge origin/main`, re-test (including `node tools/test-release.js`),
+   and push your own branch only. The coordinating session merges it into `main` and runs
+   `tools/deploy-pages.sh` to update https://leo-cmdd.github.io/Stalin-Trivia/roarcade/ .
 6. End with a commit, a short summary, and screenshots in `docs/concepts/`.
 7. Never commit secrets or keystores. Owner-only items (accounts, payments, legal names) go in
    "Needs the owner" in your summary; use test IDs and placeholders until then.
@@ -23,10 +22,10 @@ _Written 2026-12-09. The coordinating chat starts these sessions; each one reads
 
 | ID | Branch | Model | Scope (files) | Status |
 |---|---|---|---|---|
-| D2 | `claude/disco-district-2` | Opus | Disco Tower floors 11–20 | wave 1 |
-| R1 | `claude/release-tech` | Sonnet, high | PWA offline, Capacitor app, ads, consent, analytics, Remove Ads, release build | wave 1 |
-| G1 | `claude/games-polish` | Sonnet, medium | Smash Fest levels, sound and haptics; Brick Blitz haptics; drop Shatter Blast | wave 2 |
-| S1 | `claude/store-kit` | Sonnet, medium | Privacy policy, listings, ASO, Data Safety, ratings, screenshots | wave 2 |
+| D2 | `claude/disco-district-2` | Opus | Disco Tower floors 11–20 | merged 2026-12-09 |
+| R1 | `claude/release-tech` | Sonnet, high | PWA offline, Capacitor app, ads, consent, analytics, Remove Ads, release build | merged 2026-12-09 |
+| G1 | `claude/games-polish` | Sonnet, medium | Smash Fest levels, sound and haptics; Brick Blitz haptics; drop Shatter Blast | running |
+| S1 | `claude/store-kit` | Sonnet, medium | Privacy policy, listings, ASO, Data Safety, ratings, screenshots | running |
 | H1 | `claude/hidden-object` | Opus | New hidden-object game, painted scenes | wave 3 |
 | D3–D10 | `claude/disco-district-N` | Opus | Disco Tower floors 21–100, one district each | after D2 |
 
