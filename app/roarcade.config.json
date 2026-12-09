@@ -1,0 +1,24 @@
+{
+  "_note": "Single place for the owner's IDs. The ad unit ids below are GOOGLE'S PUBLIC TEST IDS; replace them with your own before a store build (the build refuses to run with --store while any test id or EXAMPLE value is left). Nothing here is secret. Do not put keystores, passwords or API secrets in this file.",
+  "appId": "com.example.roarcade",
+  "appName": "Roarcade",
+  "privacyPolicyUrl": "https://EXAMPLE.invalid/privacy",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+    },
+    "ios": {
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+    }
+  },
+  "removeAds": {
+    "productId": "remove_ads",
+    "fallbackPrice": "$3.99"
+  },
+  "analytics": true,
+  "iosAttMessage": "Roarcade uses this to show ads that fit you and to keep the game free. You can say no and still play."
+}

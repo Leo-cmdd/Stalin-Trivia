@@ -17,6 +17,8 @@ mkdir -p "$WT/roarcade"
 (cd "$ROOT/neon-arcade" && tar cf - \
   --exclude='./dev' --exclude='./ui/board' --exclude='./brand/_src' --exclude='./brand/_contact-sheet*' .) \
   | (cd "$WT/roarcade" && tar xf -)
+# offline cache version + file list for the service worker (needs node; skipped without it)
+if command -v node >/dev/null 2>&1; then node "$ROOT/tools/build-release.js" --stamp="$WT/roarcade"; fi
 cd "$WT"
 git add -A roarcade
 if git diff --cached --quiet; then echo "Pages already up to date"; exit 0; fi
