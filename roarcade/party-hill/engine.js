@@ -11,19 +11,10 @@
   const IK = VW / 1024, IOY = (1536 * IK - VH) / 2;
   const IMG = (x, y) => [x * IK, y * IK - IOY];
   PH.IMG = IMG; PH.IK = IK;
-  /* One painted scene per district. rect: elevator opening in image pixels; lf: left leaf width (%);
-     bulbs: the floor-indicator lamps above the doors (image pixels). */
-  const STD = [348, 530, 676, 1139], STDB = [[433, 418], [512, 418], [590, 418]];
-  const E = (k, rect, lf, bulbs) => ({ bg: `party-hill/bg/${k}-elev.webp`, ins: 'party-hill/elev/lobby-inside.webp', l: `party-hill/elev/${k}-leaf-l.webp`, r: `party-hill/elev/${k}-leaf-r.webp`, rect: rect || STD, lf: lf || 50.91, bulbs: bulbs || STDB });
   const ELEV = {
-    lobby: E('lobby', STD, 50.6),
-    rink: E('rink'), karaoke: E('karaoke'), sky: E('sky'),
-    pool: E('pool', [400, 515, 716, 1126], 49.68, [[468, 412], [552, 412], [634, 412]]),
-    arcade: E('arcade'), cinema: E('cinema'), ballroom: E('ballroom'),
-    runway: E('runway', [352, 504, 686, 1112], 51.2, [[442, 412], [519, 412], [596, 412]]),
-    penthouse: E('penthouse'), party: E('party'),
+    lobby: { bg: 'party-hill/bg/lobby-elev.webp', ins: 'party-hill/elev/lobby-inside.webp', l: 'party-hill/elev/lobby-leaf-l.webp', r: 'party-hill/elev/lobby-leaf-r.webp', rect: [348, 530, 676, 1139] },
+    retro: { bg: 'party-hill/retro/lobby.webp', ins: 'party-hill/retro/inside.webp', l: 'party-hill/retro/leaf-l.webp', r: 'party-hill/retro/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
   };
-  PH.ELEV = ELEV;
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -260,10 +251,7 @@
     let alive = true;
     const layer = $('layer');
     const ctx = {
-      VW, VH, layer, step, floor: S.floor, art: PH.art, P: PH.art.P,
-      get DOOR() { return S.doorPt || DOOR; },
-      get elev() { return !!S.doorPt; },
-      get scene() { return S.scene; },
+      VW, VH, DOOR, layer, step, floor: S.floor, art: PH.art, P: PH.art.P,
       get fast() { return S.fast; },
       get solving() { return S.solvingAll || S.hintLevel >= 3; },
       alive: () => alive,
@@ -343,17 +331,7 @@
       say(t, ms) { Leo.say(t, ms); },
       pose(p) { Leo.pose(p); },
       burst, confetti, wiggle, center: centerOf, pt,
-      unlockDoor() {
-        $('door').classList.add('unlocked');
-        if (S.scene && !layer.querySelector('.lamp.bulb')) ctx.liftBulbs().forEach((b, i) => setTimeout(() => b.classList.add('lit'), S.fast ? 0 : i * 120));
-      },
-      /* elevator scenes: the floor-indicator bulbs above the doors, and a console for board puzzles */
-      liftBulbs() {
-        const E = S.scene; if (!E) return [];
-        const bs = 68 * IK;
-        return E.bulbs.map(([bx, by]) => { const [x, y] = IMG(bx, by); return ctx.add('', x, y, bs, bs, 'lamp bulb'); });
-      },
-      console(x, y, w, h) { return ctx.add(PH.art.P.G.console(w, h), x, y, w, h, 'deco console'); },
+      unlockDoor() { $('door').classList.add('unlocked'); },
       hideDoor() { $('door').classList.add('gone'); },
       /* porch controls */
       control(html, cls) {
@@ -429,7 +407,7 @@
   /* ---------------- keypad widget (shared by code floors) ---------------- */
   function keypad(ctx, o) {
     const len = o.code.length;
-    const panel = document.createElement('div'); panel.className = 'keypad' + (o.brass ? ' brass' : '');
+    const panel = document.createElement('div'); panel.className = 'keypad';
     panel.style.left = (o.x != null ? o.x : 8) + 'px'; panel.style.top = (o.y != null ? o.y : 338) + 'px';
     let html = '<div class="kdisp">';
     for (let i = 0; i < len; i++) html += '<span class="slot"></span>';
@@ -495,16 +473,15 @@
       const [x0, y0] = IMG(E.rect[0], E.rect[1]), [x1, y1] = IMG(E.rect[2], E.rect[3]);
       d.className = 'elev';
       Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
-      d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt="" style="width:${E.lf}%"><img class="rt" src="${E.r}" alt="" style="width:${100 - E.lf}%">`;
-      S.scene = E;
-      S.doorPt = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+      d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
+      if (E.split) { const lw = (E.split - E.rect[0]) / (E.rect[2] - E.rect[0]) * 100; d.querySelector('.lf').style.width = lw + '%'; d.querySelector('.rt').style.width = (100 - lw) + '%'; }
+      d.classList.toggle('retro', f.elevator === 'retro');
     } else {
       $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
       d.className = f.door === false ? 'gone' : '';
       const dp = Object.assign({}, DOOR, f.door || {});
       Object.assign(d.style, { left: (dp.x - DOOR.w / 2) + 'px', top: (dp.y - DOOR.h / 2) + 'px', width: '', height: '' });
       d.innerHTML = PH.art.door(theme);
-      S.doorPt = null; S.scene = null;
     }
     $('ftNum').textContent = (f.party ? 'PARTY FLOOR ' : 'FLOOR ') + n;
     $('ftName').textContent = f.name;

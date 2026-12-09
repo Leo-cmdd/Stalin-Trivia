@@ -109,18 +109,6 @@
   .lamp.bulb.mine { background: radial-gradient(circle at 40% 35%, #ffe3f4, #ff3dbb 50%, #b0127d); box-shadow: 0 0 16px 5px rgba(255,61,187,.7); }
   .callpanel img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 4px rgba(60,20,0,.45)); }
   .callpanel.lit img { filter: drop-shadow(0 0 12px #fff2a8) brightness(1.15); }
-  .holdBtn.callpanel.on img { filter: drop-shadow(0 0 14px #fff2a8) brightness(1.2); }
-  /* brass floor-number panel (code floors in the elevator lobby) */
-  .keypad.brass { width: 104px; padding: 8px 7px; border-radius: 16px; background: linear-gradient(160deg, #ffe9a6, #d9a630 40%, #a8741a 75%, #ffd979);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(90,50,0,.45), 0 5px 8px rgba(60,25,0,.45); border: 2px solid #6a4210; }
-  .keypad.brass .kdisp { gap: 3px; margin-bottom: 7px; flex-wrap: wrap; }
-  .keypad.brass .kdisp .slot { height: 28px; min-width: 18px; font-size: 18px; background: #1a0f0a; border: 2px solid #6a4210; color: #ffb43a; text-shadow: 0 0 6px #ff9a2e; }
-  .keypad.brass .kclr { width: 100%; height: 22px; font-size: 14px; border-radius: 7px; background: linear-gradient(180deg, #ff7a86, #d8323f); order: 9; }
-  .keypad.brass .kgrid { grid-template-columns: repeat(2, 1fr); gap: 5px; }
-  .keypad.brass .kgrid .key { height: 36px; border-radius: 50%; aspect-ratio: 1; margin: 0 auto; width: 36px; font-size: 18px; color: #3a2408;
-    background: radial-gradient(circle at 38% 32%, #fffbe8, #ffe9a6 40%, #e0b24a 75%, #a8741a); box-shadow: 0 3px 0 #6a4210, inset 0 -2px 2px rgba(120,70,0,.4); }
-  .keypad.brass .kgrid .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #6a4210; }
-  .keypad.brass.ok .slot { color: #7dff6a; text-shadow: 0 0 6px #2fcf6a; }
   #ghost { position: absolute; left: -12px; top: -4px; width: 56px; height: 56px; z-index: 30; pointer-events: none; opacity: 0; }
   #ghost.press svg { transform: scale(.85); }
 
@@ -296,6 +284,33 @@
   html body .hrow .tag.ad { background: linear-gradient(180deg, #9cf58a, #17a344); color: #fff; -webkit-text-stroke: 3px #0d6b2c; paint-order: stroke fill; }
   html body .hrow.used .tag { background: #8a4bf0; color: #fff; }
   html body #pips i.done { background: var(--gold); } html body #pips i.cur { background: #fff; }
+
+  /* District 1 reboot: calm 70s lobby, generated props (party-hill/retro/) */
+  .obj.rp img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  html body .obj.rp, html body .obj.rp.hit, html body .obj.rp.dragg { filter: drop-shadow(0 3px 3px rgba(60,30,10,.35)); }
+  .obj.rp { transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
+  .obj.rp.crooked { transform: rotate(-7deg); }
+  .obj.rp.crooked.aside { transform: rotate(-16deg); }
+  .obj.rp.cover.tilt1 { transform: rotate(7deg); transform-origin: 30% 12%; }
+  .obj.rp.cover.tilt2 { transform: rotate(19deg); transform-origin: 30% 12%; }
+  .obj.rp.fall { animation: rpFall .7s ease-in forwards; }
+  @keyframes rpFall { to { transform: translateY(420px) rotate(70deg); opacity: 0; } }
+  .obj.rp.flipped { transform: rotate(180deg); }
+  html body .obj.rp.lit, html body .obj.rp.cap.on { filter: drop-shadow(0 0 10px #ffc860) drop-shadow(0 0 4px #ffb030); }
+  .obj.rp.cap.c-sun img { filter: sepia(1) saturate(6) hue-rotate(-32deg) brightness(.95); }
+  .obj.rp.cap.c-red img { filter: sepia(1) saturate(9) hue-rotate(-48deg) brightness(.7); }
+  .obj.rp.cap.c-sea img { filter: sepia(1) saturate(2.2) hue-rotate(140deg) brightness(.78); }
+  .obj.rp.cap.on { transform: scale(.92); }
+  .obj.shade { background: radial-gradient(circle at 54% 52%, rgba(8,5,16,.78), rgba(4,2,10,.93)); opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .obj.shade.on { opacity: 1; }
+  .obj.rp.glow { opacity: 0; pointer-events: none; }
+  .obj.rp.glow.on { opacity: 1; pointer-events: auto; animation: rpGlow 1.4s ease-in-out infinite; }
+  @keyframes rpGlow { 50% { filter: drop-shadow(0 0 16px #ffc860) drop-shadow(0 0 6px #ffb030); } }
+  .obj.ballHit { border-radius: 50%; }
+  .obj.rp.hammer.rise { animation: rpRise .5s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes rpRise { from { transform: translateY(50px) scale(.6); opacity: 0; } }
+  .obj.rp.cap.rolling { transition: none; }
+  #room.flipped { transform: rotate(180deg); transition: transform .6s cubic-bezier(.5,0,.3,1); }
 </style>
 <link rel="stylesheet" href="ui/ui.css">
 </head>
@@ -360,6 +375,7 @@
 <script src="party-hill/engine.js"></script>
 <script src="party-hill/modules-a.js"></script>
 <script src="party-hill/modules-b.js"></script>
+<script src="party-hill/modules-lift.js"></script>
 <script src="party-hill/floors.js"></script>
 <script src="party-hill/map.js"></script>
 <script>
