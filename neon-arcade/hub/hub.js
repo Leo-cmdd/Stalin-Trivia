@@ -910,10 +910,12 @@
   /* ---------------- developer helpers (ME tab) ---------------- */
   function devAction(k) {
     if (k === 'reset') {
-      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads and quests go back to zero on this device.</p><div class="acts"><button class="btn red press" id="doReset">Reset</button><button class="btn ghost press" data-close>Cancel</button></div>');
+      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads, quests, all game levels and the tutorials go back to the start on this device.</p><div class="acts"><button class="btn red press" id="doReset">Reset</button><button class="btn ghost press" data-close>Cancel</button></div>');
       s.el.querySelector('#doReset').onclick = function () {
         try { NA.debug && NA.debug.reset(); } catch (e) {}
-        ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+        ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last',
+          'sl_prog', 'sl_daily', 'rr_prog', 'nr_supply', 'nr_seen', 'nr_tut_done', 'ph_prog', 'mbc_best', 'bb_best', 'sb_best', 'sf_prog', 'sf_seen'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+        try { Object.keys(localStorage).filter(function (x) { return x.indexOf('na_tut_') === 0; }).forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
         location.href = location.pathname;
       };
       return;

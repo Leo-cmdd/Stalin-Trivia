@@ -134,6 +134,8 @@ const RULES = [
   { file: 'brick-blitz.html',  kind: 'stmt',  re: /if \(\/\[\?&\]debug\\b\/\.test\(location\.search\)\) window\.__bb = /, what: '?debug hook' },
   { file: 'river-run.html',    kind: 'stmt',  re: /window\.__rr = /, what: 'test/god-mode hook' },
   { file: 'smash-fest.html',   kind: 'stmt',  re: /window\.__SF = /, what: 'test hook' },
+  { file: 'smash-fest.html',   kind: 'line',  re: /id="skipBtn" data-dev=/, what: 'skip-level button' },
+  { file: 'smash-fest.html',   kind: 'line',  re: /\$\('skipBtn'\)\.onclick = /, what: 'skip-level handler' },
   { file: 'morro-bootcamp.html', kind: 'stmt', re: /window\.__nsr = /, what: 'test hook' },
 ];
 function applyRule(text, rule) {

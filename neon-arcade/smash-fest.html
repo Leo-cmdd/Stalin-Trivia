@@ -79,6 +79,7 @@
   <div class="tag" id="pauseTag"></div>
   <button class="btn" id="resumeBtn">RESUME</button>
   <button class="btn alt" id="restartBtn">RESTART LEVEL</button>
+  <button class="btn alt" id="skipBtn" data-dev="skip">SKIP LEVEL</button>
 </div></div>
 
 <div id="winOv" class="overlay"><div class="card">
@@ -757,6 +758,7 @@ $('nextBtn').onclick = () => begin(Math.min(NUM, level + 1));
 $('replayBtn').onclick = $('retryBtn').onclick = $('restartBtn').onclick = () => begin(level);
 $('resetBtn').onclick = () => { if (state === 'play') begin(level); };
 $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'pause'; aiming = false; $('pauseTag').textContent = pin ? 'Piñata party' : 'Level ' + level; show('pauseOv'); };
+$('skipBtn').onclick = () => { const p = prog(); p.level = Math.max(p.level, Math.min(NUM, level + 1)); store.set('sf_prog', p); if (level >= NUM) menu(); else begin(level + 1); }; // test tool: skip this level (stripped from release)
 $('resumeBtn').onclick = () => { state = 'play'; last = performance.now(); acc = 0; show(null); };
 $('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { const k = [...new Set(LEVELS[level - 1].q.split(',').map(s => s.split('*')[0]))]; for (let i = 0; i < 5; i++) queue.push(k[i % k.length]); shotsMax += 5; state = 'play'; endT = 0; last = performance.now(); acc = 0; lastFire = simTime; hud(); show(null); } else $('moreBtn').disabled = false; };
 resize(); build(Math.min(NUM, prog().level)); state = 'menu'; menu(); requestAnimationFrame(loop);
