@@ -80,7 +80,7 @@ _Written 2026-12-09. The coordinating chat starts these sessions; each one reads
 - Google Play ($25) and Apple ($99/yr) developer accounts; AdMob and Firebase projects.
 - 12 testers for the Play closed test.
 
-### SF: Smash Fiesta (owner feedback, 2026-12-09)
+### SF: Smash Fiesta (owner feedback, 2026-12-09) — built on `claude/smash-fiesta`, ready to merge
 Branch `claude/smash-fiesta`, Opus, high effort. Files: `smash-fest.html`, `smash-fest/`, plus the name in the hub.
 The owner played the live build (frames: `docs/concepts/smash-fiesta-feedback-frames.png`, 8 fps across one shot)
 and said the gameplay "doesn't feel there yet" and is "still physically not there".

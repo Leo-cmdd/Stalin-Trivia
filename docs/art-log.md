@@ -137,3 +137,19 @@ within 1 px of the original pose (alignment search over ±6 px).
 - 12 edits: the Party Crown worn on each pose × each mane (orange, neon, gold), the small painted crown and disco ball removed →
   `dN-crown.webp`, `dN-neon-crown.webp`, `dN-gold-crown.webp` (whole-body art).
 The shop icons (`ui/kit/it-*.webp`) are no longer drawn on Leo.
+
+## Smash Fiesta (workstream SF)
+
+Model gpt-image-2, quality high, 7 image calls. Props on flat #00ff00, keyed/despilled locally (numpy), sliced on a 3x3 grid. All viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | ball sheet 3x3: beach ball, cannonball, split cluster, mini ball, firework, disco ball, 3 snow chunks → `smash-fest/ball-*.webp`, `chunk1-3.webp` | 1024x1024 | smash-fest/ball.webp (style) |
+| 2 | generations | donkey piñata → `smash-fest/pinata.webp` | 1024x1024 | none |
+| 3 | edits | fx sheet 3x3: coin face, coin edge, twinkle, 2 smoke puffs, muzzle flash, confetti, ice shard, wood splinter → `smash-fest/*.webp` | 1024x1024 | ui/kit/coin.webp |
+| 4 | edits | same piñata, battered with holes and coins peeking out → `smash-fest/pinata-cracked.webp` | 1024x1024 | call 2 |
+| 5 | edits | logo SMASH FIESTA → `hub/thumbs/logo-smash-fest.webp` | 1536x1024 | old logo |
+| 6 | generations | tileable painted plank texture → `smash-fest/plank.webp` | 1024x1024 | none |
+| 7 | edits | backdrop with papel picado bunting and lanterns → `smash-fest/bg-fiesta.webp` | 1024x1536 | smash-fest/bg.webp |
+
+The piñata's three break pieces are polygon cuts of call 2 made at runtime.

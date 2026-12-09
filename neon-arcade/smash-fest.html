@@ -131,7 +131,7 @@ const CHUNK = { r: .2, mass: .35, f: .6, e: .05 };
 /* ---------- materials: friction and bounce per material, contact pairs are combined below ---------- */
 const PH = {
   ice:   { density: 1.9, f: .5, e: .04 }, wood: { density: 1.1, f: .62, e: .06 }, stone: { density: 4.6, f: .75, e: .02 },
-  can:   { f: .45, e: .18 }, stand: { f: .7, e: .02 }, ground: { f: .9, e: 0 }, ball: { f: .5, e: .1 }
+  can:   { f: .45, e: .06 }, stand: { f: .7, e: .02 }, ground: { f: .9, e: 0 }, ball: { f: .5, e: .1 }
 };
 
 /* =====================================================================================
@@ -140,7 +140,7 @@ const PH = {
    A level's queue lists the balls in firing order; a ball type is introduced on its own level.
    ===================================================================================== */
 const LEVELS = [
-  { q: 'beach*5', stand: 3, build: B => { B.row('can', 3, 0, .08); B.row('can', 2); B.row('can', 1); } },                                     // 1 beach ball: a can pyramid
+  { q: 'beach*6', stand: 3, build: B => { B.row('can', 3, 0, .08); B.row('can', 2); B.row('can', 1); } },                                     // 1 beach ball: a can pyramid
   { q: 'cannon*4', stand: 3, build: B => { B.row('ice', 3); B.row('ice', 3); B.row('can', 3); B.row('can', 2); } },                          // 2 cannonball: shove the wall
   { q: 'snow*4', stand: 5.2, build: B => { [-1.9, 0, 1.9].forEach(x => { B.put('crate', x); B.put('can', x); B.put('can', x); }); } },        // 3 snowball: three towers
   { q: 'cannon,snow,beach,cannon,snow', stand: 5, build: B => { [-1.75, 1.75].forEach(x => { B.put('ice', x); B.put('crate', x); B.put('ice', x); B.put('can', x); B.put('can', x); }); B.put('crate', 0); B.put('can', 0); } }, // 4 two tall towers
@@ -148,11 +148,11 @@ const LEVELS = [
   { q: 'split*5', stand: 5.4, build: B => { B.row('ice', 6); B.row('can', 6); B.row('can', 3, 0, .9); } },                                  // 6 split shot: a long wall
   { q: 'snow,split,cannon,snow,split', stand: 4.6, build: B => { [-1.6, 1.6].forEach(x => { B.put('stone', x); B.put('stone', x); }); B.put('can', -.45); B.put('can', .45); B.plank(0, 4.2); B.row('can', 4, 0, .1); B.row('can', 3); } }, // 7 bridge with cans under it
   { q: 'firework*4', stand: 5.2, build: B => { B.row('stone', 6, 0, .02); B.row('ice', 6, 0, .02); B.put('crate', -1.65); B.put('crate', 1.65); B.row('can', 4, 0, .02); B.put('can', -1.65); B.put('can', 1.65); } }, // 8 firework: stone fort
-  { q: 'cannon,snow,beach,split', stand: 4.4, depth: 4.6, build: B => { [-1.1, 1.1].forEach(x => B.dominoes(x, 5)); } }, // 9 domino lanes running away from you
+  { q: 'cannon,snow,beach,split,cannon', stand: 5, depth: 4.6, build: B => { [-1.35, 1.35].forEach(x => B.dominoes(x, 5)); } }, // 9 domino lanes running away from you
   { pinata: 6, q: 'split,firework,cannon,snow,beach,split,firework,cannon,snow,beach' },                                                       // 10 piñata
   { q: 'disco*3', stand: 4.8, build: B => { B.row('stone', 5); B.row('stone', 5); B.row('ice', 5); B.row('can', 5); B.row('can', 4); B.row('can', 3); } }, // 11 disco ball
-  { q: 'cannon,split,snow,firework,disco,snow', stand: 5.6, build: B => { [-1.7, 1.7].forEach(x => { for (let i = 0; i < 4; i++) B.put(i % 2 ? 'ice' : 'crate', x); }); B.plank(0, 4.4); B.row('can', 3, 0, .5); B.put('can', -1.7); B.put('can', 1.7); } }, // 12 twin towers
-  { q: 'firework,cannon,snow,split,firework,beach', stand: 5, build: B => { [-1.75, 0, 1.75].forEach(x => { B.put('stone', x); B.put('stone', x); }); [-.875, .875].forEach(x => { B.put('can', x); B.put('can', x); }); B.plank(0, 4.6); B.row('ice', 3, 0, .4); B.row('can', 3); } }, // 13 can cellar
+  { q: 'cannon,split,snow,firework,disco,snow', stand: 6.2, build: B => { [-1.7, 1.7].forEach(x => { for (let i = 0; i < 4; i++) B.put(i % 2 ? 'ice' : 'crate', x); }); B.plank(0, 4.4); B.row('can', 3, 0, .5); B.put('can', -1.7); B.put('can', 1.7); [-2.85, 2.85].forEach(x => { B.put('stone', x); B.put('can', x); }); } }, // 12 twin towers
+  { q: 'firework,cannon,snow,split,firework,beach,cannon', stand: 5, build: B => { [-1.75, 0, 1.75].forEach(x => { B.put('stone', x); B.put('stone', x); }); [-.875, .875].forEach(x => { B.put('can', x); B.put('can', x); }); B.plank(0, 4.6); B.row('ice', 3, 0, .4); B.row('can', 3); } }, // 13 can cellar
   { q: 'disco,firework,split,snow,cannon,beach,snow', stand: 7.2, build: B => { ['stone', 'stone', 'ice', 'can', 'can'].forEach(k => B.put(k, -2.8)); B.row('ice', 3); B.row('crate', 2); B.row('can', 2); B.row('can', 1); ['crate', 'ice', 'crate', 'can'].forEach(k => B.put(k, 2.8)); } }, // 14 grand finale
   { pinata: 7, q: 'disco,firework,split,snow,cannon,beach,disco,firework,split,snow,cannon,beach' }                                           // 15 grand piñata
 ];
@@ -172,7 +172,7 @@ function plan(n) {
     put, plank: (x, w) => put('plank', x, w),
     row: (k, n, x = 0, gap = .03) => { const w = KIND[k].w; for (let i = 0; i < n; i++) put(k, x + (i - (n - 1) / 2) * (w + gap)); },
     // a lane of n dominoes from the front of the stand to the back, each a little taller, with a can on top
-    dominoes: (x, n) => { for (let i = 0; i < n; i++) { const z = 1.75 - i * .78, h = 1.15 + i * .3; pieces.push({ k: 'domino', x, z, y: TOP + h / 2 + .002, w: .9, h, d: .2 }, { k: 'can', x, z: z - .02, y: TOP + h + CAN_H / 2 + .004, w: CAN_R * 2, h: CAN_H, d: CAN_R * 2 }); } }
+    dominoes: (x, n) => { for (let i = 0; i < n; i++) { const z = 1.75 - i * .72, h = 1.15 + i * .3; pieces.push({ k: 'domino', x, z, y: TOP + h / 2 + .002, w: .9, h, d: .2 }, { k: 'can', x, z: z - .02, y: TOP + h + CAN_H / 2 + .004, w: CAN_R * 2, h: CAN_H, d: CAN_R * 2 }); } }
   };
   if (L.build) L.build(B);
   return { pieces, queue: parseQueue(L.q), stand: L.stand || 3, depth: L.depth || 1.9, pinata: L.pinata || 0 };
@@ -486,7 +486,8 @@ function fire(T) {
 function splitBall(b) {
   const p = b.body.position, v = b.body.velocity; Snd.split(); b.dead = true;
   spawn('puff2', new THREE.Vector3().copy(p), { life: .3, s0: .4, s1: .9, op: .9, fadeAt: .2 });
-  [-1, 0, 1].forEach(s => { const P = new THREE.Vector3(p.x + s * .3, p.y, p.z), V = new CANNON.Vec3(v.x + s * 2.5, v.y + (s ? -.3 : .2), v.z); addBall('mini', MINI, P, V); });
+  // spawn clear of each other (2r apart) so the solver doesn't fling them; spread lands them about 1.2 m apart
+  [-1, 0, 1].forEach(s => { const P = new THREE.Vector3(p.x + s * (MINI.r * 2 + .06), p.y, p.z), V = new CANNON.Vec3(v.x + s * 1.6, v.y + (s ? -.2 : .2), v.z); addBall('mini', MINI, P, V); });
 }
 function shatter(b, at) {
   // the snowball splats: the part of its speed along the surface carries on, the part into the surface
@@ -625,7 +626,7 @@ function physStep() {
     if (b.splitAt && simTime >= b.splitAt) { splitBall(b); continue; }
     if (b.firstHit && !b.done1) {
       b.done1 = true; impact(b);
-      if (b.def.shatter && b.firstHit.speed > 2) { window.__dbg = { n: b.firstHit.n.toArray().map(v => +v.toFixed(2)), v: [b.lastV.x, b.lastV.y, b.lastV.z].map(v => +v.toFixed(1)), oth: b.firstHit.other.item && b.firstHit.other.item.t, ov0: b.firstHit.other.velocity.toArray().map(v => +v.toFixed(1)) }; shatter(b, b.firstHit); window.__dbg.ov1 = b.firstHit.other.velocity.toArray().map(v => +v.toFixed(1)); continue; }
+      if (b.def.shatter && b.firstHit.speed > 2) { shatter(b, b.firstHit); continue; }
       if (b.def.boom) { boom(b); continue; }
       if (b.def.drag) b.body.linearDamping = b.def.drag;
     }
