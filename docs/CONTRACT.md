@@ -6,8 +6,7 @@ Working defaults (owner can change later, keep them easy to swap):
 - **Mascot: King Leo, a vain disco king (lion).** See `docs/research/1-brand-mascot.md`.
   Until real art exists, use the placeholder SVGs in `neon-arcade/brand/`.
 - **Game ids:** `slip-lines`, `neon-river`, `morro-bootcamp`, `brick-blitz`, `party-hill`.
-- **Shatter Blast** (`shatter-blast.html`) is being replaced by **Party Hill** (`party-hill.html`).
-  Leave the old file in place; the lobby simply stops listing it.
+- **Shatter Blast** is retired: `shatter-blast.html` was removed (replaced by Party Hill and Smash Fest).
 
 ## File ownership (parallel work: touch ONLY your files)
 

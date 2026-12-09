@@ -51,7 +51,6 @@ function storeCheck(cfg) {
 /* ---------- 2. copy ---------- */
 const EXCLUDE = [
   /^dev(\/|$)/, /^ui\/board(\/|$)/, /^brand\/_src(\/|$)/, /^brand\/_contact-sheet/,
-  /^shatter-blast\.html$/,            // replaced by Party Hill, not linked from the hub
   /\.(md|psd|ai|map)$/i, /(^|\/)\.DS_Store$/, /(^|\/)Thumbs\.db$/,
 ];
 if (TARGET === 'native') EXCLUDE.push(/^sw\.js$/, /^pwa\.js$/);

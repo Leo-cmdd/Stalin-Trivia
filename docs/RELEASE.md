@@ -22,7 +22,7 @@ card and a "Privacy choices" row in `hub/hub.js` (both only show real content in
 ```
 node tools/build-release.js --target=web --out=dist/web
 ```
-- Copies `neon-arcade/` without `dev/`, `ui/board`, design sources and the retired `shatter-blast.html`.
+- Copies `neon-arcade/` without `dev/`, `ui/board`, design sources.
 - Strips every debug switch (see below), removes the Google Fonts links (fonts ship in `hub/fonts`), adds a strict CSP.
 - Stamps `sw.js` with a hash of all files (`roarcade-<hash>`) and writes `precache.json`. Any change gives a new cache
   name, and the old cache is deleted when the new worker activates, so players always get a consistent version.

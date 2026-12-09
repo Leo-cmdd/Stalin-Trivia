@@ -75,10 +75,35 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 import * as CANNON from './vendor/cannon-es-0.20.0.js';
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-const NUM = 30, S = 0.8, GAP = .03, DEPTH = 1.9, TOP = 1.6, CAN_R = 0.38, CAN_H = 0.8, G = 14, BALL_R = 0.3, BALL_V = 19, STEP = 1 / 180;
+const NUM = 10, S = 0.8, GAP = .03, DEPTH = 1.9, TOP = 1.6, CAN_R = 0.38, CAN_H = 0.8, G = 14, BALL_R = 0.3, BALL_V = 19, STEP = 1 / 180;
 const prog = () => store.get('sf_prog', { level: 1, stars: [] });
 const NA_haptic = k => { try { window.NA && NA.haptic && NA.haptic(k); } catch (e) {} };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- sound: small WebAudio synth, no files. Respects the hub sound setting ---------- */
+const Snd = {
+  ac: null, last: {},
+  init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ac = null; } },
+  ok(key, gap) { const n = performance.now(); if (n - (this.last[key] || 0) < (gap || 0)) return false; this.last[key] = n; return !!this.ac && !(window.NA && NA.settings && NA.settings.sound === false); },
+  tone(f, d, type, vol, to, delay) {
+    const a = this.ac, t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+  },
+  noise(d, vol, hp) {
+    const a = this.ac, n = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, n, a.sampleRate), c = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 400; g.gain.value = vol || .1;
+    src.buffer = buf; src.connect(f).connect(g).connect(a.destination); src.start();
+  },
+  fire() { if (!this.ok('fire', 60)) return; this.tone(190, .16, 'sine', .16, 45); this.noise(.09, .08, 700); },
+  thunk(v) { if (!this.ok('thunk', 55)) return; this.tone(150 + Math.random() * 40, .08, 'triangle', Math.min(.14, .03 + v * .005), 70); },
+  can() { if (!this.ok('can', 70)) return; this.tone(1180, .32, 'triangle', .09, 880); this.tone(1770, .2, 'sine', .04, 1500); },
+  block() { if (!this.ok('block', 70)) return; this.tone(110, .14, 'sawtooth', .06, 55); this.noise(.07, .05, 1200); },
+  win() { if (!this.ok('win', 0)) return; [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .2, 'triangle', .09, 0, i * .09)); },
+  fail() { if (!this.ok('fail', 0)) return; [392, 330, 262].forEach((f, i) => this.tone(f, .24, 'triangle', .08, 0, i * .13)); }
+};
+addEventListener('pointerdown', () => Snd.init(), { passive: true });
 
 /* ---------- renderer, camera, light ---------- */
 const host = $('board'), renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -131,14 +156,26 @@ function pedestalMesh(w) {
 
 /* One stand per level: a wall of blocks with a neat pyramid of cans on top.
    Row lists go bottom to top; each row is centred, so a shorter row sits between the pieces below it. */
+const LEVELS = [ // rows bottom to top. i = ice, c = crate, s = stone, k = can, . = gap. Each row is centred.
+  ['ici', 'kk', 'k'],
+  ['iii', 'ici', 'kk', 'k'],
+  ['iiii', 'kkk', 'kk'],
+  ['isi', 'cic', 'kk', 'k'],
+  ['c.c', 'iii', 'kk', 'k'],
+  ['scis', 'iiii', 'kkk', 'kk'],
+  ['cicic', 'isisi', 'kkkk', 'kkk'],
+  ['c.s.c', 'iiiii', 'kkkk', 'kk'],
+  ['s.s.s', 'iiiii', 'cicic', 'kkkk', 'kkk'],
+  ['sc.cs', 'iiiii', 'cicic', 'kkkk', 'kkk', 'kk']
+];
+const TYPE = { i: 'ice', c: 'crate', s: 'stone', k: 'can' };
 function layout(n) {
-  const R = rng(n * 7717 + 5), baseW = Math.min(5, 3 + Math.floor((n - 1) / 6)), blockRows = Math.min(3, 1 + Math.floor((n - 1) / 5));
-  const canBase = Math.min(baseW - 1, 3), stoneP = n < 4 ? 0 : Math.min(.3, .02 * n), rows = [];
-  for (let r = 0; r < blockRows; r++) { const row = []; for (let c = 0; c < baseW; c++) { const q = R(); row.push(n === 1 ? (c === 1 ? 'crate' : 'ice') : q < stoneP ? 'stone' : q < stoneP + .3 ? 'crate' : 'ice'); } rows.push(row); }
-  for (let k = canBase; k >= 1; k--) rows.push(Array(k).fill('can'));
-  const out = []; let y = TOP;
-  rows.forEach(row => { const h = row[0] === 'can' ? CAN_H : S; row.forEach((t, c) => out.push({ t, x: (c - (row.length - 1) / 2) * (S + GAP), y: y + h / 2 + .004 })); y += h + .008; });
-  const cans = out.filter(o => o.t === 'can').length;
+  const rows = LEVELS[Math.min(n, LEVELS.length) - 1], out = []; let y = TOP, baseW = 0, blockRows = 0, cans = 0;
+  rows.forEach((row, ri) => {
+    const isCan = row.indexOf('k') >= 0, h = isCan ? CAN_H : S; baseW = Math.max(baseW, row.length); if (!isCan) blockRows++;
+    [...row].forEach((ch, c) => { if (ch === '.') return; if (isCan) cans++; out.push({ t: TYPE[ch], x: (c - (row.length - 1) / 2) * (S + GAP), y: y + h / 2 + .004 }); });
+    y += h + .008;
+  });
   return { items: out, baseW, shots: Math.max(4, Math.round(2 + cans * .7 + blockRows)) };
 }
 
@@ -185,11 +222,11 @@ function targetFrom(e) {
 }
 function fireAt(T) {
   if (state !== 'play' || shotsLeft <= 0 || !T) return;
-  shotsLeft--; hud(); NA_haptic('light'); shake = .1;
+  shotsLeft--; hud(); NA_haptic('light'); Snd.fire(); shake = .1;
   const P = MUZZLE.clone(); P.x = T.x * .12; const aimPt = T.clone(); aimPt.z = 0;
   const d = aimPt.clone().sub(P), t = d.length() / BALL_V, v = d.divideScalar(t); v.y += .5 * G * t;
   const body = new CANNON.Body({ mass: PHYS.ball.mass, material: MAT.ball, shape: new CANNON.Sphere(BALL_R), linearDamping: .01, angularDamping: .3 });
-  body.allowSleep = false; body.position.set(P.x, P.y, P.z); body.velocity.set(v.x, v.y, v.z); world.addBody(body);
+  body.allowSleep = false; let hit = false; body.addEventListener('collide', e => { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v > 1.5) { Snd.thunk(v); if (!hit && e.body.mass > 0) { hit = true; NA_haptic('light'); } } }); body.position.set(P.x, P.y, P.z); body.velocity.set(v.x, v.y, v.z); world.addBody(body);
   const mesh = new THREE.Mesh(GEO.ball, M.ball); mesh.castShadow = true; sceneItems.add(mesh);
   balls.push({ body, mesh, born: frame, fade: 0 });
   cannonEl.style.transform = `translate(-50%, 47%) rotate(${Math.max(-12, Math.min(12, T.x * 3))}deg)`; cannonEl.classList.remove('kick'); void cannonEl.offsetWidth; cannonEl.classList.add('kick');
@@ -230,7 +267,7 @@ function loop(now) {
     items.forEach(i => {
       if (i.gone) return; const p = i.body.position;
       if (!i.cleared) maxUp = Math.max(maxUp, i.body.velocity.y);
-      if (!i.cleared && (p.y < TOP - .3 || Math.abs(p.z) > DEPTH / 2 + .3 || Math.abs(p.x) > standHalf + .45)) { i.cleared = true; if (i.t === 'can') { score += 300; NA_haptic('medium'); } else score += 25; hud(); }
+      if (!i.cleared && (p.y < TOP - .3 || Math.abs(p.z) > DEPTH / 2 + .3 || Math.abs(p.x) > standHalf + .45)) { i.cleared = true; if (i.t === 'can') { score += 300; NA_haptic('medium'); Snd.can(); } else { score += 25; Snd.block(); } hud(); }
       if (i.cleared) { // pieces settle in the snow, then shrink away
         if (p.y < 1 && i.body.velocity.length() < .5) i.rest++; else i.rest = 0;
         if (i.rest > 50 || p.y < -5) i.fade++;
@@ -260,9 +297,9 @@ function win() {
   p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, stars); if (level >= p.level) p.level = Math.min(NUM, level + 1); store.set('sf_prog', p);
   window.__naReport && window.__naReport({ game: 'smash-fest', score, stars, level, won: true });
   $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('stScore').textContent = score.toLocaleString(); $('stLeft').textContent = shotsLeft;
-  $('winTag').textContent = 'Level ' + level + ' cleared'; $('nextBtn').style.display = level >= NUM ? 'none' : ''; NA_haptic('success'); show('winOv');
+  $('winTag').textContent = 'Level ' + level + ' cleared'; $('nextBtn').style.display = level >= NUM ? 'none' : ''; NA_haptic('success'); Snd.win(); show('winOv');
 }
-function lose() { state = 'over'; window.__naReport && window.__naReport({ game: 'smash-fest', score, stars: 0, level, won: false }); NA_haptic('fail'); $('moreBtn').disabled = false; show('failOv'); }
+function lose() { state = 'over'; window.__naReport && window.__naReport({ game: 'smash-fest', score, stars: 0, level, won: false }); NA_haptic('fail'); Snd.fail(); $('moreBtn').disabled = false; show('failOv'); }
 $('playBtn').onclick = () => begin(prog().level);
 $('nextBtn').onclick = () => begin(Math.min(NUM, level + 1));
 $('replayBtn').onclick = $('retryBtn').onclick = $('restartBtn').onclick = () => begin(level);
@@ -271,7 +308,7 @@ $('pauseBtn').onclick = () => { if (state !== 'play') return; state = 'pause'; $
 $('resumeBtn').onclick = () => { state = 'play'; last = performance.now(); acc = 0; show(null); };
 $('moreBtn').onclick = async () => { $('moreBtn').disabled = true; let ok = false; try { ok = window.NA && NA.rewarded ? await NA.rewarded('revive') : true; } catch (e) {} if (ok) { shotsLeft = 5; shotsMax = Math.max(shotsMax, 5); state = 'play'; endT = 0; last = performance.now(); acc = 0; hud(); show(null); } else $('moreBtn').disabled = false; };
 resize(); build(prog().level); state = 'menu'; menu(); requestAnimationFrame(loop);
-window.__SF = { snap: () => items.map(i => [i.t, +i.body.position.x.toFixed(3), +i.body.position.y.toFixed(3), +i.body.position.z.toFixed(3)]), begin, maxUp: () => maxUp, get world() { return world; }, get state() { return state; }, fireScreen: (x, y) => fireAt(targetFrom({ clientX: x, clientY: y })), clearCans: () => items.forEach(i => { if (i.t === 'can') { i.body.wakeUp(); i.body.position.y = -1; } }) };
+window.__SF = { snap: () => items.map(i => [i.t, +i.body.position.x.toFixed(3), +i.body.position.y.toFixed(3), +i.body.position.z.toFixed(3)]), begin, maxUp: () => maxUp, get world() { return world; }, get state() { return state; }, fireWorld: (x, y) => fireAt(new THREE.Vector3(x, y, 0)), shots: () => shotsLeft, fireScreen: (x, y) => fireAt(targetFrom({ clientX: x, clientY: y })), clearCans: () => items.forEach(i => { if (i.t === 'can') { i.body.wakeUp(); i.body.position.y = -1; } }) };
 </script>
 <script src="ui/ui.js"></script>
 <script src="ui/tutorial.js"></script>
