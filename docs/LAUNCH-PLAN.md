@@ -79,3 +79,25 @@ _Written 2026-12-09. The coordinating chat starts these sessions; each one reads
 - Morro Boot Camp: keep realistic guns, or cartoon/paintball reskin?
 - Google Play ($25) and Apple ($99/yr) developer accounts; AdMob and Firebase projects.
 - 12 testers for the Play closed test.
+
+### SF: Smash Fiesta (owner feedback, 2026-12-09)
+Branch `claude/smash-fiesta`, Opus, high effort. Files: `smash-fest.html`, `smash-fest/`, plus the name in the hub.
+The owner played the live build (frames: `docs/concepts/smash-fiesta-feedback-frames.png`, 8 fps across one shot)
+and said the gameplay "doesn't feel there yet" and is "still physically not there".
+- **Rename** Smash Fest → **Smash Fiesta** everywhere the player sees it (hub card, logo, start card, tutorial,
+  result card, store docs). Keep the save id `smash-fest` so progress isn't lost. Regenerate the logo.
+- **Firing must read and feel good.** In the recording the ball is tiny and is at the wall almost at once; you
+  can't see it leave the cannon. Wanted: drag to aim with a dotted trajectory preview, release to fire, cannon
+  recoil, muzzle puff, a small camera kick, a bigger ball on a visible arc (about 0.5–0.8 s of flight).
+- **Impacts with weight.** Blocks should take the hit and topple in chains, not slide out one at a time.
+  Stacks rest perfectly still until hit, then collapse convincingly. Add hit-stop and debris. Tune cannon-es:
+  fixed timestep with substeps, sleeping, friction and restitution per material, mass ratios, and no
+  tunnelling for fast balls.
+- **Ball types per level**, each introduced on its own level:
+  - beach ball: light and bouncy
+  - cannonball: heavy
+  - **snowball: shatters into smaller chunks on impact, which keep flying and knock more over**
+  - and more of your own (e.g. split shot, sticky, bowling ball).
+- **Piñata bonus level** (a recurring bonus, e.g. every 5th level): a piñata swings on a rope; shoot it until
+  it cracks open and gold coins rain down; collected coins go to progression. Short and generous.
+- Generated art for the new balls, the piñata and the coins. Show the owner a frame sheet of one shot per ball type.
