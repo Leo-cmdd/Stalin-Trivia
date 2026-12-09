@@ -178,10 +178,14 @@
      exactly over them (same tilt) and replace them. Manes are whole-pose art swaps (hub/dance/dN-neon|gold.webp);
      the cape is a per-pose layer drawn behind the body (hub/dance/dN-cape.webp). */
   var POSE = {
-    d1: { ar: 263 / 460, head: [32, 8, 40, -14], eyes: [64, 29, 36, -4] },
-    d2: { ar: 242 / 460, head: [23, 7, 42, -14], eyes: [57, 26, 41, -3] },
-    d3: { ar: 314 / 460, head: [32, 6, 33, -14], eyes: [57, 24, 30, 0] },
-    d4: { ar: 273 / 460, head: [36, 6, 38, -14], eyes: [62, 28, 35, -3] } };
+    d1: { ar: 263 / 460, head: [32, 8, 40, -14], eyes: [61.3, 29.0, 14.7, -4.1] },
+    d2: { ar: 242 / 460, head: [23, 7, 42, -14], eyes: [56.2, 26.0, 17.7, -12.4] },
+    d3: { ar: 314 / 460, head: [32, 6, 33, -14], eyes: [56.1, 24.7, 12.2, -9.1] },
+    d4: { ar: 273 / 460, head: [36, 6, 38, -14], eyes: [60.6, 27.2, 14.9, -8.2] } };
+  /* eyes anchors above are the painted lenses: [midpoint x %, y %, lens-to-lens span % of width, eye-line tilt deg].
+     The eyewear art is drawn turned the other way from Leo's head, so it is mirrored; per item (measured on the mirrored art):
+     lens span as a fraction of the image width, lens midpoint (fraction of width / height), eye-line tilt. */
+  var EYEWEAR = { shades: { span: 0.419, mx: 0.57, my: 0.484, tilt: -7.7 }, goggles: { span: 0.346, mx: 0.586, my: 0.486, tilt: -8.5 } };
   var MANE_ART = { neonmane: 'neon', goldmane: 'gold' };
   function danceSrc() { var k = poseKey(DANCE[danceI]); return poseSrc(k, (typeof wardrobe === 'function' ? wardrobe() : { on: {} }).on); }
   function poseSrc(k, on) { var v = MANE_ART[(on || {}).mane]; return 'hub/dance/' + k + (v ? '-' + v : '') + '.webp'; }
@@ -190,6 +194,12 @@
     var P = POSE[k]; if (!id || !P) return '';
     if (id === 'cape') return '<img class="wl w-cape" src="hub/dance/' + k + '-cape.webp" alt="" style="left:0;top:0;width:100%;height:100%">'; // cape drawn on each pose, behind the body
     var a = P[slot]; if (!a) return '';
+    var E = slot === 'eyes' && EYEWEAR[id];
+    if (E) { // cover the painted shades: same lens midpoint, slightly wider, same tilt, mirrored
+      var ew = a[2] * 1.06 / E.span;
+      return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + (a[0] - E.mx * ew).toFixed(1) + '%;top:' + (a[1] - E.my * ew * P.ar).toFixed(1) +
+        '%;width:' + ew.toFixed(1) + '%;height:auto;transform:rotate(' + (a[3] - E.tilt).toFixed(1) + 'deg) scaleX(-1)">';
+    }
     var hPct = a[2] * P.ar; // the item images are square: their height as a % of the pose height
     return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + (a[0] - a[2] / 2).toFixed(1) + '%;top:' + (a[1] - hPct / 2).toFixed(1) +
       '%;width:' + a[2] + '%;height:auto;transform:rotate(' + a[3] + 'deg)">';
