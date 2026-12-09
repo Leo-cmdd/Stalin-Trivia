@@ -104,3 +104,16 @@ Model gpt-image-2, quality high, 3 image calls. Props on flat #00ff00, keyed/des
 | 3 | generations | props sheet: panel, panel-lit, picture, chair, plant, hammer, glass, button, cover | 1024x1024 | none |
 
 Door halves `retro/leaf-l/r.webp` are crops of call 1 (opening x 392–680, y 544–1204, seam x 534).
+
+## Disco Tower District 2 reboot (Roller Rink, direction B)
+
+Model gpt-image-2, quality high, 4 image calls. Props on flat #00ff00, keyed/despilled locally, sliced on a grid. All viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | rink room: dusty rose, mustard stripe, boarded dado, maple floor, olive doors → `rink/lobby.webp` | 1024x1536 | retro/lobby.webp |
+| 2 | edits | same room, doors open on a lit wood cab → `rink/inside.webp` (opening only) | 1024x1536 | call 1 |
+| 3 | generations | props sheet 3x3: plate, plate-lit (token slot), skate, token, jukebox, breaker, magnet, grate, torch | 1024x1024 | none |
+| 4 | generations | props sheet 2x2: lever, change machine, coin, four-button plate | 1024x1024 | none |
+
+Door halves `rink/leaf-l/r.webp` are crops of call 1 at the District 1 rect (x 392–680, y 544–1204, seam x 534); frame edges verified identical.

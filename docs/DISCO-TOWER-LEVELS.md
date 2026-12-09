@@ -58,4 +58,27 @@ finding the lift's call button and getting it to work; pressing it opens the doo
 | 9 | Patience, Darling | patience | Pressing sends the lift away; wait 8 s without touching |
 | 10 | Party Floor | picture → dark → hammer | Three buttons in a row |
 
-Floors 11–40 still use the old style until their districts are redone the same way.
+## District 2 reboot (2026-12-09): Roller Rink, direction B
+Same camera, elevator and door rect as District 1, new calm colour identity: dusty-rose walls, mustard stripe,
+cream-and-mustard boarded dado, maple rink floor with a plum lane line, olive doors, opal globe lamp.
+Floors reuse District 1 tricks with the rule hidden, and add an inventory (up to 3 items, top-right tray).
+
+- Scene `rink` in `ELEV` (`party-hill/engine.js`); art in `party-hill/rink/` (lobby, open cab, door leaves
+  cropped at the same rect, 13 keyed props). Plain call plates reuse `retro/`.
+- New `lift` variants in `party-hill/modules-lift.js`, plus helpers: `inventory()`, `holdPanel()`, `leaves()`.
+- Screenshot sheet: `docs/concepts/disco-b-floors-11-20.png`.
+
+| # | Floor | Variant | How the button works |
+|---|---|---|---|
+| 11 | Token Please | token | The plate has a slot. Tap the skate, pick up the token, drag it into the slot, press |
+| 12 | Stuck Doors | jam | Press; the doors jam after an inch. Drag each leaf apart by hand |
+| 13 | Hold It | hold | A short press only warms it. Hold it until it glows (1.6 s) |
+| 14 | Power Cut | breaker | Pressing trips the breaker while the jukebox plays. Turn the music off, reset the lever, press |
+| 15 | Dusty Panel | dust | Four dusty buttons. Rub the dust off; press the shiny one (bottom-left) |
+| 16 | Down the Drain | magnet | Cap fell down the grate. Take the wall magnet, fish the cap out, put it on the plate, press |
+| 17 | Night Skate | night | Dark rink. Pick up the torch, sweep the beam; the plate is low on the left wall |
+| 18 | Change Please | change | Skate gives a coin, change machine turns it into a token, slot it, then hold the button |
+| 19 | Heavy Doors | heavy | Doors jam and are too heavy to pull. Tilt left, then right: each leaf slides open and latches |
+| 20 | Rink Party | token → breaker → night | Three in a row (the torch finds the plate on the right wall) |
+
+Floors 21–40 still use the old style until their districts are redone the same way.
