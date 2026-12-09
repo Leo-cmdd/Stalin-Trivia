@@ -101,3 +101,37 @@ and said the gameplay "doesn't feel there yet" and is "still physically not ther
 - **Piñata bonus level** (a recurring bonus, e.g. every 5th level): a piñata swings on a rope; shoot it until
   it cracks open and gold coins rain down; collected coins go to progression. Short and generous.
 - Generated art for the new balls, the piñata and the coins. Show the owner a frame sheet of one shot per ball type.
+
+### DX: Disco Tower full-screen and easy to understand (owner feedback, 2026-12-09)
+Branch `claude/disco-dx`, Opus, high effort. Files: `party-hill.html`, `party-hill/` (engine, modules, floors, art).
+The owner played Disco Tower and said it is "not easy or intuitive", and that the room picture must not sit inside a frame:
+**full background, with only the header and the bottom menu covering it.** D3+ waits for this, because it changes the template.
+
+**A. Full-bleed room**
+- The room art fills the whole screen; the header (back, floor title, hint bulb) and the bottom bar (Leo, speech bubble, controls)
+  are overlays on top of it. No frame, border or rounded box around the room.
+- Phones are taller than the 2:3 lobby art, so outpaint each district lobby taller (gpt-image edits with a mask: extend the ceiling
+  up and the floor down, about 1024x2240 in total) and keep the original 1024x1536 region pixel-identical, so the door rect, `PH.IMG`
+  coordinates and every prop stay valid. Do the closed lobby and keep the open cab and door leaves in step.
+- Fit the 360x520 puzzle stage across the screen width, centred in the space between header and bottom bar; the tall backdrop covers the
+  rest. On wide screens (tablets), fill the sides with a blurred, darkened copy. Floors 21–40 (old style): their backdrop covers the
+  screen the same way.
+- Nothing you need to touch may sit under the header or bottom bar. Check 375x667, 390x844, 430x932 and 768x1024 with screenshots.
+
+**B. Easy to understand (100 Floors feel: you always know the goal, and the room tells you what to try)**
+- Teach the one rule on floor 1: Leo says "Find the lift button and press it!", the paw points at it, and after the doors open:
+  "Every floor: find the button and make it work."
+- Make interactive props bigger (roughly 1.4–1.6x now); every tap target at least 44 CSS px, with invisible padding where the art is small.
+- Signal what can be touched: a soft periodic shine on interactive props, a one-time wiggle on draggable ones, a glow on pick-ups.
+- Every tap gets feedback: a small ripple on empty wall; tapping the closed doors makes Leo say "Find the button first!"; wrong tries
+  get lines that point at the idea, escalating (1st: words, 3rd: a free nudge pulse).
+- Auto-help: after 20 s with no progress the hint bulb pulses; after 40 s Leo offers the free nudge.
+- Motion floors: the SHAKE / FLIP / TILT controls show an animated gesture icon and Leo names the gesture.
+- Dark floors (5, 17): never pure black. Keep a dim silhouette of the room, and make the clue clearly glow.
+- Inventory: label the tray, fly a picked-up item into it, and allow both tap-item-then-target and drag.
+- Leo's first line on each floor is a real hint about that floor (still in his voice), not only a joke.
+- Difficulty: most players should solve floors 1–10 without hints in under 30 s each. For every floor 1–20, write a fresh-eyes
+  playtest note in `docs/DISCO-TOWER-LEVELS.md`: what the player sees, what they try first, and whether that leads to the answer.
+  Simplify or reorder floors that rely on hidden knowledge.
+- All 40 floors must still pass `__PH_TEST.solve()` fast and slow; keep `tools/test-release.js` passing.
+- Deliver phone screenshots of floors 1–20 (full-bleed) in `docs/concepts/`.

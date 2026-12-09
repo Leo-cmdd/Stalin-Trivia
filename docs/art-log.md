@@ -117,3 +117,23 @@ Model gpt-image-2, quality high, 4 image calls. Props on flat #00ff00, keyed/des
 | 4 | generations | props sheet 2x2: lever, change machine, coin, four-button plate | 1024x1024 | none |
 
 Door halves `rink/leaf-l/r.webp` are crops of call 1 at the District 1 rect (x 392–680, y 544–1204, seam x 534); frame edges verified identical.
+
+## Wardrobe manes as pose art (2026-12-09)
+
+Model gpt-image-2, quality high, 8 image calls (edits). Each dance pose (`hub/dance/d1-d4.webp`) was put on flat #00ff00 and edited to swap
+only the mane: neon (cyan/pink/violet) and solid gold → `hub/dance/dN-neon.webp`, `dN-gold.webp`, keyed and cropped back to the
+original size so they swap 1:1. All viewed; none regenerated. Crown, eyewear and cape stay overlays, anchored per pose in `POSE`
+(`hub/hub.js`) over the crown and shades painted into the poses.
+Cape (2026-12-09): 4 more edits, the cape added to each pose on #00ff00; only cape-coloured pixels outside the body were kept → `hub/dance/dN-cape.webp`, drawn as a full-size layer behind the body.
+
+## Wardrobe redone as worn art (2026-12-09, owner: "look like he is wearing it")
+
+Model gpt-image-2, quality high, 24 edits on the green-screen poses. All viewed; none regenerated. Every result was checked to stay
+within 1 px of the original pose (alignment search over ±6 px).
+- 8 edits: Leo wearing the pink Star Shades / the Aviator Goggles in each pose, replacing his painted shades. Only changed pixels in
+  the head area are kept → `hub/dance/dN-shades.webp`, `dN-goggles.webp` (full-size layers over the body).
+- 4 edits: the Disco Cape draped over both shoulders with gold clasps in each pose → `dN-cape.webp` (behind the body) and
+  `dN-cape-front.webp` (shoulder pieces and clasps over the body). These replace the earlier cape calls above.
+- 12 edits: the Party Crown worn on each pose × each mane (orange, neon, gold), the small painted crown and disco ball removed →
+  `dN-crown.webp`, `dN-neon-crown.webp`, `dN-gold-crown.webp` (whole-body art).
+The shop icons (`ui/kit/it-*.webp`) are no longer drawn on Leo.

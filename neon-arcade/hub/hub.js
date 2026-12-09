@@ -173,11 +173,19 @@
   /* ---------------- Leo ---------------- */
   var leoImg = $('leoImg'), bubbleT = 0, poseT = 0, posing = false, danceI = 0;
   var DANCE = ['hub/dance/d1.webp', 'hub/dance/d4.webp', 'hub/dance/d2.webp', 'hub/dance/d3.webp'];
-  var POSE = { // image aspect, and where each outfit slot sits on that pose: [left, top, width] in % of the image
-    d1: { ar: 263 / 460, head: [21, -2, 30], eyes: [50, 19, 36], mane: [12, 2, 96], back: [8, 30, 92] },
-    d2: { ar: 242 / 460, head: [6, -2, 32], eyes: [41, 15, 40], mane: [-2, 1, 104], back: [6, 30, 96] },
-    d3: { ar: 314 / 460, head: [24, -3, 28], eyes: [42, 15, 32], mane: [17, 0, 80], back: [14, 30, 80] },
-    d4: { ar: 273 / 460, head: [13, -3, 31], eyes: [44, 16, 36], mane: [2, 1, 100], back: [6, 30, 94] } };
+  /* Outfits are generated pose art: Leo was drawn wearing each item in each dance pose (docs/art-log.md), so nothing is pasted on.
+     Body art per pose = mane (orange / neon / gold) x Party Crown (it replaces the small crown painted in the poses):
+     hub/dance/dN[-neon|-gold][-crown].webp. Eyewear (dN-shades|goggles.webp) and the cape's front (dN-cape-front.webp: shoulder
+     pieces and clasps) are full-size layers over the body; the cape's back (dN-cape.webp) is a full-size layer behind it. */
+  var POSE = { d1: { ar: 263 / 460 }, d2: { ar: 242 / 460 }, d3: { ar: 314 / 460 }, d4: { ar: 273 / 460 } };
+  var MANE_ART = { neonmane: '-neon', goldmane: '-gold' };
+  function poseSrc(k, on) { on = on || {}; return 'hub/dance/' + k + (MANE_ART[on.mane] || '') + (on.head === 'crown' ? '-crown' : '') + '.webp'; }
+  function danceSrc() { var k = poseKey(DANCE[danceI]); return poseSrc(k, (typeof wardrobe === 'function' ? wardrobe() : { on: {} }).on); }
+  function layer(k, file, cls) { return '<img class="wl ' + cls + '" src="hub/dance/' + k + '-' + file + '.webp" alt="" style="left:0;top:0;width:100%;height:100%">'; }
+  function behindLayers(k, on) { return on.back === 'cape' ? layer(k, 'cape', 'b w-cape') : ''; }
+  function frontLayers(k, on) {
+    return (on.eyes === 'shades' || on.eyes === 'goggles' ? layer(k, on.eyes, 'f w-' + on.eyes) : '') + (on.back === 'cape' ? layer(k, 'cape-front', 'f w-capef') : '');
+  }
   /* Leo stands on the painted dance floor whatever the phone's shape: the backdrop is drawn at full screen height from the top,
      and the floor's middle sits at 77% of it. */
   function placeLeo() {
@@ -189,26 +197,32 @@
     var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size - 6) + 'px';
   }
   addEventListener('resize', placeLeo);
-  function poseKey(src) { var m = /dance\/(d\d)\./.exec(src || ''); return m ? m[1] : null; }
+  function poseKey(src) { var m = /dance\/(d\d)[.-]/.exec(src || ''); return m ? m[1] : null; }
   function dressHome() {
     var k = poseKey(leoImg.getAttribute('src')), P = POSE[k], bx = $('lbox'); if (!bx) return;
     var w = (typeof wardrobe === 'function') ? wardrobe() : { on: {} }, on = w.on || {};
     bx.style.aspectRatio = P ? String(P.ar) : '1';
-    var lay = function (slot) { var id = on[slot], p = P && P[slot]; if (!id || !p) return '';
-      return '<img class="wl w-' + id + '" src="' + KIT + 'it-' + id + '.webp" alt="" style="left:' + p[0] + '%;top:' + p[1] + '%;width:' + p[2] + '%">'; };
-    $('lwB').innerHTML = lay('back') + lay('mane'); $('lwF').innerHTML = lay('eyes') + lay('head');
+    if (P) { var want = poseSrc(k, on); if (leoImg.getAttribute('src') !== want) leoImg.setAttribute('src', want); }
+    $('lwB').innerHTML = P ? behindLayers(k, on) : ''; $('lwF').innerHTML = P ? frontLayers(k, on) : '';
   }
-  DANCE.forEach(function (u) { var i = new Image(); i.src = u; });
+  function preloadOutfit() { // only the art the current outfit needs
+    var on = (typeof wardrobe === 'function' ? wardrobe() : { on: {} }).on || {};
+    DANCE.forEach(function (u) { var k = poseKey(u), list = [poseSrc(k, on)];
+      if (on.eyes === 'shades' || on.eyes === 'goggles') list.push('hub/dance/' + k + '-' + on.eyes + '.webp');
+      if (on.back === 'cape') list.push('hub/dance/' + k + '-cape.webp', 'hub/dance/' + k + '-cape-front.webp');
+      list.forEach(function (src) { var i = new Image(); i.src = src; }); });
+  }
+  preloadOutfit();
   setInterval(function () {
     if (posing || document.hidden || document.querySelector('.rm')) return;
-    danceI = (danceI + 1) % DANCE.length; leoImg.src = DANCE[danceI]; dressHome();
+    danceI = (danceI + 1) % DANCE.length; leoImg.src = danceSrc(); dressHome();
     var l = $('leo'), cr = $('crowd'); [l, cr].forEach(function (e) { if (!e) return; e.classList.remove('beat'); void e.offsetWidth; e.classList.add('beat'); });
   }, 460);
   function leoSrc(pose) { return ART[pose] || ART.idle; }
   function setPose(pose, ms) {
-    posing = pose !== 'idle'; leoImg.src = pose === 'idle' ? DANCE[danceI] : leoSrc(pose); dressHome();
+    posing = pose !== 'idle'; leoImg.src = pose === 'idle' ? danceSrc() : leoSrc(pose); dressHome();
     clearTimeout(poseT);
-    if (ms) poseT = setTimeout(function () { posing = false; leoImg.src = DANCE[danceI]; dressHome(); }, ms);
+    if (ms) poseT = setTimeout(function () { posing = false; leoImg.src = danceSrc(); dressHome(); }, ms);
   }
   leoImg.onerror = function () { if (leoImg.src.indexOf(LEO_FALLBACK) < 0) leoImg.src = LEO_FALLBACK; };
   function say(text, ms) {
@@ -331,7 +345,7 @@
     el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">' + IMG('crown', 'ncr') + L + '</span>';
     el.dataset.msg = nxt.title + ' opens at Crown ' + L + '. ' + fmt(left) + ' XP to go!';
   }
-  function renderHome() { setTimeout(placeLeo, 0); if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = DANCE[danceI]; dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
+  function renderHome() { setTimeout(placeLeo, 0); if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = danceSrc(); dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
 
   /* ---------------- render: games ---------------- */
   function gameOrder() {
@@ -452,8 +466,8 @@
   ITEMS.forEach(function (it, i) { it.id = ['crown', 'shades', 'neonmane', 'goggles', 'cape', 'goldmane'][i]; it.slot = { crown: 'head', shades: 'eyes', goggles: 'eyes', neonmane: 'mane', goldmane: 'mane', cape: 'back' }[it.id]; });
   function wardrobe() { var w = lsGet('na_wardrobe', null) || {}; w.owned = w.owned || []; w.on = w.on || {}; return w; }
   function dressedLeo(cls) {
-    var w = wardrobe(), on = w.on, lay = function (slot, front) { var id = on[slot]; return id ? '<img class="wl w-' + id + (front ? ' f' : ' b') + '" src="' + KIT + 'it-' + id + '.webp" alt="">' : ''; };
-    return '<div class="dleo ' + (cls || '') + '">' + lay('back') + lay('mane') + '<img class="wbody" src="hub/dance/d4.webp" alt="King Leo">' + lay('eyes', 1) + lay('head', 1) + '</div>';
+    var on = wardrobe().on;
+    return '<div class="dleo ' + (cls || '') + '">' + behindLayers('d4', on) + '<img class="wbody" src="' + poseSrc('d4', on) + '" alt="King Leo">' + frontLayers('d4', on) + '</div>';
   }
   function itemTap(i) {
     var it = ITEMS[i], w = wardrobe();
@@ -463,7 +477,7 @@
       if (!ok) { toast('Not enough ' + cur + ' yet. Keep playing!'); hap('fail'); return; }
       w.owned.push(it.id); w.on[it.slot] = it.id; hap('success'); sfx.fanfare(); confetti(30); toast(it.n + ' is yours! Leo is wearing it.');
     } else { w.on[it.slot] = w.on[it.slot] === it.id ? null : it.id; hap('light'); }
-    lsSet('na_wardrobe', w); S = NA.getState(); paintTop(); renderShop();
+    lsSet('na_wardrobe', w); preloadOutfit(); S = NA.getState(); paintTop(); renderShop();
   }
   function renderShop() {
     var gift = S.gift || {};
