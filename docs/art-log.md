@@ -117,3 +117,10 @@ Model gpt-image-2, quality high, 4 image calls. Props on flat #00ff00, keyed/des
 | 4 | generations | props sheet 2x2: lever, change machine, coin, four-button plate | 1024x1024 | none |
 
 Door halves `rink/leaf-l/r.webp` are crops of call 1 at the District 1 rect (x 392–680, y 544–1204, seam x 534); frame edges verified identical.
+
+## Wardrobe manes as pose art (2026-12-09)
+
+Model gpt-image-2, quality high, 8 image calls (edits). Each dance pose (`hub/dance/d1-d4.webp`) was put on flat #00ff00 and edited to swap
+only the mane: neon (cyan/pink/violet) and solid gold → `hub/dance/dN-neon.webp`, `dN-gold.webp`, keyed and cropped back to the
+original size so they swap 1:1. All viewed; none regenerated. Crown, eyewear and cape stay overlays, anchored per pose in `POSE`
+(`hub/hub.js`) over the crown and shades painted into the poses.
