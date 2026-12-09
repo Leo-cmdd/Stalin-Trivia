@@ -14,6 +14,7 @@
   const ELEV = {
     lobby: { bg: 'party-hill/bg/lobby-elev.webp', ins: 'party-hill/elev/lobby-inside.webp', l: 'party-hill/elev/lobby-leaf-l.webp', r: 'party-hill/elev/lobby-leaf-r.webp', rect: [348, 530, 676, 1139] },
     retro: { bg: 'party-hill/retro/lobby.webp', ins: 'party-hill/retro/inside.webp', l: 'party-hill/retro/leaf-l.webp', r: 'party-hill/retro/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
+    rink: { bg: 'party-hill/rink/lobby.webp', ins: 'party-hill/rink/inside.webp', l: 'party-hill/rink/leaf-l.webp', r: 'party-hill/rink/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
   };
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -475,7 +476,7 @@
       Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
       d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
       if (E.split) { const lw = (E.split - E.rect[0]) / (E.rect[2] - E.rect[0]) * 100; d.querySelector('.lf').style.width = lw + '%'; d.querySelector('.rt').style.width = (100 - lw) + '%'; }
-      d.classList.toggle('retro', f.elevator === 'retro');
+      d.classList.toggle('retro', f.elevator === 'retro' || f.elevator === 'rink');
     } else {
       $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
       d.className = f.door === false ? 'gone' : '';

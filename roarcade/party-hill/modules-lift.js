@@ -8,7 +8,11 @@
   const R = 'party-hill/retro/';
   // natural sizes of the keyed props (px), for aspect ratios
   const SZ = { panel: [136, 266], 'panel-lit': [137, 266], picture: [238, 231], chair: [202, 293], plant: [249, 293],
-    hammer: [301, 137], glass: [227, 227], button: [155, 163], cover: [179, 254] };
+    hammer: [301, 137], glass: [227, 227], button: [155, 163], cover: [179, 254],
+    // District 2, Roller Rink (party-hill/rink/)
+    'rink/plate': [90, 248], 'rink/plate-lit': [91, 248], 'rink/skate': [238, 230], 'rink/token': [151, 154],
+    'rink/jukebox': [166, 268], 'rink/breaker': [166, 236], 'rink/magnet': [175, 173], 'rink/grate': [265, 120],
+    'rink/torch': [270, 105], 'rink/lever': [66, 400], 'rink/changer': [220, 404], 'rink/coin': [198, 201], 'rink/quad': [311, 355] };
   const PANEL = [800, 830]; // where the call plate hangs, right of the doors (image px)
 
   function rig(ctx) {
@@ -17,14 +21,16 @@
     function prop(name, ix, iy, iw, cls) {
       const [w0, h0] = SZ[name]; const w = iw * K, h = iw * h0 / w0 * K;
       const [x, y] = PH.IMG(ix, iy);
-      const el = ctx.add(`<img src="${R}${name}.webp" alt="" draggable="false">`, x, y, w, h, 'rp ' + (cls || ''));
-      el.dataset.ph = name;
+      const src = name.includes('/') ? 'party-hill/' + name : R + name;
+      const el = ctx.add(`<img src="${src}.webp" alt="" draggable="false">`, x, y, w, h, 'rp ' + (cls || ''));
+      el.dataset.ph = name.replace('rink/', '');
       return el;
     }
     // the call plate: press() lights it and finishes the step
     function callPanel(ix, iy, o) {
       o = o || {};
-      const el = prop('panel', ix, iy, o.w || 108, 'panel ' + (o.cls || ''));
+      const art = o.art || ['panel', 'panel-lit'];
+      const el = prop(art[0], ix, iy, o.w || 108, 'panel ' + (o.cls || ''));
       let live = o.live !== false, pressed = false;
       const api = {
         el,
@@ -33,7 +39,7 @@
           if (pressed) return;
           if (!live) { if (o.dead) o.dead(); else ctx.wrong(el); return; }
           pressed = true;
-          el.querySelector('img').src = R + 'panel-lit.webp';
+          el.querySelector('img').src = art[1].includes('/') ? 'party-hill/' + art[1] + '.webp' : R + art[1] + '.webp';
           el.classList.add('lit');
           ctx.sfx('good'); ctx.haptic('medium'); ctx.unlockDoor();
           ctx.after(450, ctx.done);
@@ -43,8 +49,42 @@
       ctx.tap(el, () => api.press());
       return api;
     }
-    return { prop, callPanel };
+    return { prop, callPanel, inventory: () => inventory(ctx, prop) };
   }
+
+  /* Inventory: up to 3 slots in the top-right corner. give() puts a prop in the next slot; drag it out onto
+     something in the room. use(x, y) returns true when the item was used up, otherwise it flies back. */
+  function inventory(ctx, prop) {
+    const SL = 3, sw = 46, y = 28, x0 = ctx.VW - 12 - sw * SL / 2;
+    ctx.add('<i></i><i></i><i></i>', x0, y, sw * SL + 8, sw + 6, 'inv');
+    const slots = [];
+    const slotX = (i) => x0 - sw * (SL - 1) / 2 + i * sw;
+    const api = {
+      items: slots,
+      give(name, o) {
+        o = o || {};
+        const i = slots.findIndex((s) => !s); const k = i < 0 ? slots.length : i;
+        if (k >= SL) return null;
+        const el = ctx.add(`<img src="party-hill/${name}.webp" alt="" draggable="false">`, slotX(k), y, o.w || 34, o.h || 34, 'rp item');
+        el.dataset.ph = name.replace('rink/', '');
+        slots[k] = el; el._slot = k;
+        ctx.sfx('pop'); el.classList.add('got');
+        ctx.drag(el, {
+          onEnd(px, py) {
+            if (o.use && o.use(px, py, el)) { api.take(el); return; }
+            ctx.move(el, slotX(el._slot), y);
+          },
+        });
+        return el;
+      },
+      take(el) { slots[el._slot] = null; el.remove(); },
+      // ghost: drag an item onto a target element, then call use
+      async put(el, target, use) { const c = ctx.center(target); await ctx.ghostDrag(el, c.x, c.y); if (use()) api.take(el); },
+    };
+    return api;
+  }
+  const near = (ctx, el, x, y, rx, ry) => { const c = ctx.center(el); return Math.abs(x - c.x) < rx && Math.abs(y - c.y) < (ry || rx); };
+  const RINK = ['rink/plate', 'rink/plate-lit'];
 
   const V = {};
 
@@ -287,6 +327,433 @@
       nudge: () => pan.el,
       clue() { arm(); },
       async solve() { ctx.ghostHide(); arm(); },
+    };
+  };
+
+
+  /* ================= District 2: Roller Rink (direction B, dusty rose + mustard, olive doors) ================= */
+
+  /* 11 Token Please: the plate has a coin slot. The token hides in the roller skate. */
+  V.token = (ctx) => {
+    const { prop, callPanel, inventory } = rig(ctx);
+    const inv = inventory();
+    const pan = callPanel(...PANEL, { art: RINK, w: 84, live: false, dead: () => { ctx.wrong(pan.el); ctx.say('It wants paying, darling. A slot, see?', 2400); } });
+    const skate = prop('rink/skate', 250, 1300, 220, 'skate');
+    let tok = null, floorTok = null, paid = false;
+    function tip() {
+      if (floorTok || tok || paid) { ctx.wiggle(skate); return; }
+      ctx.sfx('click'); skate.classList.add('tipped');
+      floorTok = prop('rink/token', 370, 1372, 54, 'drop');
+      ctx.tap(floorTok, pick);
+      ctx.say('Something fell out of the skate!', 2000);
+    }
+    function pick() {
+      if (!floorTok) return;
+      floorTok.remove(); floorTok = null;
+      tok = inv.give('rink/token', { use: (x, y) => near(ctx, pan.el, x, y, 34, 60) && pay() });
+    }
+    function pay() { paid = true; pan.live = true; ctx.sfx('click'); ctx.good(pan.el, true); ctx.say('Clink! Now we are talking.', 1800); return true; }
+    ctx.tap(skate, tip);
+    return {
+      nudge: () => (paid ? pan.el : tok || floorTok || skate),
+      async solve() {
+        if (!paid) {
+          if (!tok) { if (!floorTok) { await ctx.ghostTap(skate, tip); await ctx.wait(300); } await ctx.ghostTap(floorTok, pick); await ctx.wait(300); }
+          await inv.put(tok, pan.el, pay); await ctx.wait(300);
+        }
+        await pan.solve();
+      },
+    };
+  };
+
+  /* Doors helper: the two leaves of the elevator, moved by hand (p = 0 closed, 1 open). */
+  function leaves(ctx) {
+    const d = document.getElementById('door');
+    const lf = d.querySelector('.lf'), rt = d.querySelector('.rt');
+    const pos = [0, 0];
+    function set(i, p, anim) {
+      pos[i] = Math.max(0, Math.min(1, p));
+      const el = i ? rt : lf;
+      el.style.transition = anim ? 'transform .5s cubic-bezier(.3,1.3,.5,1)' : 'none';
+      el.style.transform = `translateX(${(i ? 1 : -1) * pos[i] * 100}%)`;
+    }
+    ctx.dispose(() => { /* keep the open leaves open for the win animation */ });
+    return { pos, set, lf, rt, rect: d.getBoundingClientRect() };
+  }
+
+  /* 12 Stuck Doors: the button works, but the doors stick after an inch. Pull them apart by hand. */
+  V.jam = (ctx) => {
+    const { callPanel } = rig(ctx);
+    const L = leaves(ctx);
+    let jammed = false;
+    const pan = callPanel(...PANEL, { live: false, dead: () => {
+      if (jammed) { ctx.say('It already rang. The doors are the problem.', 2200); ctx.wiggle(pan.el); return; }
+      jammed = true; ctx.sfx('good'); ctx.unlockDoor();
+      pan.el.querySelector('img').src = R + 'panel-lit.webp'; pan.el.classList.add('lit');
+      L.set(0, 0.07, true); L.set(1, 0.07, true);
+      ctx.after(500, () => { ctx.sfx('boop'); ctx.haptic('heavy'); ctx.say('Stuck! Give them a pull, darling.', 2400); });
+    } });
+    // grab areas over the two leaves
+    const [x0, y0] = PH.IMG(392, 544), [x2, y1] = PH.IMG(680, 1204), [xs] = PH.IMG(534, 0);
+    const mk = (i) => ctx.add('', i ? (xs + x2) / 2 : (x0 + xs) / 2, (y0 + y1) / 2, i ? x2 - xs : xs - x0, y1 - y0, 'leafHit');
+    const hits = [mk(0), mk(1)];
+    const lw = xs - x0;
+    let opened = 0;
+    hits.forEach((h, i) => {
+      let base = 0;
+      ctx.drag(h, {
+        noMove: true,
+        enabled: () => jammed && L.pos[i] < 1,
+        onStart() { base = L.pos[i]; },
+        onMove(nx) { const dx = (nx - h._x) * (i ? 1 : -1); L.set(i, base + dx / lw); },
+        onEnd() { if (L.pos[i] > 0.55) openLeaf(i); else { L.set(i, 0.07, true); ctx.wiggle(h); } },
+      });
+      // the drag helper moves by pointer delta; keep the hit box in place
+    });
+    function openLeaf(i) {
+      if (L.pos[i] >= 1 && hits[i]._open) return;
+      hits[i]._open = true; L.set(i, 1, true); ctx.sfx('whoosh'); opened++;
+      if (opened === 2) ctx.after(350, ctx.done);
+    }
+    return {
+      nudge: () => (jammed ? hits[L.pos[0] < 1 ? 0 : 1] : pan.el),
+      async solve() {
+        if (!jammed) { await ctx.ghostTap(pan.el, () => pan.press()); await ctx.wait(700); }
+        for (const i of [0, 1]) {
+          if (hits[i]._open) continue;
+          await ctx.ghostTap(hits[i]); openLeaf(i); await ctx.wait(400);
+        }
+      },
+    };
+  };
+
+  /* hold-to-work plate: a short press only warms it up. */
+  function holdPanel(ctx, prop, o) {
+    const art = o.art || ['panel', 'panel-lit'];
+    const el = prop(art[0], o.x, o.y, o.w || 108, 'panel hold');
+    const glow = prop(art[1], o.x, o.y, o.w || 108, 'holdGlow');
+    glow.style.pointerEvents = 'none';
+    let live = o.live !== false, t0 = 0, raf = 0, done = false, tries = 0;
+    const need = (o.secs || 1.6) * 1000;
+    function tick() {
+      if (!t0 || done) return;
+      const k = Math.min(1, (performance.now() - t0) / need);
+      glow.style.opacity = k;
+      if (k >= 1) finish(); else raf = requestAnimationFrame(tick);
+    }
+    function finish() {
+      done = true; t0 = 0; glow.style.opacity = 1; el.classList.add('lit');
+      ctx.sfx('good'); ctx.haptic('medium'); ctx.unlockDoor(); ctx.after(450, ctx.done);
+    }
+    function down(e) {
+      if (done) return;
+      if (!live) { if (o.dead) o.dead(); else ctx.wrong(el); return; }
+      t0 = performance.now(); ctx.sfx('tap'); raf = requestAnimationFrame(tick);
+    }
+    function up() {
+      if (!t0 || done) return;
+      t0 = 0; cancelAnimationFrame(raf);
+      glow.style.transition = 'opacity .6s'; glow.style.opacity = 0; setTimeout(() => { glow.style.transition = ''; }, 650);
+      tries++; ctx.sfx('boop');
+      ctx.say(tries === 1 ? 'It warms up... then gives up.' : 'Keep your finger on it, darling. Like a long note.', 2400);
+    }
+    ctx.tap(el, down);
+    ctx.on(window, 'pointerup', up); ctx.on(window, 'pointercancel', up);
+    ctx.dispose(() => cancelAnimationFrame(raf));
+    return {
+      el, set live(v) { live = v; }, get live() { return live; },
+      async solve() {
+        await ctx.ghostTap(el);
+        if (ctx.fast) { finish(); return; }
+        t0 = performance.now(); raf = requestAnimationFrame(tick);
+        await new Promise((r) => setTimeout(r, need + 120));
+      },
+    };
+  }
+
+  /* 13 Hold It: a short press does nothing. Hold the button down until it glows. */
+  V.hold = (ctx, p) => {
+    const { prop } = rig(ctx);
+    const h = holdPanel(ctx, prop, { x: PANEL[0], y: PANEL[1], secs: p.secs || 1.6 });
+    return { nudge: () => h.el, solve: () => h.solve() };
+  };
+
+  /* 14 Power Cut: the jukebox and the lift can't run at once. Pressing trips the breaker. */
+  V.breaker = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const juke = prop('rink/jukebox', 215, 1110, 170, 'juke on');
+    const box = prop('rink/breaker', 860, 610, 120, 'breaker');
+    const lever = prop('rink/lever', 860, 612, 22, 'lever');
+    const shade = ctx.add('', ctx.VW / 2, ctx.VH / 2, ctx.VW, ctx.VH, 'shade half');
+    let music = true, power = true, trips = 0;
+    const pan = callPanel(...PANEL, { live: false, dead: () => {
+      if (!power) { ctx.wrong(pan.el); ctx.say('No power at all now. Check the fuse box?', 2400); return; }
+      trip();
+    } });
+    function trip() {
+      power = false; trips++;
+      ctx.sfx('boop'); ctx.haptic('heavy');
+      shade.classList.add('on'); lever.classList.add('down'); juke.classList.remove('on');
+      ctx.say(trips === 1 ? 'Pop! The lights went. Too much going on?' : 'Pop again! The music AND the lift is too much.', 2600);
+    }
+    function reset() {
+      if (power) { ctx.wiggle(box); return; }
+      power = true; ctx.sfx('click'); lever.classList.remove('down'); shade.classList.remove('on');
+      if (music) juke.classList.add('on');
+      pan.live = !music;
+    }
+    function toggleMusic() {
+      music = !music; ctx.sfx(music ? 'pad1' : 'click');
+      juke.classList.toggle('on', music && power);
+      pan.live = power && !music;
+      if (!music) ctx.say('Ahh. Silence. How royal.', 1800);
+    }
+    ctx.tap(lever, reset); ctx.tap(box, reset); ctx.tap(juke, toggleMusic);
+    return {
+      nudge: () => (!power ? lever : music ? juke : pan.el),
+      async solve() {
+        if (!power) { await ctx.ghostTap(lever, reset); await ctx.wait(300); }
+        if (music) { await ctx.ghostTap(juke, toggleMusic); await ctx.wait(300); }
+        await pan.solve();
+      },
+    };
+  };
+
+  /* 15 Dusty Panel: four buttons under a layer of dust. Rub it clean; the one people use is shiny. */
+  V.dust = (ctx, p) => {
+    const { prop } = rig(ctx);
+    const real = p.real != null ? p.real : 2;
+    const quad = prop('rink/quad', 850, 800, 190, 'quad');
+    const K = 190 / 311;
+    const bpos = [[94, 117], [213, 117], [94, 225], [213, 225]];
+    let clean = false, done = false;
+    const btns = bpos.map(([bx, by], i) => {
+      const [x, y] = PH.IMG(850 - 95 + bx * K, 800 - 355 * K / 2 + by * K);
+      const b = ctx.add('', x, y, 26, 26, 'qbtn');
+      ctx.tap(b, () => press(i));
+      return b;
+    });
+    // dust layer: a canvas over the plate, erased where you rub
+    const w = quad._w, h = quad._h;
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * 2); cv.height = Math.round(h * 2);
+    const dust = ctx.add(cv, quad._x, quad._y, w, h, 'dust');
+    const g = cv.getContext('2d');
+    g.fillStyle = 'rgba(172,158,138,.86)'; g.fillRect(0, 0, cv.width, cv.height);
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${120 + rnd() * 80 | 0},${110 + rnd() * 70 | 0},${95 + rnd() * 60 | 0},${0.25 + rnd() * 0.4})`; g.fillRect(rnd() * cv.width, rnd() * cv.height, 1 + rnd() * 4, 1 + rnd() * 4); }
+    g.globalCompositeOperation = 'destination-out';
+    const total = cv.width * cv.height;
+    let rubbed = 0;
+    function rub(x, y) {
+      if (clean) return;
+      const lx = (x - (dust._x - w / 2)) * 2, ly = (y - (dust._y - h / 2)) * 2;
+      g.beginPath(); g.arc(lx, ly, 26, 0, Math.PI * 2); g.fill();
+      rubbed++;
+      if (rubbed % 12 === 0) { ctx.sfx('tap'); check(); }
+    }
+    function check() {
+      const d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+      for (let i = 3; i < d.length; i += 32) if (d[i] < 60) n++;
+      if (n * 8 / total > 0.6) wipe();
+    }
+    function wipe() {
+      if (clean) return; clean = true;
+      dust.classList.add('gone'); ctx.after(500, () => dust.remove());
+      btns[real].classList.add('shiny'); ctx.good(btns[real]);
+      ctx.say('One of them is shiny. Someone uses that one!', 2400);
+    }
+    let rubbing = false;
+    ctx.on(dust, 'pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); rubbing = true; const q = ctx.pt(e); rub(q.x, q.y); });
+    ctx.on(dust, 'pointermove', (e) => { if (!rubbing && !(e.buttons & 1)) return; const q = ctx.pt(e); rub(q.x, q.y); });
+    ctx.on(window, 'pointerup', () => { rubbing = false; });
+    let taps = 0;
+    ctx.on(dust, 'pointerup', () => { taps++; if (taps === 3 && !clean) ctx.say('Ew, dusty. Give it a good rub, darling.', 2400); });
+    function press(i) {
+      if (done) return;
+      if (i !== real || !clean) { ctx.wrong(btns[i]); return; }
+      done = true; btns[i].classList.add('lit'); ctx.sfx('good'); ctx.haptic('medium'); ctx.unlockDoor(); ctx.after(450, ctx.done);
+    }
+    return {
+      nudge: () => (clean ? btns[real] : dust),
+      async solve() {
+        if (!clean) {
+          await ctx.ghostTap(dust); await ctx.ghostTap(dust);
+          wipe(); await ctx.wait(500);
+        }
+        await ctx.ghostTap(btns[real], () => press(real));
+      },
+    };
+  };
+
+  /* 16 Down the Drain: the button cap fell through the floor grate. The magnet on the wall is not decoration. */
+  V.magnet = (ctx) => {
+    const { prop, callPanel, inventory } = rig(ctx);
+    const inv = inventory();
+    const plate = prop('cover', ...PANEL, 120, 'deco');
+    const grate = prop('rink/grate', 300, 1330, 210, 'grate');
+    const mag = prop('rink/magnet', 200, 700, 96, 'wallMag');
+    let magItem = null, cap = null, capItem = null, pan = null, fished = false;
+    ctx.tap(plate, () => { if (!pan) { ctx.wrong(plate); ctx.say('The button is gone. It fell... down there?', 2400); } });
+    ctx.tap(grate, () => { ctx.wiggle(grate); ctx.say(fished ? 'Nothing else down there.' : 'Something shiny down the drain. Out of reach.', 2200); });
+    function takeMag() {
+      if (magItem || fished) return;
+      mag.remove(); magItem = inv.give('rink/magnet', { use: (x, y) => near(ctx, grate, x, y, 60, 40) && fish() });
+    }
+    ctx.tap(mag, takeMag);
+    function fish() {
+      fished = true; ctx.sfx('click'); ctx.haptic('light');
+      cap = prop('button', 300, 1300, 48, 'cap drop');
+      ctx.tap(cap, pickCap);
+      ctx.say('Got it! Magnetic personality, like me.', 2200);
+      return true;
+    }
+    function pickCap() {
+      if (!cap) return; cap.remove(); cap = null;
+      capItem = inv.give('retro/button', { use: (x, y) => near(ctx, plate, x, y, 40, 60) && place() });
+    }
+    function place() {
+      plate.remove(); ctx.sfx('click');
+      pan = callPanel(...PANEL);
+      return true;
+    }
+    return {
+      nudge: () => (pan ? pan.el : capItem || cap || (fished ? null : magItem || mag)),
+      async solve() {
+        if (!pan) {
+          if (!fished) { if (!magItem) { await ctx.ghostTap(mag, takeMag); await ctx.wait(300); } await inv.put(magItem, grate, fish); await ctx.wait(300); }
+          if (!capItem) { await ctx.ghostTap(cap, pickCap); await ctx.wait(300); }
+          await inv.put(capItem, plate, place); await ctx.wait(300);
+        }
+        await pan.solve();
+      },
+    };
+  };
+
+  /* 17 Night Skate: the rink is dark. Pick up the torch and sweep the walls; the real button is low on the left. */
+  V.night = (ctx, p) => {
+    const { prop, callPanel } = rig(ctx);
+    const spot = p.spot || [176, 1090];
+    const pan = callPanel(...spot, { art: RINK, w: 76 });
+    const shade = ctx.add('', ctx.VW / 2, ctx.VH / 2, ctx.VW, ctx.VH, 'shade on night');
+    const torch = prop('rink/torch', 700, 1350, 120, 'torch');
+    let beam = false, bx = 0, by = 0;
+    const stage = document.getElementById('stage');
+    function aim(x, y) {
+      bx = x; by = y;
+      const m = `radial-gradient(circle at ${x}px ${y}px, transparent 0, transparent 46px, #000 82px)`;
+      shade.style.webkitMaskImage = m; shade.style.maskImage = m;
+    }
+    function take() {
+      if (beam) return;
+      beam = true; torch.remove(); ctx.sfx('click'); shade.classList.add('beam');
+      const c = ctx.center(torch); aim(c.x, c.y - 60);
+      ctx.say('Light! Now sweep it around, darling.', 2200);
+    }
+    ctx.tap(torch, take);
+    ctx.on(stage, 'pointermove', (e) => { if (beam) { const q = ctx.pt(e); aim(q.x, q.y); } });
+    ctx.on(stage, 'pointerdown', (e) => { if (beam) { const q = ctx.pt(e); aim(q.x, q.y); } }, true);
+    const real = pan.press;
+    pan.el.addEventListener('pointerdown', (e) => { if (!beam || !near(ctx, pan.el, bx, by, 70)) e.stopImmediatePropagation(); }, true);
+    const finish = () => { shade.classList.remove('on'); };
+    ctx.dispose(finish);
+    let t = 0;
+    ctx.on(stage, 'pointerdown', () => { if (!beam && ++t === 3) ctx.say('I cannot see a thing. Something glints on the floor...', 2600); });
+    return {
+      nudge: () => (beam ? pan.el : torch),
+      async solve() {
+        if (!beam) { await ctx.ghostTap(torch, take); await ctx.wait(300); }
+        const c = ctx.center(pan.el); aim(c.x, c.y);
+        await ctx.ghostTap(pan.el, () => real());
+      },
+    };
+  };
+
+  /* 18 Change Please: a token plate again, but only coins in the skate. Coin -> change machine -> token,
+     and then the plate wants a long press. */
+  V.change = (ctx, p) => {
+    const { prop, inventory } = rig(ctx);
+    const inv = inventory();
+    const mach = prop('rink/changer', 215, 760, 130, 'changer');
+    const skate = prop('rink/skate', 230, 1310, 210, 'skate');
+    const h = holdPanel(ctx, prop, { x: PANEL[0], y: PANEL[1], w: 84, art: RINK, secs: p.secs || 1.6, live: false,
+      dead: () => { ctx.wrong(h.el); ctx.say('Tokens only. My coins are no good here.', 2400); } });
+    let coin = null, coinItem = null, tok = null, tokItem = null, step = 0;
+    function tip() {
+      if (step > 0) { ctx.wiggle(skate); return; }
+      step = 1; ctx.sfx('click'); skate.classList.add('tipped');
+      coin = prop('rink/coin', 350, 1380, 48, 'drop'); ctx.tap(coin, pickCoin);
+    }
+    function pickCoin() {
+      if (!coin) return; coin.remove(); coin = null;
+      coinItem = inv.give('rink/coin', { use: (x, y) => near(ctx, mach, x, y, 44, 70) && feed() });
+    }
+    ctx.tap(mach, () => { if (!tok) { ctx.wiggle(mach); ctx.say(step >= 2 ? 'Take the token, darling.' : 'Coins in, tokens out. Very modern.', 2000); } });
+    function feed() {
+      step = 2; ctx.sfx('click');
+      ctx.after(400, () => { ctx.sfx('pop'); tok = prop('rink/token', 215, 846, 40, 'drop'); ctx.tap(tok, pickTok); });
+      return true;
+    }
+    function pickTok() {
+      if (!tok) return; tok.remove(); tok = null;
+      tokItem = inv.give('rink/token', { use: (x, y) => near(ctx, h.el, x, y, 34, 60) && pay() });
+    }
+    function pay() { step = 3; h.live = true; ctx.sfx('click'); ctx.good(h.el, true); return true; }
+    ctx.tap(skate, tip);
+    return {
+      nudge: () => (step >= 3 ? h.el : tokItem || tok || (step >= 2 ? mach : coinItem || coin || skate)),
+      async solve() {
+        if (step < 1) { await ctx.ghostTap(skate, tip); await ctx.wait(300); }
+        if (step < 2) { if (!coinItem) { await ctx.ghostTap(coin, pickCoin); await ctx.wait(300); } await inv.put(coinItem, mach, feed); await ctx.wait(600); }
+        if (step < 3) { while (!tok && !tokItem) await new Promise((r) => setTimeout(r, 20)); if (!tokItem) { await ctx.ghostTap(tok, pickTok); await ctx.wait(300); } await inv.put(tokItem, h.el, pay); await ctx.wait(300); }
+        await h.solve();
+      },
+    };
+  };
+
+  /* 19 Heavy Doors: the doors jam again and are too heavy to pull. Tilt the phone: each leaf slides open
+     with gravity and latches at the end. */
+  V.heavy = (ctx) => {
+    const { callPanel } = rig(ctx);
+    const L = leaves(ctx);
+    let jammed = false, tilt = 0;
+    const latched = [false, false];
+    const pan = callPanel(...PANEL, { live: false, dead: () => {
+      if (jammed) { ctx.wiggle(pan.el); return; }
+      jammed = true; ctx.sfx('good'); ctx.unlockDoor();
+      pan.el.querySelector('img').src = R + 'panel-lit.webp'; pan.el.classList.add('lit');
+      L.set(0, 0.05, true); L.set(1, 0.05, true);
+      ctx.after(500, () => { ctx.sfx('boop'); ctx.haptic('heavy'); ctx.say('Stuck again. And these are HEAVY.', 2400); });
+    } });
+    const [x0, y0] = PH.IMG(392, 544), [x2, y1] = PH.IMG(680, 1204);
+    const hit = ctx.add('', (x0 + x2) / 2, (y0 + y1) / 2, x2 - x0, y1 - y0, 'leafHit');
+    let pulls = 0;
+    ctx.drag(hit, { noMove: true, enabled: () => jammed, onEnd() {
+      ctx.wiggle(hit); ctx.sfx('boop');
+      ctx.say(++pulls === 1 ? 'Too heavy to pull. Let gravity do the work.' : 'Tip the whole tower, darling. Gently.', 2400);
+    } });
+    let slider = null;
+    ctx.loop((dt) => {
+      if (!jammed) return;
+      if (!slider) slider = ctx.tiltSlider((g) => { tilt = g; });
+      for (const i of [0, 1]) {
+        if (latched[i]) continue;
+        const dir = i ? 1 : -1; // left leaf opens when tilted left
+        const v = tilt * dir * (ctx.fast ? 6 : 0.9) * dt;
+        const p = Math.max(0.05, L.pos[i] + v);
+        L.set(i, p);
+        if (p >= 1) { latched[i] = true; ctx.sfx('click'); ctx.haptic('light'); if (latched[0] && latched[1]) ctx.after(300, ctx.done); else ctx.say('Click! It stays. Now the other one.', 2000); }
+      }
+    });
+    return {
+      nudge: () => (jammed ? document.querySelector('.tiltSlider') : pan.el),
+      async solve() {
+        if (!jammed) { await ctx.ghostTap(pan.el, () => pan.press()); await ctx.wait(700); }
+        for (const g of [-1, 1]) {
+          const i = g < 0 ? 0 : 1;
+          tilt = g; while (!latched[i] && ctx.alive()) await new Promise((r) => setTimeout(r, ctx.fast ? 5 : 30));
+          tilt = 0;
+        }
+      },
     };
   };
 
