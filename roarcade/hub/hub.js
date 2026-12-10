@@ -17,7 +17,7 @@
     { id: 'neon-river', file: 'river-run.html', title: 'Neon River', thumb: 'hub/thumbs/neon-river.webp', c1: '#ff3dbb', c2: '#ffb25e', deep: '#123f8c' },
     { id: 'party-hill', file: 'party-hill.html', title: 'Disco Tower', thumb: 'hub/thumbs/party-hill.webp', c1: '#ff5fae', c2: '#8b5cff', deep: '#4a1a5e' },
     { id: 'morro-bootcamp', file: 'morro-bootcamp.html', title: 'Morro Boot Camp', thumb: 'hub/thumbs/morro.webp', c1: '#ff9a2e', c2: '#ffd84a', deep: '#6b2a18' },
-    { id: 'smash-fest', file: 'smash-fest.html', title: 'Smash Fest', thumb: 'hub/thumbs/smash-fest.webp', c1: '#9fe3ff', c2: '#ff3dbb', deep: '#2a7fb8' }
+    { id: 'smash-fest', file: 'smash-fest.html', title: 'Smash Fiesta', thumb: 'hub/thumbs/smash-fest.webp', c1: '#9fe3ff', c2: '#ff3dbb', deep: '#2a7fb8' }
   ];
   var G = {}; GAMES.forEach(function (g) { G[g.id] = g; });
   var TIER_NAME = { wooden: 'Wooden', silver: 'Silver', gold: 'Gold', royal: 'Royal' };
@@ -910,10 +910,12 @@
   /* ---------------- developer helpers (ME tab) ---------------- */
   function devAction(k) {
     if (k === 'reset') {
-      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads and quests go back to zero on this device.</p><div class="acts"><button class="btn red press" id="doReset">Reset</button><button class="btn ghost press" data-close>Cancel</button></div>');
+      var s = sheet('<button class="x" data-close>×</button><h3>Reset everything?</h3><p>Crown, coins, chests, roads, quests, all game levels and the tutorials go back to the start on this device.</p><div class="acts"><button class="btn red press" id="doReset">Reset</button><button class="btn ghost press" data-close>Cancel</button></div>');
       s.el.querySelector('#doReset').onclick = function () {
         try { NA.debug && NA.debug.reset(); } catch (e) {}
-        ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+        ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last',
+          'sl_prog', 'sl_daily', 'rr_prog', 'nr_supply', 'nr_seen', 'nr_tut_done', 'ph_prog', 'mbc_best', 'bb_best', 'sb_best', 'sf_prog', 'sf_seen'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+        try { Object.keys(localStorage).filter(function (x) { return x.indexOf('na_tut_') === 0; }).forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
         location.href = location.pathname;
       };
       return;
