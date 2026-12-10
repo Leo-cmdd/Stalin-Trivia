@@ -127,7 +127,7 @@
     if (id === 'slip-lines') { var sl = lsGet('sl_prog', null); var lv = sl && sl.best; if (lv) return 'LEVEL ' + lv; }
     if (id === 'neon-river') { var rr = lsGet('rr_prog', null); if (rr && Array.isArray(rr.stars)) { var s = rr.stars.reduce(function (a, c) { return a + (+c || 0); }, 0); if (s) return s + ' / 90 STARS'; } }
     if (id === 'morro-bootcamp') b = Math.max(b, +lsGet('mbc_best', 0) || 0);
-    if (id === 'brick-blitz') b = Math.max(b, +lsGet('bb_best', 0) || 0);
+    if (id === 'brick-blitz') { var bp = lsGet('bb_prog', null); if (bp && bp.level > 1) return 'LEVEL ' + bp.level; }
     if (id === 'party-hill') return b ? 'FLOOR ' + b : (r.runs ? 'FLOOR 1' : '');
     return b ? 'BEST ' + fmt(b) : '';
   }
@@ -914,7 +914,7 @@
       s.el.querySelector('#doReset').onclick = function () {
         try { NA.debug && NA.debug.reset(); } catch (e) {}
         ['na_hub_last', 'na_hub_played', 'na_hub_slots', 'na_hub_seen', 'na_hub_seen_new', 'na_hub_days', 'arcade_last',
-          'sl_prog', 'sl_daily', 'rr_prog', 'nr_supply', 'nr_seen', 'nr_tut_done', 'ph_prog', 'mbc_best', 'bb_best', 'sb_best', 'sf_prog', 'sf_seen'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
+          'sl_prog', 'sl_daily', 'rr_prog', 'nr_supply', 'nr_seen', 'nr_tut_done', 'ph_prog', 'mbc_best', 'bb_best', 'bb_prog', 'sb_best', 'sf_prog', 'sf_seen'].forEach(function (x) { try { localStorage.removeItem(x); } catch (e) {} });
         try { Object.keys(localStorage).filter(function (x) { return x.indexOf('na_tut_') === 0; }).forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
         location.href = location.pathname;
       };

@@ -131,6 +131,8 @@ const RULES = [
   { file: 'party-hill/engine.js', kind: 'replace', from: 'if (fq && floorDef(fq)) startFloor(fq); else showMap();', to: 'showMap();', what: '?floor= start' },
   { file: 'party-hill/engine.js', kind: 'line', re: /searchParams\.set\('floor', n\)/, what: '?floor= write' },
   { file: 'party-hill/engine.js', kind: 'line', re: /searchParams\.delete\('floor'\)/, what: '?floor= write', partial: true },
+  { file: 'brick-blitz.html',  kind: 'line',  re: /id="skipBtn" data-dev=/, what: 'skip-level button' },
+  { file: 'brick-blitz.html',  kind: 'line',  re: /\$\('skipBtn'\)\.addEventListener/, what: 'skip-level handler' },
   { file: 'brick-blitz.html',  kind: 'stmt',  re: /if \(\/\[\?&\]debug\\b\/\.test\(location\.search\)\) window\.__bb = /, what: '?debug hook' },
   { file: 'river-run.html',    kind: 'stmt',  re: /window\.__rr = /, what: 'test/god-mode hook' },
   { file: 'smash-fest.html',   kind: 'stmt',  re: /window\.__SF = /, what: 'test hook' },

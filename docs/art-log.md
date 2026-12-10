@@ -153,3 +153,13 @@ Model gpt-image-2, quality high, 7 image calls. Props on flat #00ff00, keyed/des
 | 7 | edits | backdrop with papel picado bunting and lanterns → `smash-fest/bg-fiesta.webp` | 1024x1536 | smash-fest/bg.webp |
 
 The piñata's three break pieces are polygon cuts of call 2 made at runtime.
+
+### Smash Fiesta v2: chapter backdrops
+
+Model gpt-image-2, quality high, 5 image calls (edits of `smash-fest/bg.webp` for the same camera and horizon). All viewed; none regenerated.
+`smash-fest/env-plaza.webp` (Fiesta Plaza), `env-harbour.webp` (Harbour Pier), `env-candy.webp` (Candy Fair), `env-night.webp` (Night Carnival), `env-rooftop.webp` (Disco Rooftop). Chapter 2 keeps `bg-fiesta.webp`.
+
+### Brick Blitz levels: no new art
+
+Two calls (booster orbs sheet, four boss blocks) failed: the OpenAI account ran out of credits (`credit_balance_exhausted`).
+The boss and boosters reuse existing generated art instead: `smash-fest/ball-firework.webp` (bomb), `flash`, `puff`, `twinkle`, and the UI kit `bolt` and `crown` icons.

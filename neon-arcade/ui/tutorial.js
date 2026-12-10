@@ -13,7 +13,7 @@
     'brick-blitz': { start: '#playBtn', steps: [
       { a: 'drag', x: 50, y: 82, x2: 30, y2: 45, t: 'Drag to aim' },
       { a: 'tap', x: 30, y: 45, t: 'Let go to fire every ball' },
-      { a: 'none', icon: 'bolt', t: 'Break bricks before they reach the red line. Beat the clock!' } ] },
+      { a: 'none', icon: 'trophy', t: 'Clear the rows, then smash the boss block to win the level!' } ] },
     'river-run': { start: '#playBtn', steps: [
       { a: 'drag', x: 22, y: 78, x2: 38, y2: 78, back: 1, t: 'Left thumb: steer' },
       { a: 'hold', x: 80, y: 78, t: 'Right thumb: fire' },

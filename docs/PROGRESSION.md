@@ -71,7 +71,7 @@ payout is queued in `consumePending()` for the lobby to animate.
 |---|---|---|---|
 | `slip-lines` | puzzle | new best stars per level (`level`, or `extra.daily = 'YYYY-MM-DD'` for daily puzzles) | as reported |
 | `neon-river` | puzzle | new best stars per `level`; with `level: null` (endless sortie) it scores like a score game (base 3000) | as reported / computed |
-| `brick-blitz` | score | stars from score vs target (base T = 2000) | computed |
+| `brick-blitz` | puzzle | new best stars per level (`level`; stars = hearts kept when the boss falls) | as reported |
 | `morro-bootcamp` | score | stars from score vs target (base T = 4000) | computed |
 | `party-hill` | tower | new highest floor − previous highest floor (`level` = highest floor reached); +1 per 5 new floors if `extra.hints === 0` | `min(3, points)` |
 
@@ -284,8 +284,7 @@ if (res && res.crownUp) NA.haptic('success');
 **Score game (Brick Blitz / Morro)**:
 
 ```js
-const stars = NA.starsFor ? NA.starsFor('brick-blitz', score) : 0;   // show before reporting
-const res = NA.reportRun({ game: 'brick-blitz', score, stars, level: null, durationMs, won: true });
+const res = NA.reportRun({ game: 'brick-blitz', score, stars: heartsLeft, level, durationMs, won: bossBroken });
 // results screen: "x2 coins" button
 btnDouble.onclick = async () => { if (await NA.rewarded('double_reward')) showCoins(res.coins * 2); };
 ```

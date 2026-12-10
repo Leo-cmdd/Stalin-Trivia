@@ -45,7 +45,7 @@
   }
   function leave() { var b = document.querySelector('.lobby-btn') || document.querySelector('.lobby-pill'); if (b) b.click(); else location.href = 'index.html'; }
   /* start cards: game name in the ribbon, the game's art as the hero, ONE short line, PLAY. No rule lists. */
-  var SLUG = { 'slip-lines': ['slip-lines', 'Tap a line to slide it out'], 'brick-blitz': ['brick-blitz', 'Aim, fire, beat the clock'], 'river-run': ['neon-river', 'Steer left, fire right'],
+  var SLUG = { 'slip-lines': ['slip-lines', 'Tap a line to slide it out'], 'brick-blitz': ['brick-blitz', 'Aim, fire, smash the boss'], 'river-run': ['neon-river', 'Steer left, fire right'],
     'morro-bootcamp': ['morro', 'Paint the suspects, not the civilians'], 'smash-fest': ['smash-fest', 'Knock every can off the stand'] };
   function startCard(card) {
     var page = (location.pathname.split('/').pop() || '').replace('.html', ''), info = SLUG[page];

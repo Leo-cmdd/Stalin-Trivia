@@ -304,7 +304,7 @@ const CAN_L = 1.55, CAN_Y = .7; // barrel length, trunnion height (model units)
   const barrel = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), red); barrel.rotation.x = -Math.PI / 2; barrel.castShadow = true;
   const bore = new THREE.Mesh(new THREE.CircleGeometry(.36, 28), dark); bore.position.z = -(CAN_L - .02); bore.rotation.y = Math.PI;
   tube.add(barrel, bore);
-  [[.05, .62], [.68, .56], [1.28, .5], [1.47, .59]].forEach(([z, r]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 12, 40), gold); t.position.z = -z; tube.add(t); });
+  [[.05, .62], [1.47, .59]].forEach(([z, r]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 12, 40), gold); t.position.z = -z; tube.add(t); });
   const knob = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), gold); knob.position.z = .52; tube.add(knob);
   // yoke cheeks and the round turntable it sits on
   [-1, 1].forEach(sx => { const c = new THREE.Mesh(new THREE.BoxGeometry(.2, .7, .9), blue); c.position.set(sx * .74, CAN_Y - .2, .05); c.castShadow = true; cannonYaw.add(c);
