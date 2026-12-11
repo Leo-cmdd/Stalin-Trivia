@@ -789,3 +789,20 @@ img { -webkit-user-drag: none; }
 .rs .tile .sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .zone-tile.zlock img { filter: grayscale(.6) brightness(.6); }
 .crown-meta .xp-t.long { font-size: 10px; --stroke: 3px; letter-spacing: -.02em; }
+
+/* ---- first-time tour: coach marks over the real hub ---- */
+.coach { position: fixed; inset: 0; z-index: 110; animation: u-fadein .2s ease-out; }
+.coach.out { animation: u-fadeout .2s ease-in forwards; }
+.coach .hole { position: fixed; border-radius: 24px; box-shadow: 0 0 0 200vmax rgba(18, 6, 42, .8); pointer-events: none; transition: all .3s cubic-bezier(.05, .7, .1, 1); }
+.coach .hole::after { content: ''; position: absolute; inset: -6px; border-radius: 28px; border: 4px solid var(--gold); box-shadow: 0 0 22px rgba(255, 216, 74, .8); animation: holePulse 1.2s ease-in-out infinite; }
+@keyframes holePulse { 50% { transform: scale(1.04); opacity: .6; } }
+.coach .ccard { position: fixed; left: 50%; width: calc(100% - 32px); max-width: 380px; transform: translateX(-50%); padding: 16px 16px 14px 104px; text-align: left; animation: u-pop .3s var(--ease-pop); }
+.coach .ccard .cleo { position: absolute; left: -6px; bottom: 4px; width: 112px; height: auto; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(26, 8, 48, .45)); }
+.coach .ccard.down .cleo { bottom: auto; top: -22px; }
+.coach .fnum { font-size: 14px; --stroke: 3px; --drop: 1px; color: var(--gold); }
+.coach h2 { margin: 2px 0 4px; }
+.coach p { font: 700 14px/1.35 var(--font-ui); color: #efe6ff; }
+.coach .cacts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.coach .cacts .u-btn { width: auto; min-height: 46px; padding: 6px 18px; font-size: 19px; }
+.coach .cacts .ghost { padding: 6px 10px; }
+@keyframes u-fadein { from { opacity: 0; } }

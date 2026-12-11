@@ -964,29 +964,35 @@
       lsSet('na_hub_seen', 1); hap('medium');
       return intro(f);
     }
-    function launchFirst() {
-      var t = Date.now(), played = lsGet('na_hub_played', {}); played['slip-lines'] = t;
-      lsSet('na_hub_played', played); lsSet('na_hub_last', { id: 'slip-lines', t: t });
-      location.href = 'slip-lines.html';
-    }
+    /* first-time tour: three coach marks over the REAL hub (PLAY card, Crown bar, Games tab). Skip lands on Home. */
     function intro(f) {
       var STEPS = [
-        { ic: 'tab-games', h: 'Play games', p: 'Pick a game and play a round. Every run earns XP and coins.' },
-        { ic: 'crown', h: 'Collect crowns', p: 'XP fills your crown bar. Fill it and you level up your Crown.' },
-        { ic: 'lock', h: 'Unlock new games', p: 'Higher crowns open new games. Reach Crown 2 to unlock Brick Blitz!' }
+        { sel: '#playBtn', h: 'Play a game', p: 'This button starts the game shown on it. Every run earns coins and XP.' },
+        { sel: '#crownBtn', h: 'Fill your Crown', p: 'XP fills this bar. Fill it to level up your Crown and win a reward.' },
+        { sel: '.tab[data-tab="games"]', h: 'Unlock new games', p: 'All games live here. Higher Crowns open more: Brick Blitz opens at Crown 2!' }
       ], i = 0;
-      f.className = 'ftue u-lattice steps'; f.onpointerdown = null;
-      function draw() {
-        var s = STEPS[i];
-        f.innerHTML = '<button class="skip u-txt" id="fSkip">Skip</button><div class="fstep"><div class="fnum u-txt">Step ' + (i + 1) + ' of 3</div>' +
-          '<div class="fic u-card">' + IMG(s.ic) + (i === 2 ? '<span class="fthumbs">' + GAMES.slice(1, 4).map(function (g) { return '<img src="' + g.thumb + '" alt="">'; }).join('') + '</span>' : '') + '</div>' +
-          '<h2 class="u-txt u-h1">' + s.h + '</h2><p class="u-txt">' + s.p + '</p></div>' +
-          '<img class="fleo2" src="' + (ART.point || ART.idle) + '" alt=""><div class="fdots">' + STEPS.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
-          '<button class="u-btn xl u-shine fnext" id="fNext"><span class="lbl">' + (i === 2 ? "LET'S PLAY!" : 'NEXT') + '</span></button>';
-        f.querySelector('#fNext').onclick = function () { hap('light'); if (i < 2) { i++; draw(); } else launchFirst(); };
-        f.querySelector('#fSkip').onclick = launchFirst;
+      f.classList.add('out'); setTimeout(function () { f.remove(); }, 260);
+      showTab('play'); renderHome();
+      var c = document.createElement('div'); c.className = 'coach'; document.body.appendChild(c);
+      function finish(play) {
+        lsSet('na_hub_seen', 1); hap('light');
+        c.classList.add('out'); setTimeout(function () { c.remove(); }, 220);
+        if (play && curHero) { launch(curHero.id, null, document.querySelector('#playBtn .pth')); return; }
+        renderAll(); setTimeout(function () { say(line('welcome')); }, 300);
       }
-      draw();
+      function draw() {
+        var st = STEPS[i], el = document.querySelector(st.sel); if (!el) return finish(false);
+        var r = el.getBoundingClientRect(), pad = 6, low = r.top + r.height / 2 > innerHeight / 2, last = i === STEPS.length - 1;
+        c.innerHTML = '<div class="hole" style="left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px"></div>' +
+          '<div class="ccard u-panel ' + (low ? 'up' : 'down') + '" style="' + (low ? 'bottom:' + (innerHeight - r.top + 22) : 'top:' + (r.bottom + 22)) + 'px">' +
+          '<img class="cleo" src="' + (ART.point || ART.idle) + '" alt=""><div class="fnum u-txt">Step ' + (i + 1) + ' of ' + STEPS.length + '</div>' +
+          '<h2 class="u-txt u-h2">' + st.h + '</h2><p>' + st.p + '</p>' +
+          '<div class="cacts"><button class="u-btn ghost press" id="fSkip">Skip</button><button class="u-btn ' + (last ? 'green u-shine' : '') + ' press" id="fNext">' + (last ? "LET'S PLAY!" : 'NEXT') + '</button></div></div>';
+        c.querySelector('.hole').style.setProperty('--cx', (r.left + r.width / 2) + 'px');
+        c.querySelector('#fNext').onclick = function () { hap('light'); sfx.tick(); if (!last) { i++; draw(); } else finish(true); };
+        c.querySelector('#fSkip').onclick = function () { finish(false); };
+      }
+      setTimeout(draw, 280);
     }
     f.addEventListener('pointerdown', function () { audio(); go(); });
     setTimeout(go, ms);
