@@ -98,7 +98,21 @@
   #bossTrack { height: 9px; border-radius: 5px; margin-top: 3px; background: rgba(20, 8, 48, .85); border: 1.5px solid var(--pink); overflow: hidden; }
   #bossFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3dbb, #ff9a2e); transition: width .15s; }
   #status { text-align: center; margin-top: 6px; min-height: 20px; }
-  #status span { display: inline-block; padding: 2px 9px; border-radius: 8px; font: 900 11px Rubik, sans-serif; letter-spacing: 1.5px; }
+  #status .chip { position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 0 3px; padding: 2px 9px 4px 3px; border-radius: 11px; overflow: hidden;
+    background: rgba(20, 8, 48, .88); border: 2px solid var(--c); box-shadow: 0 0 10px var(--c); }
+  #status .chip img { width: 24px; height: 24px; }
+  #status .chip b { font: 900 11px Rubik, sans-serif; letter-spacing: 1px; color: #fff; }
+  #status .chip i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .15); }
+  #status .chip u { display: block; height: 100%; width: 100%; background: var(--c); }
+  #pickFx { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; opacity: 0;
+    padding: 6px 14px 6px 8px; border-radius: 16px; background: rgba(20, 8, 48, .88); border: 2px solid rgba(255, 255, 255, .5); white-space: nowrap; }
+  #pickFx img { width: 46px; height: 46px; }
+  #pickFx b { display: block; font: 400 24px 'Lilita One', Rubik, sans-serif; line-height: 1; text-shadow: 0 2px 0 #1a0630; }
+  #pickFx small { display: block; font: 700 12px Rubik, sans-serif; color: #e8dcff; margin-top: 2px; }
+  #pickFx.show { animation: pickIn 1.4s ease forwards; }
+  @keyframes pickIn { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1.12); } 22% { transform: translateX(-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -16px); } }
+  #fuelTitle img, #ammoBox img { width: 18px; height: 18px; vertical-align: -4px; }
+  #boostIc img { width: 30px; height: 30px; display: block; margin: 0 auto; }
   #lowAmmo { display: none !important; }
 
   /* ---------- thumb controls ---------- */
@@ -158,12 +172,17 @@
   #banner.show { animation: bannerIn 1.8s ease forwards; }
   @keyframes bannerIn { 0% { opacity: 0; transform: scale(.6); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
   #callout {
-    position: absolute; left: 50%; top: 20%; transform: translateX(-50%); pointer-events: none; opacity: 0;
-    padding: 8px 14px; border-radius: 12px; background: rgba(20, 8, 48, .9); border: 2px solid var(--gold);
-    box-shadow: 0 0 16px rgba(255, 216, 74, .5); text-align: center; white-space: nowrap;
-    font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; color: #fff;
+    position: absolute; left: 50%; top: 19%; transform: translateX(-50%); pointer-events: none; opacity: 0;
+    display: flex; align-items: center; gap: 10px; width: max-content; max-width: 340px;
+    padding: 8px 14px 8px 8px; border-radius: 14px; background: rgba(20, 8, 48, .92); border: 3px solid var(--gold);
+    box-shadow: 0 4px 0 #2a0e3f, 0 0 16px rgba(255, 216, 74, .5); text-align: left;
+    font-family: 'Lilita One', Rubik, sans-serif; font-size: 22px; line-height: 1.05; color: #fff;
   }
-  #callout small { display: block; font-family: Rubik, sans-serif; font-weight: 700; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #callout img { flex: 0 0 58px; width: 58px; height: 58px; }
+  #callout em { display: block; font: 900 10px Rubik, sans-serif; letter-spacing: 1.5px; font-style: normal; color: var(--gold); }
+  #callout.foe { border-color: #ff4d6d; box-shadow: 0 4px 0 #2a0e3f, 0 0 16px rgba(255, 77, 109, .6); }
+  #callout.foe em { color: #ff8a9e; }
+  #callout small { display: block; font-family: Rubik, sans-serif; font-weight: 700; font-size: 12px; color: #e8dcff; margin-top: 3px; }
   #callout.show { animation: callIn 2.6s ease forwards; }
   @keyframes callIn { 0% { opacity: 0; transform: translate(-50%, -10px) scale(.8); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 16% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
   #tut { position: absolute; left: 0; right: 0; top: 40%; text-align: center; pointer-events: none; opacity: 0; transition: opacity .3s; }
@@ -270,8 +289,8 @@
       <div id="armor"></div>
     </div>
     <div id="row2">
-      <div id="fuel"><div id="fuelFill"></div><div class="q" style="left:25%"></div><div class="q" style="left:50%"></div><div class="q" style="left:75%"></div><div id="fuelTitle">⚡ CHARGE</div></div>
-      <div id="ammoBox"><small>AMMO</small><span id="ammoNum">80</span><span id="ammoMax">/120</span></div>
+      <div id="fuel"><div id="fuelFill"></div><div class="q" style="left:25%"></div><div class="q" style="left:50%"></div><div class="q" style="left:75%"></div><div id="fuelTitle">FUEL</div></div>
+      <div id="ammoBox"><span id="ammoIc"></span><small>AMMO</small><span id="ammoNum">80</span><span id="ammoMax">/120</span></div>
     </div>
     <div id="prog">
       <div id="progTrack"><div id="progFill"></div><div id="progMarks"></div>
@@ -288,11 +307,12 @@
     <div id="steerLive"><div class="trk"></div><div class="knob"></div></div>
     <div id="fireBtn"><svg viewBox="0 0 116 116"><circle class="ringBg" cx="58" cy="58" r="54"/><circle class="ring" id="ammoRing" cx="58" cy="58" r="54"/></svg>
       <div class="core"><div><div id="fireLbl">FIRE</div><div id="fireAmmo">80</div></div></div></div>
-    <div id="boostBtn"><div><b id="boostIc">»</b><span id="boostTx">RAPID</span></div></div>
+    <div id="boostBtn"><div><b id="boostIc"></b><span id="boostTx">RAPID</span></div></div>
   </div>
 
   <div id="banner"></div>
   <div id="callout"></div>
+  <div id="pickFx"></div>
   <div id="tut"><div id="tutText"></div></div>
   <div id="tutArrow"></div>
 
@@ -338,7 +358,7 @@
     <div class="card">
       <div class="hd" id="downTitle" style="color:var(--warn)">JET DOWN!</div>
       <div class="tag" id="downTag">Armor gone.</div>
-      <button class="btn ad" id="reviveBtn">REVIVE HERE<small>Full armor, 50% charge, +30 ammo</small></button>
+      <button class="btn ad" id="reviveBtn">REVIVE HERE<small>Full armor, 50% fuel, +30 ammo</small></button>
       <button class="btn alt" id="ckBtn">RESTART FROM CHECKPOINT</button>
       <button class="btn ghost" id="giveUpBtn">END RUN</button>
     </div>
@@ -490,24 +510,24 @@ const ZONES = [
 const SET_NAMES = { 5: 'Gate Dam', 10: 'Twin Dam', 15: 'Lock Gate', 20: 'The Carrier', 25: 'Shielded Dam', 30: 'The Warden' };
 const FIRST = { skiff: 1, drone: 1, turret: 6, mine: 7, dart: 12, lobber: 16, skimmer: 17, carrier: 22 };
 const NEWS = {
-  1: ['NEW: CONTROLS', 'Learn to steer, fire, reload and recharge. Nothing shoots back yet.'],
-  2: ['NEW: BOOSTS', 'Fly through a boost to power up. Here they trigger by themselves.'],
-  3: ['NEW: RETURN FIRE', 'Drones now shoot slow pink orbs. Watch for the glow, then slide aside.'],
+  1: ['NEW: CONTROLS', 'Learn to steer, shoot and refuel. Nothing shoots back yet.'],
+  2: ['NEW: BOOSTS', 'Fly through a power-up badge: each shape is a different power.'],
+  3: ['NEW: RETURN FIRE', 'Helicopters shoot slow pink orbs. Watch for the glow, then slide aside.'],
   4: ['TIP: COMBOS', 'Chain kills within 2 seconds for up to ×4 points.'],
   5: ['SET-PIECE', 'The Gate Dam has 12 HP and two escorts. Save ammo for it.'],
-  6: ['NEW: BANK TURRETS', 'Turrets on the rim fire 3-round bursts. They take 2 hits.'],
-  7: ['NEW: MINE BUOYS', 'Shoot mines from range. They chain-explode.'],
-  8: ['NEW: ARMOR PATCHES', 'Fly through a green cross to repair one armor pip.'],
-  10: ['SET-PIECE', 'Twin Dam: two dams in a row, with a Charge Buoy between them.'],
+  6: ['NEW: SHORE GUNS', 'Grey guns on the cliff tops fire 3-round bursts. They take 2 hits.'],
+  7: ['NEW: SEA MINES', 'Shoot the black spiked mines from range. They chain-explode.'],
+  8: ['NEW: REPAIR KITS', 'Fly through a red-cross shield to repair one armor pip.'],
+  10: ['SET-PIECE', 'Twin Dam: two dams in a row, with a fuel strip between them.'],
   11: ['NEW: ISLANDS', 'Islands split the river. Pick a channel early.'],
-  12: ['NEW: DARTS', 'Darts cross after a red lane warning and drop mines.'],
+  12: ['NEW: FIGHTER JETS', 'Jets cross after a red lane warning and drop mines.'],
   15: ['SET-PIECE', 'Lock Gate: three shutters while the channel narrows.'],
-  16: ['NEW: LOBBERS', 'Lobbers lob shells. Leave the red landing ring.'],
-  17: ['NEW: SKIMMERS', 'Skimmers lock a lane, then ram. Change lanes!'],
+  16: ['NEW: MORTAR TRUCKS', 'Mortar trucks lob shells. Leave the red landing ring.'],
+  17: ['NEW: RAM BOATS', 'Yellow ram boats lock a lane, then ram. Change lanes!'],
   20: ['MINI-BOSS', 'The Carrier: shoot its two drone bays, then its core. Or survive 90 s.'],
-  21: ['NEW: AFTERBURNER + STORM', 'Afterburner boosts make you fast and bullet-proof. Fog hides the far river.'],
-  22: ['NEW: CARRIERS', 'Carriers now patrol normal sectors.'],
-  25: ['SET-PIECE', 'Rim turrets shield the dam. Destroy both turrets first.'],
+  21: ['NEW: AFTERBURNER + STORM', 'The orange diamond makes you fast and bullet-proof. Fog hides the far river.'],
+  22: ['NEW: SKY CARRIERS', 'Sky carriers now patrol normal levels.'],
+  25: ['SET-PIECE', 'Shore guns shield the dam. Destroy both guns first.'],
   26: ['ZONE 6: THE CORE', 'Everything at once.'],
   30: ['FINAL BOSS', 'The Warden: 3 phases. Pods, then the drone swarm, then ram the core with Afterburner.'],
 };
@@ -658,6 +678,230 @@ function setZone(z) {
   C_WATER = fogRamp(ZC.water, ZC.fog); C_WATER2 = fogRamp(ZC.water2, ZC.fog); C_WALL = fogRamp(ZC.wall, ZC.fog);
   C_LAND = fogRamp(ZC.land, ZC.fog); C_ISLT = fogRamp(ZC.isl, ZC.fog); C_ISLW = fogRamp(ZC.islW, ZC.fog);
   if (skyCv) buildBackdrop();
+}
+
+/* ================================================================
+   SPRITES: chunky outlined cartoon sprites, pre-rendered once on first use.
+   Enemies are seen from above-front (they come at you); pickups are badges.
+   Generated art can replace any of them: list the key in ART_FILES and put
+   river-run/<key>.webp next to this page (same framing: 256x256, anchor below).
+   ================================================================ */
+const ART_FILES = [];          // e.g. ['boat', 'heli'] once river-run/boat.webp etc. exist
+const SP_N = 256, T2 = Math.PI * 2, INK = '#1b1030';
+// ww = world units across the sprite box, ay = where the object's anchor sits (0 top .. 1 bottom)
+const SPR_DEF = {
+  boat:   { ww: 13, ay: .72 }, heli: { ww: 12, ay: .55 }, gun: { ww: 9, ay: .78 }, mine: { ww: 7, ay: .62 },
+  jet:    { ww: 15, ay: .5 },  mortar: { ww: 9.5, ay: .8 }, ram: { ww: 10.5, ay: .7 },
+  fuel:   { ww: 7, ay: .5 },   ammo: { ww: 7, ay: .5 }, patch: { ww: 6.5, ay: .5 }, scrap: { ww: 3.2, ay: .5 },
+  rapid:  { ww: 7, ay: .5 },   spread: { ww: 7, ay: .5 }, shield: { ww: 7, ay: .5 }, burn: { ww: 7, ay: .5 },
+};
+const SPR = {}, SPR_URL = {};
+function spPath(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
+function spInk(g, w = 7) { g.lineWidth = w; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
+function spGrad(g, y0, y1, a, b) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
+function spRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function spShine(g, x, y, rx, ry) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x, y, rx, ry, -.5, 0, T2); g.fill(); }
+const SP_DRAW = {
+  // Patrol boat: orange hull, white deck and cabin, grey bow gun, radar mast
+  boat(g) {
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    spPath(g, [[40, 168], [128, 250], [216, 168], [200, 172], [128, 236], [56, 172]]); g.fill();
+    spPath(g, [[50, 84], [206, 84], [214, 156], [128, 232], [42, 156]]);
+    g.fillStyle = spGrad(g, 84, 232, '#ff9d3a', '#e2560a'); g.fill(); spInk(g, 8);
+    spPath(g, [[70, 92], [186, 92], [192, 148], [128, 204], [64, 148]]); g.fillStyle = '#f6f1e7'; g.fill(); spInk(g, 5);
+    g.fillStyle = '#e2560a'; g.fillRect(52, 150, 152, 10);
+    spRR(g, 90, 70, 76, 54, 10); g.fillStyle = '#ffffff'; g.fill(); spInk(g, 6);
+    g.fillStyle = '#26324f'; g.fillRect(98, 96, 60, 16);
+    g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(128, 70); g.lineTo(128, 26); g.moveTo(108, 38); g.lineTo(148, 38); g.stroke();
+    g.fillStyle = '#ff3d3d'; g.beginPath(); g.arc(128, 24, 7, 0, T2); g.fill(); spInk(g, 4);
+    g.fillStyle = '#5c6476'; g.fillRect(121, 160, 14, 44); g.strokeStyle = INK; g.lineWidth = 5; g.strokeRect(121, 160, 14, 44);
+    g.beginPath(); g.arc(128, 160, 20, 0, T2); g.fillStyle = '#8a93a6'; g.fill(); spInk(g, 6);
+    spShine(g, 92, 110, 18, 7);
+  },
+  // Helicopter: red body, glass bubble nose, stub wings with rocket pods, skids (rotor drawn live)
+  heli(g) {
+    g.fillStyle = '#c21e2e'; g.fillRect(118, 26, 20, 80); g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(118, 26, 20, 80);
+    g.fillStyle = '#ffffff'; g.fillRect(104, 18, 48, 12); g.strokeRect(104, 18, 48, 12);
+    g.strokeStyle = '#3a3f52'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(66, 206); g.lineTo(190, 206); g.moveTo(90, 206); g.lineTo(98, 184); g.moveTo(166, 206); g.lineTo(158, 184); g.stroke();
+    for (const d of [-1, 1]) {
+      spRR(g, 128 + d * 50 - 32, 132, 64, 16, 6); g.fillStyle = '#a3192a'; g.fill(); spInk(g, 5);
+      spRR(g, 128 + d * 74 - 13, 146, 26, 26, 8); g.fillStyle = '#4a5064'; g.fill(); spInk(g, 5);
+      g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(128 + d * 74, 166, 5, 0, T2); g.fill();
+    }
+    g.beginPath(); g.ellipse(128, 140, 54, 50, 0, 0, T2); g.fillStyle = spGrad(g, 90, 190, '#ff4d5a', '#b3121f'); g.fill(); spInk(g, 8);
+    g.fillStyle = '#ffffff'; g.fillRect(76, 118, 104, 9);
+    g.beginPath(); g.ellipse(128, 156, 36, 27, 0, 0, T2); g.fillStyle = spGrad(g, 130, 183, '#c8f6ff', '#3fb4e6'); g.fill(); spInk(g, 6);
+    spShine(g, 114, 146, 12, 6);
+    g.fillStyle = '#3a3f52'; g.fillRect(122, 80, 12, 16); g.beginPath(); g.arc(128, 82, 10, 0, T2); g.fill(); spInk(g, 4);
+  },
+  // Shore gun: grey armoured dome with a hazard band on a concrete pad (barrel drawn live, it aims)
+  gun(g) {
+    spPath(g, [[34, 206], [222, 206], [200, 160], [56, 160]]); g.fillStyle = spGrad(g, 160, 206, '#b9b2a6', '#857e72'); g.fill(); spInk(g, 7);
+    g.beginPath(); g.ellipse(128, 166, 76, 70, 0, Math.PI, T2); g.closePath(); g.fillStyle = spGrad(g, 96, 166, '#9aa4b8', '#4e5668'); g.fill();
+    g.save(); g.clip();
+    for (let i = -6; i < 12; i++) { g.fillStyle = i & 1 ? '#1b1b1b' : '#ffd21f'; spPath(g, [[20 + i * 22, 150], [42 + i * 22, 150], [26 + i * 22, 170], [4 + i * 22, 170]]); g.fill(); }
+    g.restore();
+    g.beginPath(); g.ellipse(128, 166, 76, 70, 0, Math.PI, T2); g.closePath(); spInk(g, 8);
+    g.beginPath(); g.arc(128, 122, 24, 0, T2); g.fillStyle = '#2c3140'; g.fill(); spInk(g, 6);
+    spShine(g, 96, 118, 16, 7);
+  },
+  // Sea mine: black spiked ball in a white water ring (warning light drawn live)
+  mine(g) {
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 8; g.beginPath(); g.ellipse(128, 196, 86, 22, 0, 0, T2); g.stroke();
+    for (let k = 0; k < 10; k++) {
+      const a = k / 10 * T2 + .3, c = Math.cos(a), s = Math.sin(a);
+      g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.moveTo(128 + c * 50, 150 + s * 50); g.lineTo(128 + c * 82, 150 + s * 82); g.stroke();
+      g.strokeStyle = '#9aa0ae'; g.lineWidth = 8; g.beginPath(); g.moveTo(128 + c * 50, 150 + s * 50); g.lineTo(128 + c * 80, 150 + s * 80); g.stroke();
+    }
+    g.beginPath(); g.arc(128, 150, 60, 0, T2);
+    const gr = g.createRadialGradient(108, 126, 6, 128, 150, 62); gr.addColorStop(0, '#6a6a7a'); gr.addColorStop(1, '#16161e');
+    g.fillStyle = gr; g.fill(); spInk(g, 8);
+    g.fillStyle = '#ff3d3d'; g.fillRect(70, 146, 116, 10);
+    g.beginPath(); g.arc(128, 92, 14, 0, T2); g.fillStyle = '#3a3a44'; g.fill(); spInk(g, 5);
+    spShine(g, 104, 124, 16, 8);
+  },
+  // Fighter jet, from above, nose to the right (mirrored when it flies left)
+  jet(g) {
+    spPath(g, [[150, 116], [92, 30], [70, 36], [104, 116]]); g.fillStyle = '#6a22d9'; g.fill(); spInk(g, 6);
+    spPath(g, [[150, 140], [92, 226], [70, 220], [104, 140]]); g.fill(); spInk(g, 6);
+    spPath(g, [[52, 118], [26, 82], [14, 86], [30, 118]]); g.fill(); spInk(g, 5);
+    spPath(g, [[52, 138], [26, 174], [14, 170], [30, 138]]); g.fill(); spInk(g, 5);
+    spPath(g, [[244, 128], [196, 110], [40, 112], [22, 120], [22, 136], [40, 144], [196, 146]]);
+    g.fillStyle = spGrad(g, 110, 146, '#c58bff', '#7a2fe6'); g.fill(); spInk(g, 7);
+    g.fillStyle = '#ff3dbb'; g.fillRect(60, 124, 120, 8);
+    g.beginPath(); g.ellipse(186, 128, 26, 10, 0, 0, T2); g.fillStyle = spGrad(g, 118, 138, '#e6fbff', '#3fb4e6'); g.fill(); spInk(g, 5);
+    for (const d of [-1, 1]) { g.fillStyle = '#ff3dbb'; g.beginPath(); g.arc(96, 128 + d * 64, 6, 0, T2); g.fill(); }
+  },
+  // Mortar truck: white cab, royal blue body, big tube pointing up
+  mortar(g) {
+    g.save(); g.translate(150, 98); g.rotate(.32);
+    spRR(g, -18, -86, 36, 96, 8); g.fillStyle = spGrad(g, -86, 10, '#6a7186', '#2e3342'); g.fill(); spInk(g, 7);
+    g.beginPath(); g.ellipse(0, -86, 22, 9, 0, 0, T2); g.fillStyle = '#12141c'; g.fill(); spInk(g, 5);
+    g.restore();
+    for (const x of [44, 190]) { spRR(g, x - 2, 168, 26, 44, 8); g.fillStyle = '#20222c'; g.fill(); spInk(g, 5); }
+    spRR(g, 52, 104, 152, 98, 14); g.fillStyle = spGrad(g, 104, 202, '#4f86ff', '#1f4fc4'); g.fill(); spInk(g, 8);
+    spRR(g, 62, 86, 132, 42, 10); g.fillStyle = '#ffffff'; g.fill(); spInk(g, 6);
+    spRR(g, 76, 136, 104, 30, 6); g.fillStyle = spGrad(g, 136, 166, '#c8f6ff', '#3fb4e6'); g.fill(); spInk(g, 5);
+    for (const d of [-1, 1]) { g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(128 + d * 54, 184, 9, 0, T2); g.fill(); spInk(g, 4); }
+    g.fillStyle = '#ffffff'; g.fillRect(110, 176, 36, 6); g.fillRect(110, 188, 36, 6);
+  },
+  // Ram boat: yellow speedboat with black tiger stripes and a steel spike on the bow
+  ram(g) {
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    for (const d of [-1, 1]) { g.beginPath(); g.ellipse(128 + d * 70, 196, 30, 14, d * .5, 0, T2); g.fill(); }
+    spPath(g, [[112, 198], [144, 198], [128, 252]]); g.fillStyle = spGrad(g, 198, 252, '#f2f4f8', '#8a93a6'); g.fill(); spInk(g, 6);
+    spPath(g, [[64, 70], [192, 70], [206, 140], [128, 214], [50, 140]]);
+    g.fillStyle = spGrad(g, 70, 214, '#ffe14a', '#f0a800'); g.fill();
+    g.save(); g.clip(); g.fillStyle = '#1b1b1b';
+    for (let i = 0; i < 6; i++) { spPath(g, [[40 + i * 34, 60], [56 + i * 34, 60], [30 + i * 34, 230], [14 + i * 34, 230]]); g.fill(); }
+    g.restore();
+    spPath(g, [[64, 70], [192, 70], [206, 140], [128, 214], [50, 140]]); spInk(g, 8);
+    spPath(g, [[84, 84], [172, 84], [164, 116], [92, 116]]); g.fillStyle = '#26324f'; g.fill(); spInk(g, 5);
+    spShine(g, 104, 94, 14, 5);
+  },
+  // ---- pickups ----
+  fuel(g) { // jerry can
+    spRR(g, 66, 70, 124, 156, 22); g.fillStyle = spGrad(g, 70, 226, '#8cff4a', '#2fae16'); g.fill(); spInk(g, 9);
+    g.strokeStyle = 'rgba(0,60,0,.35)'; g.lineWidth = 9; g.beginPath(); g.moveTo(84, 104); g.lineTo(172, 200); g.moveTo(172, 104); g.lineTo(84, 200); g.stroke();
+    spRR(g, 82, 34, 58, 40, 12); g.fillStyle = '#20222c'; g.fill(); spInk(g, 6);
+    g.fillStyle = '#2fae16'; spRR(g, 96, 46, 30, 16, 6); g.fill();
+    spRR(g, 150, 40, 30, 34, 6); g.fillStyle = '#d8dde6'; g.fill(); spInk(g, 6);
+    g.beginPath(); g.moveTo(128, 112); g.bezierCurveTo(160, 152, 160, 190, 128, 190); g.bezierCurveTo(96, 190, 96, 152, 128, 112); g.closePath();
+    g.fillStyle = '#ffffff'; g.fill(); spInk(g, 6);
+    spShine(g, 92, 96, 14, 8);
+  },
+  ammo(g) { // open box with golden bullets
+    for (let i = 0; i < 5; i++) {
+      const x = 70 + i * 29;
+      spRR(g, x, 52, 24, 92, 9); g.fillStyle = spGrad(g, 52, 144, '#fff2a0', '#e5a400'); g.fill(); spInk(g, 5);
+      g.beginPath(); g.moveTo(x, 72); g.quadraticCurveTo(x + 12, 34, x + 24, 72); g.closePath(); g.fillStyle = '#d0702a'; g.fill(); spInk(g, 5);
+    }
+    spRR(g, 40, 120, 176, 100, 14); g.fillStyle = spGrad(g, 120, 220, '#7c8040', '#4a4c22'); g.fill(); spInk(g, 9);
+    g.fillStyle = '#ffd84a'; g.fillRect(56, 156, 144, 14);
+    g.fillStyle = INK; for (let i = 0; i < 4; i++) g.fillRect(72 + i * 34, 156, 14, 14);
+    spRR(g, 104, 188, 48, 16, 6); g.fillStyle = '#2b2d18'; g.fill();
+  },
+  patch(g) { // white shield, red cross, wrench
+    g.beginPath(); g.moveTo(128, 30); g.lineTo(212, 62); g.lineTo(206, 140); g.quadraticCurveTo(190, 200, 128, 232); g.quadraticCurveTo(66, 200, 50, 140); g.lineTo(44, 62); g.closePath();
+    g.fillStyle = spGrad(g, 30, 232, '#ffffff', '#c9d2e0'); g.fill(); spInk(g, 9);
+    g.fillStyle = '#ff2e3e'; g.fillRect(108, 70, 40, 120); g.fillRect(68, 110, 120, 40);
+    g.strokeStyle = INK; g.lineWidth = 5; g.strokeRect(108, 70, 40, 120); g.strokeRect(68, 110, 120, 40);
+    g.fillStyle = '#ff2e3e'; g.fillRect(110, 112, 36, 36);
+  },
+  scrap(g) { // one golden bullet
+    spRR(g, 96, 70, 64, 160, 18); g.fillStyle = spGrad(g, 70, 230, '#fff2a0', '#e5a400'); g.fill(); spInk(g, 10);
+    g.beginPath(); g.moveTo(96, 110); g.quadraticCurveTo(128, 10, 160, 110); g.closePath(); g.fillStyle = '#d0702a'; g.fill(); spInk(g, 10);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(96, 196, 64, 12);
+  },
+};
+// boosts: one shape + colour + symbol each (circle / triangle / hexagon / diamond)
+const BADGE = {
+  rapid: { c1: '#fff27a', c2: '#ffb000', shape: 'circle' },
+  spread: { c1: '#e2b8ff', c2: '#8a2be2', shape: 'tri' },
+  shield: { c1: '#c9fdff', c2: '#16b8e6', shape: 'hex' },
+  burn: { c1: '#ffc07a', c2: '#ff4d00', shape: 'diamond' },
+};
+function badgeShape(g, shape) {
+  g.beginPath();
+  if (shape === 'circle') g.arc(128, 128, 104, 0, T2);
+  else if (shape === 'tri') { g.moveTo(128, 18); g.lineTo(240, 220); g.lineTo(16, 220); g.closePath(); }
+  else if (shape === 'hex') for (let i = 0; i < 6; i++) { const a = i / 6 * T2 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); }
+  else { g.moveTo(128, 10); g.lineTo(246, 128); g.lineTo(128, 246); g.lineTo(10, 128); }
+  g.closePath();
+}
+function drawBadge(g, k) {
+  const b = BADGE[k];
+  badgeShape(g, b.shape); g.fillStyle = spGrad(g, 10, 246, b.c1, b.c2); g.fill(); spInk(g, 11);
+  g.save(); g.translate(128, 128); g.scale(.82, .82); g.translate(-128, -128); badgeShape(g, b.shape); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 6; g.lineJoin = 'round';
+  if (k === 'rapid') { // three bullets with speed lines
+    for (let i = 0; i < 3; i++) { const y = 94 + i * 34; spRR(g, 96, y - 11, 70, 22, 10); g.fill(); g.stroke(); }
+    g.lineWidth = 7; g.beginPath(); for (let i = 0; i < 3; i++) { g.moveTo(54, 94 + i * 34); g.lineTo(82, 94 + i * 34); } g.stroke();
+  } else if (k === 'spread') { // three arrows fanning up
+    for (const a of [-.55, 0, .55]) {
+      g.save(); g.translate(128, 196); g.rotate(a);
+      spPath(g, [[-9, 0], [9, 0], [9, -64], [24, -64], [0, -98], [-24, -64], [-9, -64]]); g.fill(); g.stroke();
+      g.restore();
+    }
+  } else if (k === 'shield') { // bubble dome over a little jet
+    spPath(g, [[128, 104], [150, 164], [128, 154], [106, 164]]); g.fill(); g.stroke();
+    g.beginPath(); g.arc(128, 150, 62, Math.PI * 1.05, Math.PI * 1.95); g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.stroke();
+    g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+  } else { // flame
+    g.beginPath(); g.moveTo(128, 46); g.bezierCurveTo(186, 110, 182, 196, 128, 204); g.bezierCurveTo(74, 196, 70, 120, 108, 90);
+    g.bezierCurveTo(108, 120, 118, 130, 126, 132); g.bezierCurveTo(118, 100, 124, 70, 128, 46); g.closePath();
+    g.fillStyle = '#fff6c4'; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(128, 170, 20, 26, 0, 0, T2); g.fillStyle = '#ffb000'; g.fill();
+  }
+  spShine(g, 92, 66, 18, 8);
+}
+function buildSpr(key) {
+  const c = document.createElement('canvas'); c.width = c.height = SP_N;
+  const g = c.getContext('2d');
+  if (BADGE[key]) drawBadge(g, key); else SP_DRAW[key](g);
+  const w = document.createElement('canvas'); w.width = w.height = SP_N;
+  const wg = w.getContext('2d'); wg.drawImage(c, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#fff'; wg.fillRect(0, 0, SP_N, SP_N);
+  return SPR[key] = { c, w, def: SPR_DEF[key] };
+}
+function spr(key) { return SPR[key] || buildSpr(key); }
+ART_FILES.forEach(key => { // generated art overrides the in-engine sprite once loaded
+  const im = new Image();
+  im.onload = () => { const s = spr(key), g = s.c.getContext('2d'); g.clearRect(0, 0, SP_N, SP_N); g.drawImage(im, 0, 0, SP_N, SP_N);
+    const wg = s.w.getContext('2d'); wg.globalCompositeOperation = 'source-over'; wg.clearRect(0, 0, SP_N, SP_N); wg.drawImage(s.c, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillRect(0, 0, SP_N, SP_N); delete SPR_URL[key]; };
+  im.src = 'river-run/' + key + '.webp';
+});
+function sprUrl(key) { return SPR_URL[key] || (SPR_URL[key] = spr(key).c.toDataURL()); }
+// draw sprite `key` with its anchor at (x, y); s = pixels per world unit; minPx keeps far things readable
+function drawSpr(key, x, y, s, o = {}) {
+  const sp = spr(key), d = sp.def;
+  let px = d.ww * s * (o.k || 1);
+  if (o.minPx && px < o.minPx) px = o.minPx;
+  const img = o.white ? sp.w : sp.c;
+  if (o.flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(img, -px / 2, -px * d.ay, px, px); ctx.restore(); }
+  else ctx.drawImage(img, x - px / 2, y - px * d.ay, px, px);
+  return px;
 }
 
 /* ---------------- Screen / projection ---------------- */
@@ -986,6 +1230,7 @@ function popup(x, y, z, txt, c = '#fff', size = 22) {
 }
 const elBanner = $('banner'), elFlash = $('flash'), elVig = $('vignette');
 function banner(html) { elBanner.innerHTML = html; elBanner.classList.remove('show'); void elBanner.offsetWidth; elBanner.classList.add('show'); }
+function flashTint(c) { elFlash.style.background = c; flash(.35); setTimeout(() => { elFlash.style.background = ''; }, 260); }
 function flash(op = .5) {
   if (!opts.flash || reducedMotion) op *= .25;
   elFlash.style.transition = 'none'; elFlash.style.opacity = op;
@@ -1095,7 +1340,7 @@ function crash(reason) {
   addShake(18); flash(.6);
   Snd.crash(); hap('fail');
   S.armor = 0;
-  banner(reason === 'fuel' ? 'OUT OF CHARGE!' : reason === 'dam' ? 'HIT THE DAM!' : 'JET DOWN!');
+  banner(reason === 'fuel' ? 'OUT OF FUEL!' : reason === 'dam' ? 'HIT THE DAM!' : 'JET DOWN!');
 }
 
 /* ---- enemy fire: bad aim on purpose ---- */
@@ -1215,16 +1460,23 @@ function activateBoost(k) {
   if (k === 'shield') p.shield = 1;
   if (k === 'burn') { p.burn = 4; p.inv = Math.max(p.inv, .2); }
   const nm = BOOST[k];
-  popup(p.x, PLANE_Y + 6, p.z + 30, nm.name + '!', nm.c, 24);
+  pickFx(k, nm.name + '!', nm.tip, nm.c);
+  flashTint(nm.c);
   ring(p.x, PLANE_Y, p.z + 6, nm.c, 18);
   Snd.boost(); hap('medium'); addShake(4);
 }
 const BOOST = {
-  rapid: { name: 'RAPID', ic: '»', c: '#ffd84a' },
-  spread: { name: 'SPREAD', ic: '⁂', c: '#c48cff' },
-  shield: { name: 'SHIELD', ic: '⬡', c: '#2ff3ff' },
-  burn: { name: 'AFTERBURN', ic: '➤', c: '#ff6a3d' },
+  rapid: { name: 'RAPID FIRE', c: '#ffd84a', dur: 6, tip: 'Fast shots, no ammo used' },
+  spread: { name: 'SPREAD SHOT', c: '#c48cff', dur: 10, tip: '3 shots at once' },
+  shield: { name: 'SHIELD', c: '#2ff3ff', dur: 0, tip: 'Blocks the next hit' },
+  burn: { name: 'AFTERBURNER', c: '#ff8a3d', dur: 4, tip: 'Top speed, bullet-proof' },
 };
+let pickFxT = 0;
+function pickFx(k, name, tip, c) { // big name card under the score when you grab something
+  const el = $('pickFx');
+  el.innerHTML = `<img src="${sprUrl(k)}" alt=""><div><b style="color:${c}">${name}</b><small>${tip}</small></div>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
 function collect(o) {
   const p = S.p, k = o.kind;
   o.alive = false;
@@ -1233,22 +1485,22 @@ function collect(o) {
     const was = S.ammo;
     S.ammo = Math.min(AMMO_MAX, S.ammo + add);
     S.ammoGain = .5;
-    if (k === 'ammo') { popup(p.x, PLANE_Y + 6, p.z + 30, S.ammo > was ? '+' + (S.ammo - was) + ' AMMO' : 'AMMO FULL', '#2ff3ff', 22); Snd.ammo(); hap('light'); ring(o.x, 6, o.z, '#2ff3ff', 12); }
+    if (k === 'ammo') { pickFx('ammo', S.ammo > was ? '+' + (S.ammo - was) + ' AMMO' : 'AMMO FULL', 'Bullets refilled', '#ffd84a'); Snd.ammo(); hap('light'); ring(o.x, 6, o.z, '#ffd84a', 12); }
     else { Snd.scrap(); hap('light', 80); }
     if (S.ammo > LOW_AMMO) S.lowShown = false;
     return;
   }
   if (k === 'patch') {
-    if (S.armor < ARMOR_MAX) { S.armor++; popup(p.x, PLANE_Y + 6, p.z + 30, '+1 ARMOR', '#3dffa0', 22); }
-    else { addScore(100); popup(p.x, PLANE_Y + 6, p.z + 30, '+100', '#3dffa0', 22); }
-    ring(o.x, 6, o.z, '#3dffa0', 14); Snd.pickup(); hap('success');
+    if (S.armor < ARMOR_MAX) { S.armor++; pickFx('patch', 'REPAIRED!', '+1 armor shield', '#ffffff'); }
+    else { addScore(100); popup(p.x, PLANE_Y + 6, p.z + 30, '+100', '#ffffff', 22); }
+    ring(o.x, 6, o.z, '#ffffff', 14); Snd.pickup(); hap('success');
     return;
   }
   // boosts: stored in one slot (auto-trigger in sectors 1-2)
   ring(o.x, 6, o.z, BOOST[k].c, 14); Snd.pickup(); hap('light');
   addScore(50);
-  if (D.n <= 2) activateBoost(k);
-  else { S.slot = k; popup(p.x, PLANE_Y + 6, p.z + 30, BOOST[k].name + ' READY: TAP IT', BOOST[k].c, 19); }
+  if (D.n <= 2 || opts.hands !== 'two') activateBoost(k);   // one-hand: boosts fire on pickup
+  else { S.slot = k; pickFx(k, BOOST[k].name + ' READY', 'Tap the button to use it', BOOST[k].c); }
 }
 
 /* ---- bosses ---- */
@@ -1465,7 +1717,7 @@ function update(dt) {
           if (S.stats.shots % 4 === 1) hap('light', 90);
         } else if (S.dryT <= 0) {
           Snd.dry(); hap('light'); S.dryT = .28; p.fireCd = .1;
-          if (!S.dryShown) { S.dryShown = true; popup(p.x, PLANE_Y + 8, p.z + 40, 'OUT OF AMMO · GRAB CRATES', '#ff4d6d', 19); }
+          if (!S.dryShown) { S.dryShown = true; popup(p.x, PLANE_Y + 8, p.z + 40, 'OUT OF AMMO · GRAB AMMO BOXES', '#ff4d6d', 19); }
         }
       }
     }
@@ -1523,7 +1775,7 @@ function update(dt) {
           S.refueling = true;
           S.refuelT -= dt;
           if (S.refuelT <= 0) { Snd.refuel(S.fuel); hap('light', 110); S.refuelT = .12; }
-          if (was < 1 && S.fuel >= 1) popup(p.x, PLANE_Y + 6, p.z + 30, 'FULL CHARGE!', '#3dffa0', 20);
+          if (was < 1 && S.fuel >= 1) popup(p.x, PLANE_Y + 6, p.z + 30, 'FUEL FULL!', '#8cff4a', 20);
         }
       } else if (o.t === 'pick') collect(o);
       else if (o.t === 'turret' || o.t === 'lobber') continue; // on the rim, above you
@@ -2060,105 +2312,65 @@ function drawObj(o, fade) {
   }
 }
 
-// Hover skiff: flat wedge hull on twin pontoons, sensor mast, orange hover glow
+// Enemies are sprites (see SPRITES). VS makes them read bigger than their hitbox; MINPX keeps far ones visible.
+const VS = 1.3, MINPX = 26;
+function shadowAt(x, z, hw) { const s = F / (z - camZ); ctx.fillStyle = 'rgba(0,20,40,.35)'; ctx.beginPath(); ctx.ellipse(sxOf(x, s), syOf(0, s), hw * s, hw * s * .28, 0, 0, TAU); ctx.fill(); }
+// Patrol boat
 function drawSkiff(o, s, hit) {
-  const z0 = o.z - o.len / 2, z1 = o.z + o.len / 2;
-  const s0 = F / (z0 - camZ), s1 = F / (z1 - camZ), sm = F / (o.z - camZ);
-  const x = o.x, hw = o.hw, by = Math.sin(o.phase * 3) * .35, y = 1.6 + by;
-  ctx.fillStyle = 'rgba(255,154,46,.25)';
-  ctx.beginPath(); ctx.ellipse(sxOf(x, sm), syOf(0, sm), hw * sm * 1.1, hw * sm * .3, 0, 0, TAU); ctx.fill();
-  // pontoons
-  ctx.fillStyle = hit ? '#fff' : '#1a0820';
-  for (const d of [-1, 1]) quad(sxOf(x + d * hw, s0), syOf(y, s0), sxOf(x + d * hw * .75, s0), syOf(y, s0), sxOf(x + d * hw * .8, s1), syOf(y, s1), sxOf(x + d * hw * .95, s1), syOf(y, s1));
-  // wedge deck pointing toward the camera
-  ctx.beginPath();
-  ctx.moveTo(sxOf(x, s0), syOf(y + .6, s0));
-  ctx.lineTo(sxOf(x + hw * .8, sm), syOf(y + .8, sm)); ctx.lineTo(sxOf(x + hw * .6, s1), syOf(y + .8, s1));
-  ctx.lineTo(sxOf(x - hw * .6, s1), syOf(y + .8, s1)); ctx.lineTo(sxOf(x - hw * .8, sm), syOf(y + .8, sm));
-  ctx.closePath();
-  ctx.fillStyle = hit ? '#fff' : '#2a0b2e'; ctx.fill();
-  ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = Math.max(1, s * .35); ctx.stroke();
-  // mast + sensor dome
-  const mx = sxOf(x, sm), my0 = syOf(y + .8, sm), my1 = syOf(y + 5.5, sm);
-  ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = Math.max(1, sm * .45);
-  ctx.beginPath(); ctx.moveTo(mx, my0); ctx.lineTo(mx, my1); ctx.stroke();
-  ctx.fillStyle = hit ? '#fff' : '#ffd84a'; circle(mx, my1, Math.max(1.5, sm * 1.1)); ctx.fill();
-  windGlow(o, mx, my1, sm);
+  const by = Math.sin(o.phase * 3) * .35, x = sxOf(o.x, s), y = syOf(1 + by, s);
+  const px = drawSpr('boat', x, y, s, { k: VS * o.hw / 4.2, white: hit, minPx: MINPX });
+  windGlow(o, x, y - px * .5, s);
 }
-
-// Hover drone: core eye with four rotor rings
+// Helicopter: rotor disc + blades drawn live over the sprite
 function drawDrone(o, s, hit) {
-  const y = PLANE_Y + Math.sin(o.phase * 2.2) * .8;
-  const x = sxOf(o.x, s), yy = syOf(y, s), u = s * 1.25;
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 3.2 * u, 1 * u, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#b6ff3d'; ctx.lineWidth = Math.max(1, u * .35);
-  ctx.beginPath(); ctx.moveTo(x - 3 * u, yy - .4 * u); ctx.lineTo(x + 3 * u, yy - .4 * u); ctx.stroke();
-  const spin = .55 + .45 * Math.abs(Math.sin(o.phase * 30));
-  for (const d of [-1, 1]) {
-    ctx.globalAlpha *= spin;
-    ctx.beginPath(); ctx.ellipse(x + d * 3 * u, yy - .7 * u, 1.9 * u, .55 * u, 0, 0, TAU); ctx.stroke();
-    ctx.globalAlpha /= spin;
-  }
-  ctx.fillStyle = hit ? '#fff' : '#10241a';
-  ctx.beginPath(); ctx.ellipse(x, yy, 1.9 * u, 1.5 * u, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = o.wind >= 0 ? '#ff3dbb' : '#2ff3ff';
-  circle(x, yy + .2 * u, .75 * u); ctx.fill();
-  windGlow(o, x, yy + .2 * u, u);
-}
-
-// Bank turret on the canyon rim, barrel tracks the jet
-function drawTurret(o, s, hit) {
-  const x = sxOf(o.x, s), y = syOf(WALL_H, s), u = s * 1.3;
-  ctx.fillStyle = hit ? '#fff' : '#2a1038';
-  ctx.beginPath(); ctx.ellipse(x, y, 2.6 * u, 2.2 * u, 0, Math.PI, TAU); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = o.guard ? '#2ff3ff' : '#ff9a2e'; ctx.lineWidth = Math.max(1.2, u * .35); ctx.stroke();
-  const a = o.aimAng || 0, bx = x + Math.sin(a) * 3.6 * u, byy = y - 1.2 * u + 1.6 * u;
-  ctx.lineWidth = Math.max(2, u * .8); ctx.strokeStyle = hit ? '#fff' : '#ffb35c';
-  ctx.beginPath(); ctx.moveTo(x, y - 1.2 * u); ctx.lineTo(bx, byy); ctx.stroke();
-  if (o.hp0 > 1 && o.hp < o.hp0) { ctx.strokeStyle = '#1a0630'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - u, y - 1.8 * u); ctx.lineTo(x + .3 * u, y - .6 * u); ctx.stroke(); }
-  windGlow(o, bx, byy, u * .7);
-  if (o.burst > 0) glow(bx, byy, 4 * u, '#ff3dbb', .5);
-}
-
-// Lobber: tracked crawler with a mortar tube
-function drawLobber(o, s, hit) {
-  const x = sxOf(o.x, s), y = syOf(WALL_H, s), u = s * 1.3;
-  ctx.fillStyle = '#120612';
-  ctx.fillRect(x - 3 * u, y - .9 * u, 6 * u, .9 * u);
-  ctx.fillStyle = hit ? '#fff' : '#3a1010';
-  ctx.fillRect(x - 2.4 * u, y - 2.6 * u, 4.8 * u, 1.8 * u);
-  ctx.strokeStyle = '#ff6a3d'; ctx.lineWidth = Math.max(1, u * .3); ctx.strokeRect(x - 2.4 * u, y - 2.6 * u, 4.8 * u, 1.8 * u);
-  ctx.lineWidth = Math.max(2, u * .9); ctx.strokeStyle = hit ? '#fff' : '#ff9a2e';
-  ctx.beginPath(); ctx.moveTo(x, y - 2.4 * u); ctx.lineTo(x + o.side * -1 * u, y - 5.4 * u); ctx.stroke();
-  windGlow(o, x - o.side * u, y - 5.4 * u, u * .7);
-}
-
-// Mine buoy: spiked sphere with a blinking light
-function drawMine(o, s, hit) {
-  const by = Math.sin(o.phase * 2.5) * .3;
-  const x = sxOf(o.x, s), y = syOf(1.6 + by, s), u = s * 1.2;
-  ctx.strokeStyle = '#ff3d6d'; ctx.lineWidth = Math.max(1, u * .3);
+  const yw = PLANE_Y + Math.sin(o.phase * 2.2) * .8;
+  shadowAt(o.x, o.z, 3);
+  const x = sxOf(o.x, s), y = syOf(yw, s);
+  const px = drawSpr('heli', x, y, s, { k: VS, white: hit, minPx: MINPX });
+  const ry = y - px * .25, rx = px * .62;
+  ctx.fillStyle = 'rgba(220,230,240,.28)'; ctx.beginPath(); ctx.ellipse(x, ry, rx, rx * .2, 0, 0, TAU); ctx.fill();
+  const a = o.phase * 26;
+  ctx.strokeStyle = 'rgba(27,16,48,.85)'; ctx.lineWidth = Math.max(1.5, px * .03);
   ctx.beginPath();
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ctx.moveTo(x + Math.cos(a) * 1.4 * u, y + Math.sin(a) * 1.4 * u); ctx.lineTo(x + Math.cos(a) * 2.3 * u, y + Math.sin(a) * 2.3 * u); }
+  for (const d of [0, Math.PI / 2]) { const c = Math.cos(a + d), sn = Math.sin(a + d); ctx.moveTo(x - c * rx, ry - sn * rx * .2); ctx.lineTo(x + c * rx, ry + sn * rx * .2); }
   ctx.stroke();
-  ctx.fillStyle = hit ? '#fff' : '#3a0010'; circle(x, y, 1.6 * u); ctx.fill(); ctx.stroke();
-  if (Math.sin(o.phase * 6) > 0) { ctx.fillStyle = '#ff3d6d'; circle(x, y - 1.6 * u, Math.max(1.5, .5 * u)); ctx.fill(); glow(x, y - 1.6 * u, 2 * u, '#ff3d6d', .4); }
+  windGlow(o, x, y + px * .07, s * 1.2);
 }
-
-// Skimmer: flat hex hovercraft with headlights
+// Shore gun on the cliff top: the barrel tracks the jet
+function drawTurret(o, s, hit) {
+  const x = sxOf(o.x, s), y = syOf(WALL_H, s);
+  const px = drawSpr('gun', x, y, s, { k: VS, white: hit, minPx: MINPX - 2 });
+  const a = o.aimAng || 0, my = y - px * .3, bx = x + Math.sin(a) * px * .42, byy = my + px * .26;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(4, px * .16); ctx.beginPath(); ctx.moveTo(x, my); ctx.lineTo(bx, byy); ctx.stroke();
+  ctx.strokeStyle = hit ? '#fff' : '#5c6476'; ctx.lineWidth = Math.max(2.5, px * .1); ctx.stroke();
+  ctx.lineCap = 'butt';
+  if (o.guard) { ctx.strokeStyle = '#2ff3ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - px * .25, px * .55, px * .4, 0, 0, TAU); ctx.stroke(); }
+  if (o.hp0 > 1 && o.hp < o.hp0) { ctx.fillStyle = '#ff9a2e'; circle(x + px * .18, y - px * .35, Math.max(2, px * .06)); ctx.fill(); burst(o.x, WALL_H + 3, o.z, Math.random() < .1 ? 1 : 0, ['#555'], 6, .6, 1); }
+  windGlow(o, bx, byy, s * .9);
+  if (o.burst > 0) glow(bx, byy, px * .3, '#ff3dbb', .5);
+}
+// Mortar truck on the cliff top, tube leaning over the river
+function drawLobber(o, s, hit) {
+  const x = sxOf(o.x, s), y = syOf(WALL_H, s);
+  const flip = o.side > 0;
+  const px = drawSpr('mortar', x, y, s, { k: VS, white: hit, minPx: MINPX - 2, flip });
+  windGlow(o, x + (flip ? -1 : 1) * px * .19, y - px * .74, s * .9);
+}
+// Sea mine with a blinking light
+function drawMine(o, s, hit) {
+  const by = Math.sin(o.phase * 2.5) * .3, x = sxOf(o.x, s), y = syOf(.6 + by, s);
+  const px = drawSpr('mine', x, y, s, { k: VS, white: hit, minPx: MINPX - 6 });
+  if (Math.sin(o.phase * 6) > 0) { const ly = y - px * .26; ctx.fillStyle = '#ff3d3d'; circle(x, ly, Math.max(2, px * .07)); ctx.fill(); glow(x, ly, px * .2, '#ff3d3d', .5); }
+}
+// Ram boat: headlights flash while it locks a lane
 function drawSkimmer(o, s, hit) {
-  const x = sxOf(o.x, s), y = syOf(2 + Math.sin(o.phase * 5) * .2, s), u = s * 1.2;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 3.6 * u, .8 * u, 0, 0, TAU); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(x - 3.4 * u, y); ctx.lineTo(x - 2.2 * u, y - 1.4 * u); ctx.lineTo(x + 2.2 * u, y - 1.4 * u); ctx.lineTo(x + 3.4 * u, y); ctx.lineTo(x + 2.2 * u, y + .9 * u); ctx.lineTo(x - 2.2 * u, y + .9 * u); ctx.closePath();
-  ctx.fillStyle = hit ? '#fff' : '#2a2008'; ctx.fill();
-  ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = Math.max(1, u * .3); ctx.stroke();
+  const x = sxOf(o.x, s), y = syOf(.8 + Math.sin(o.phase * 5) * .2, s);
+  const px = drawSpr('ram', x, y, s, { k: VS, white: hit, minPx: MINPX });
   const on = o.state === 'dash' || (o.state === 'lock' && Math.sin(S.t * 20) > 0);
-  for (const d of [-1, 1]) { ctx.fillStyle = on ? '#fff' : '#ffd84a'; circle(x + d * 1.5 * u, y - .2 * u, Math.max(1.2, .45 * u)); ctx.fill(); if (on) glow(x + d * 1.5 * u, y - .2 * u, 2.2 * u, '#ffd84a', .5); }
+  if (on) for (const d of [-1, 1]) { const hx = x + d * px * .2, hy = y - px * .2; ctx.fillStyle = '#fff'; circle(hx, hy, Math.max(2, px * .06)); ctx.fill(); glow(hx, hy, px * .25, '#ffd84a', .55); }
 }
-
-// Dart: delta arrowhead that crosses the river (no insignia)
+// Fighter jet: crosses the river after a red lane warning
 function drawDart(o, s) {
   const rj = river(o.z), dirJ = Math.sign(o.vx) || 1;
   const entered = dirJ > 0 ? o.x > rj.cx - rj.w : o.x < rj.cx + rj.w;
@@ -2180,21 +2392,13 @@ function drawDart(o, s) {
     }
     ctx.globalAlpha = a;
   }
-  const x = sxOf(o.x, s), y = syOf(PLANE_Y + 1, s), u = s * 1.6, d = dirJ;
-  ctx.fillStyle = 'rgba(0,0,0,.3)';
-  ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 4 * u, .9 * u, 0, 0, TAU); ctx.fill();
+  shadowAt(o.x, o.z, 4);
+  const x = sxOf(o.x, s), y = syOf(PLANE_Y + 1, s), d = dirJ;
   ctx.globalCompositeOperation = 'lighter';
-  ctx.strokeStyle = 'rgba(255,61,187,.5)'; ctx.lineWidth = Math.max(1, u * .6);
-  ctx.beginPath(); ctx.moveTo(x - d * 2.5 * u, y); ctx.lineTo(x - d * 10 * u, y); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,170,80,.6)'; ctx.lineWidth = Math.max(2, s * 1.2);
+  ctx.beginPath(); ctx.moveTo(x - d * 6 * s, y); ctx.lineTo(x - d * 16 * s, y); ctx.stroke();
   ctx.globalCompositeOperation = 'source-over';
-  ctx.save(); ctx.translate(x, y); ctx.scale(d * u, u * .75);
-  ctx.beginPath();
-  ctx.moveTo(4.4, 0); ctx.lineTo(-3, -3.4); ctx.lineTo(-1.6, 0); ctx.lineTo(-3, 3.4); ctx.closePath();
-  ctx.fillStyle = o.flash > 0 ? '#fff' : '#2a0838'; ctx.fill();
-  ctx.lineWidth = Math.max(.25, 1.4 / u); ctx.strokeStyle = '#ff3dbb'; ctx.stroke();
-  ctx.fillStyle = '#c48cff';
-  ctx.beginPath(); ctx.moveTo(2.6, 0); ctx.lineTo(.4, -.6); ctx.lineTo(.4, .6); ctx.closePath(); ctx.fill();
-  ctx.restore();
+  drawSpr('jet', x, y, s, { k: VS, white: o.flash > 0, minPx: MINPX + 6, flip: d < 0 });
 }
 
 // Carrier: hex hull with two drone bays and a core lens. Used by the mini-boss too.
@@ -2268,15 +2472,15 @@ function drawWarden(o, s) {
   windGlow(o, x + (o.fanDx || 0) * u, yy + 3 * u, u * 1.4);
 }
 
-// Charge Buoy: a glowing landing strip with chevrons and a bolt pylon. Fly over it to recharge.
+// Fuel strip: a glowing strip on the water with chevrons and a jerry-can pylon. Fly over it to refuel.
 function drawBuoy(o, s) {
   const z0 = o.z - o.len / 2, z1 = o.z + o.len / 2;
   if (z0 - camZ < 8) return;
   const s0 = F / (z0 - camZ), s1 = F / (z1 - camZ);
   const x = o.x, hw = o.hw, y = .25, used = o.used && S.fuel >= 1;
-  ctx.fillStyle = used ? 'rgba(61,255,160,.08)' : 'rgba(61,255,160,.2)';
+  ctx.fillStyle = used ? 'rgba(110,255,80,.1)' : 'rgba(110,255,80,.28)';
   quad(sxOf(x - hw, s0), syOf(y, s0), sxOf(x + hw, s0), syOf(y, s0), sxOf(x + hw, s1), syOf(y, s1), sxOf(x - hw, s1), syOf(y, s1));
-  ctx.strokeStyle = '#3dffa0'; ctx.lineWidth = Math.max(1, s * .35);
+  ctx.strokeStyle = '#8cff4a'; ctx.lineWidth = Math.max(1.5, s * .45);
   ctx.beginPath(); ctx.moveTo(sxOf(x - hw, s0), syOf(y, s0)); ctx.lineTo(sxOf(x - hw, s1), syOf(y, s1)); ctx.moveTo(sxOf(x + hw, s0), syOf(y, s0)); ctx.lineTo(sxOf(x + hw, s1), syOf(y, s1)); ctx.stroke();
   const ph = (S.t * 1.5) % 1;
   for (let k = 0; k < 4; k++) {
@@ -2286,56 +2490,35 @@ function drawBuoy(o, s) {
     ctx.beginPath(); ctx.moveTo(sxOf(x - hw * .7, sa), syOf(y, sa)); ctx.lineTo(sxOf(x, sb), syOf(y, sb)); ctx.lineTo(sxOf(x + hw * .7, sa), syOf(y, sa)); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  // bolt pylon at the near end
-  const ps = s0, px = sxOf(x + hw + 1, ps), top = syOf(10, ps), base = syOf(0, ps);
-  ctx.strokeStyle = '#3dffa0'; ctx.lineWidth = Math.max(1, ps * .5);
+  // jerry-can sign on a pole at the near end
+  const ps = s0, px = sxOf(x + hw + 1.5, ps), top = syOf(9, ps), base = syOf(0, ps);
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, ps * .7);
   ctx.beginPath(); ctx.moveTo(px, base); ctx.lineTo(px, top); ctx.stroke();
-  const r = Math.max(4, ps * 2);
-  ctx.fillStyle = '#062b1d'; circle(px, top, r); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#3dffa0';
-  ctx.beginPath(); ctx.moveTo(px + r * .15, top - r * .7); ctx.lineTo(px - r * .45, top + r * .1); ctx.lineTo(px - r * .02, top + r * .1); ctx.lineTo(px - r * .15, top + r * .7); ctx.lineTo(px + r * .45, top - r * .1); ctx.lineTo(px + r * .02, top - r * .1); ctx.closePath(); ctx.fill();
-  if (!used) glow(px, top, r * 2, '#3dffa0', .3);
-  if (ps > .8) {
-    ctx.font = `${Math.round(clamp(ps * 2.6, 8, 22))}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillStyle = '#3dffa0'; ctx.fillText('CHARGE', sxOf(x, ps), syOf(4, ps));
-  }
+  if (!used) glow(px, top, Math.max(8, ps * 5), '#8cff4a', .3);
+  drawSpr('fuel', px, top, ps, { k: 1.1, minPx: 22 });
+  if (ps > .5) label('FUEL', sxOf(x, ps), syOf(2.5, ps), ps, '#8cff4a');
 }
-
-// Pickups: each has its own shape (crate, cross, diamond, chevrons, hexagon, fan, flame)
+// floating word under a pickup so it reads at a glance
+function label(txt, x, y, s, c) {
+  const fs = Math.round(clamp(s * 2.4, 10, 24));
+  ctx.font = `${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.lineWidth = Math.max(3, fs * .22); ctx.strokeStyle = INK; ctx.strokeText(txt, x, y);
+  ctx.fillStyle = c; ctx.fillText(txt, x, y);
+}
+const PICK_LABEL = { ammo: ['AMMO', '#ffd84a'], patch: ['REPAIR', '#ffffff'] };
+// Pickups: ammo box (gold bullets), repair shield, single bullet scrap, boost badges (each its own shape)
 function drawPick(o, s) {
   const k = o.kind;
-  const y = k === 'scrap' ? (o.y || 4) : 6 + Math.sin(o.phase * 3) * 1;
-  const x = sxOf(o.x, s), yy = syOf(y, s), u = Math.max(3, s * (k === 'scrap' ? 1.3 : 2.5));
-  const c = k === 'ammo' ? '#2ff3ff' : k === 'scrap' ? '#ffd84a' : k === 'patch' ? '#3dffa0' : BOOST[k].c;
-  if (k !== 'scrap') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, syOf(0, s), u * .9, u * .3, 0, 0, TAU); ctx.fill(); }
-  glow(x, yy, u * 1.7, c, .3);
-  ctx.lineWidth = Math.max(1.5, s * .45); ctx.strokeStyle = c; ctx.fillStyle = '#1a0630';
-  ctx.beginPath();
-  if (k === 'ammo') {
-    const w = u * .95;
-    ctx.rect(x - w, yy - w * .8, w * 2, w * 1.6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c;
-    for (let i = -1; i <= 1; i++) ctx.fillRect(x + i * w * .55 - w * .14, yy - w * .45, w * .28, w * .9);
-  } else if (k === 'scrap') {
-    ctx.moveTo(x, yy - u); ctx.lineTo(x + u * .7, yy); ctx.lineTo(x, yy + u); ctx.lineTo(x - u * .7, yy); ctx.closePath();
-    ctx.fillStyle = c; ctx.fill();
-  } else if (k === 'patch') {
-    const a = u * .35, b = u;
-    ctx.moveTo(x - a, yy - b); ctx.lineTo(x + a, yy - b); ctx.lineTo(x + a, yy - a); ctx.lineTo(x + b, yy - a); ctx.lineTo(x + b, yy + a); ctx.lineTo(x + a, yy + a);
-    ctx.lineTo(x + a, yy + b); ctx.lineTo(x - a, yy + b); ctx.lineTo(x - a, yy + a); ctx.lineTo(x - b, yy + a); ctx.lineTo(x - b, yy - a); ctx.lineTo(x - a, yy - a); ctx.closePath();
-    ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
-  } else {
-    // boosts: a diamond frame with a symbol inside
-    const sx = Math.abs(Math.cos(o.phase * 2.5)) * .5 + .5;
-    ctx.moveTo(x, yy - u * 1.15); ctx.lineTo(x + u * 1.15 * sx, yy); ctx.lineTo(x, yy + u * 1.15); ctx.lineTo(x - u * 1.15 * sx, yy); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c; ctx.strokeStyle = c; ctx.beginPath();
-    const v = u * .5;
-    if (k === 'rapid') { for (const o2 of [-.35, .25]) { ctx.moveTo(x - v, yy + o2 * u + v * .5); ctx.lineTo(x, yy + o2 * u - v * .4); ctx.lineTo(x + v, yy + o2 * u + v * .5); } ctx.stroke(); }
-    else if (k === 'spread') { for (const d of [-1, 0, 1]) { ctx.moveTo(x + d * v * .9 + v * .28, yy - d * 0 - v * .2 * (d ? 0 : 1)); ctx.arc(x + d * v * .9, yy - (d ? 0 : v * .35), v * .28, 0, TAU); } ctx.fill(); }
-    else if (k === 'shield') { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6; i ? ctx.lineTo(x + Math.cos(a) * v, yy + Math.sin(a) * v) : ctx.moveTo(x + Math.cos(a) * v, yy + Math.sin(a) * v); } ctx.closePath(); ctx.stroke(); }
-    else if (k === 'burn') { ctx.moveTo(x, yy - v * 1.1); ctx.lineTo(x + v * .8, yy + v * .7); ctx.lineTo(x, yy + v * .2); ctx.lineTo(x - v * .8, yy + v * .7); ctx.closePath(); ctx.fill(); }
-  }
+  const y = k === 'scrap' ? (o.y || 4) : 5 + Math.sin(o.phase * 3) * 1;
+  const x = sxOf(o.x, s), yy = syOf(y, s);
+  if (k !== 'scrap') { ctx.fillStyle = 'rgba(0,20,40,.35)'; ctx.beginPath(); ctx.ellipse(x, syOf(0, s), 3 * s, s, 0, 0, TAU); ctx.fill(); }
+  const c = k === 'ammo' || k === 'scrap' ? '#ffd84a' : k === 'patch' ? '#ff6d7a' : BOOST[k].c;
+  const pulse = 1 + .06 * Math.sin(o.phase * 6);
+  glow(x, yy, Math.max(10, s * 4.5) * pulse, c, .3);
+  const px = drawSpr(k, x, yy, s, { k: (k === 'scrap' ? 1.2 : 1.15) * pulse, minPx: k === 'scrap' ? 10 : 22 });
+  if (k === 'scrap' || px < 24) return;
+  const lb = PICK_LABEL[k] || [BOOST[k].name, BOOST[k].c];
+  label(lb[0], x, yy + px * .52, s, lb[1]);
 }
 
 // Gate Dam: a neon sluice wall across the river. Shoot it down before you reach it.
@@ -2523,10 +2706,12 @@ const elFuel = $('fuel'), elFuelFill = $('fuelFill');
 const elAmmoBox = $('ammoBox'), elAmmoNum = $('ammoNum'), elRing = $('ammoRing'), elFire = $('fireBtn'), elFireAmmo = $('fireAmmo');
 const elBoost = $('boostBtn'), elProgFill = $('progFill'), elProgPlane = $('progPlane'), elProgMarks = $('progMarks');
 const elTut = $('tut'), elTutText = $('tutText'), elTutArrow = $('tutArrow');
-const elGhost = $('steerGhost'), elLive = $('steerLive');
+const elGhost = $('steerGhost'), elLive = $('steerLive'), elStatus = $('status');
 const RING_C = 2 * Math.PI * 54;
 elRing.style.strokeDasharray = RING_C.toFixed(1);
 let hud = {};
+$('fuelTitle').innerHTML = `<img src="${sprUrl('fuel')}" alt=""> FUEL`;
+$('ammoIc').innerHTML = `<img src="${sprUrl('scrap')}" alt="">`;
 function resetHud() { hud = {}; }
 function updateHud() {
   const p = S.p;
@@ -2564,16 +2749,19 @@ function updateHud() {
   if (S.slot !== hud.slot) {
     hud.slot = S.slot;
     elBoost.classList.toggle('show', !!S.slot);
-    if (S.slot) { $('boostIc').textContent = BOOST[S.slot].ic; $('boostTx').textContent = BOOST[S.slot].name; elBoost.style.background = `radial-gradient(circle at 40% 32%, #fff, ${BOOST[S.slot].c} 55%, #2a0838)`; }
+    if (S.slot) { $('boostIc').innerHTML = `<img src="${sprUrl(S.slot)}" alt="">`; $('boostTx').textContent = BOOST[S.slot].name; elBoost.style.background = `radial-gradient(circle at 40% 32%, #fff, ${BOOST[S.slot].c} 55%, #2a0838)`; }
   }
   // active boosts
   const st = [];
-  if (p.rapid > 0) st.push(['RAPID ' + Math.ceil(p.rapid), '#ffd84a']);
-  if (p.spread > 0) st.push(['SPREAD ' + Math.ceil(p.spread), '#c48cff']);
-  if (p.shield > 0) st.push(['SHIELD', '#2ff3ff']);
-  if (p.burn > 0) st.push(['AFTERBURN ' + Math.ceil(p.burn), '#ff6a3d']);
+  for (const k of ['rapid', 'spread', 'burn']) if (p[k] > 0) st.push([k, p[k] / BOOST[k].dur]);
+  if (p.shield > 0) st.push(['shield', 1]);
   const sk = st.map(a => a[0]).join('|');
-  if (sk !== hud.status) { hud.status = sk; $('status').innerHTML = st.map(a => `<span style="background:${a[1]};color:#1a0630">${a[0]}</span>`).join(' '); }
+  if (sk !== hud.status) {
+    hud.status = sk;
+    elStatus.innerHTML = st.map(a => `<span class="chip" style="--c:${BOOST[a[0]].c}"><img src="${sprUrl(a[0])}" alt=""><b>${a[0] === 'shield' ? 'SHIELD · 1 HIT' : BOOST[a[0]].name}</b><i><u></u></i></span>`).join('');
+    hud.bars = elStatus.querySelectorAll('u');
+  }
+  st.forEach((a, i) => { const w = (clamp(a[1], 0, 1) * 100).toFixed(0) + '%'; if (hud.bars[i] && hud.bars[i].style.width !== w) hud.bars[i].style.width = w; });
   // progress: start -> dam (or -> boss)
   const endZ = D.boss ? S.bossZ : S.endZ;
   const pr = clamp((p.z - S.z0) / (endZ - S.z0), 0, 1);
@@ -2628,25 +2816,28 @@ $('centerBtn').onclick = () => { if (Tilt.active) { Tilt.neutral = Tilt.smooth; 
 /* ================================================================
    ONE-TIME CALLOUTS
    ================================================================ */
-const CALLOUTS = {
-  skiff: ['HOVER SKIFF', 'Shoot it or fly around it'],
-  drone: ['HOVER DRONE', 'Pink glow = it is about to fire. Slide aside'],
-  turret: ['BANK TURRET', 'Fires 3-round bursts from the rim. 2 hits'],
-  mine: ['MINE BUOY', 'Shoot it from range. Mines chain-explode'],
-  dart: ['DART!', 'Crosses fast and drops mines. Red lane = its path'],
-  lobber: ['LOBBER', 'Lobs shells. Leave the red landing ring!'],
-  skimmer: ['SKIMMER', 'Locks a lane, then rams. Change lanes!'],
-  carrier: ['CARRIER', 'Fires orb fans. Fly through the gaps'],
-  buoy: ['⚡ CHARGE BUOY', 'Fly over it to recharge'],
-  ammo: ['AMMO CRATE', 'Fly through it: +30 rounds'],
-  patch: ['ARMOR PATCH', 'Fly through it: +1 armor pip'],
-  boost: ['BOOST', 'Fly through it to power up'],
-  dam: ['GATE DAM', 'Shoot it down before you reach it!'],
+const CALLOUTS = { // [name, what it does, sprite, enemy?]
+  skiff: ['PATROL BOAT', 'Shoot it or steer around it', 'boat', 1],
+  drone: ['HELICOPTER', 'Shoots back! Pink glow = slide aside', 'heli', 1],
+  turret: ['SHORE GUN', 'Fires bursts from the cliff top. 2 hits', 'gun', 1],
+  mine: ['SEA MINE', 'Don\'t touch it. Shoot it from range', 'mine', 1],
+  dart: ['FIGHTER JET', 'Crosses fast and drops mines. Red line = its path', 'jet', 1],
+  lobber: ['MORTAR TRUCK', 'Lobs shells. Leave the red ring!', 'mortar', 1],
+  skimmer: ['RAM BOAT', 'Locks your lane, then rams. Move!', 'ram', 1],
+  carrier: ['SKY CARRIER', 'Fires orb fans. Fly through the gaps', null, 1],
+  buoy: ['FUEL STRIP', 'Fly over the green strip to refuel', 'fuel', 0],
+  ammo: ['AMMO BOX', 'Fly through it: +30 bullets', 'ammo', 0],
+  patch: ['REPAIR KIT', 'Fly through it: +1 armor', 'patch', 0],
+  b_rapid: ['RAPID FIRE', 'Fly through it: 6 s of fast, free shots', 'rapid', 0],
+  b_spread: ['SPREAD SHOT', 'Fly through it: 3 shots at once for 10 s', 'spread', 0],
+  b_shield: ['SHIELD', 'Fly through it: blocks the next hit', 'shield', 0],
+  b_burn: ['AFTERBURNER', 'Fly through it: top speed, bullet-proof', 'burn', 0],
+  dam: ['GATE DAM', 'Shoot it down before you reach it!', null, 1],
 };
 const seen = store.get('nr_seen', {});
 let calloutT = 0;
 function calloutKey(o) {
-  if (o.t === 'pick') return o.kind === 'ammo' || o.kind === 'patch' ? o.kind : o.kind === 'scrap' ? null : 'boost';
+  if (o.t === 'pick') return o.kind === 'ammo' || o.kind === 'patch' ? o.kind : o.kind === 'scrap' ? null : 'b_' + o.kind;
   return CALLOUTS[o.t] ? o.t : null;
 }
 function checkCallouts(dt) {
@@ -2662,8 +2853,8 @@ function checkCallouts(dt) {
     if (o.t === 'dart' && Math.abs(sxOf(o.x, F / (o.z - camZ)) - W / 2) > W * .75) continue;
     seen[key] = 1; store.set('nr_seen', seen);
     const c = CALLOUTS[key], el = $('callout');
-    el.innerHTML = c[0] + '<small>' + c[1] + '</small>';
-    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    el.innerHTML = (c[2] ? `<img src="${sprUrl(c[2])}" alt="">` : '') + `<div><em>${c[3] ? 'NEW ENEMY' : 'NEW PICKUP'}</em>${c[0]}<small>${c[1]}</small></div>`;
+    el.className = c[3] ? 'foe' : ''; void el.offsetWidth; el.classList.add('show');
     o.tagT = 2.6;
     calloutT = HOSTILE[o.t] ? 2.6 : 1.2;   // enemies hold fire while a threat callout shows
     Snd.pickup();
@@ -2675,8 +2866,8 @@ function checkCallouts(dt) {
 const TUT = [
   { t: .4, until: 4.6, at: 'steer', html: 'LEFT THUMB: SLIDE TO STEER<small>Touch the left half of the screen and slide</small>' },
   { t: 4.6, until: 8.8, at: 'fire', html: 'RIGHT THUMB: HOLD FIRE<small>Each shot costs 1 round. The ring is your ammo</small>' },
-  { t: 8.8, until: 12.4, at: 'fuel', html: 'FLY OVER CHARGE BUOYS<small>They refill the ⚡ CHARGE bar at the top</small>' },
-  { t: 12.4, until: 16, at: 'ammo', html: 'GRAB CRATES FOR AMMO<small>Clean kills (no misses) drop ammo scrap</small>' },
+  { t: 8.8, until: 12.4, at: 'fuel', html: 'FLY OVER GREEN FUEL STRIPS<small>They refill the FUEL bar at the top</small>' },
+  { t: 12.4, until: 16, at: 'ammo', html: 'GRAB AMMO BOXES<small>Gold bullets = ammo. Clean kills drop bullets too</small>' },
 ];
 let tutStep = -1;
 function updateTutorial() {
@@ -2827,12 +3018,12 @@ function go() {
 function showDown() {
   mode = 'down';
   const cr = S.lastCrash;
-  $('downTitle').textContent = cr === 'fuel' ? 'OUT OF CHARGE!' : cr === 'dam' ? 'HIT THE DAM!' : 'JET DOWN!';
-  $('downTag').textContent = cr === 'fuel' ? 'Fly over Charge Buoys to recharge.' : cr === 'dam' ? 'Shoot the dam down before you reach it.' : 'Your armor is gone. Pink glow = incoming fire.';
+  $('downTitle').textContent = cr === 'fuel' ? 'OUT OF FUEL!' : cr === 'dam' ? 'HIT THE DAM!' : 'JET DOWN!';
+  $('downTag').textContent = cr === 'fuel' ? 'Fly over the green fuel strips to refuel.' : cr === 'dam' ? 'Shoot the dam down before you reach it.' : 'Your armor is gone. Pink glow = incoming fire.';
   const rb = $('reviveBtn');
   rb.style.display = S.revived ? 'none' : '';
   rb.disabled = false;
-  rb.innerHTML = D.n <= 3 ? 'FREE REVIVE<small>Full armor, 50% charge, +30 ammo</small>' : 'REVIVE HERE<small>Watch an ad: full armor, 50% charge, +30 ammo</small>';
+  rb.innerHTML = D.n <= 3 ? 'FREE REVIVE<small>Full armor, 50% fuel, +30 ammo</small>' : 'REVIVE HERE<small>Watch an ad: full armor, 50% fuel, +30 ammo</small>';
   $('ckBtn').textContent = S.checkZ > S.z0 ? 'RESTART FROM CHECKPOINT' : 'RESTART SECTOR';
   $('reviveOv').classList.add('show');
 }
@@ -2914,7 +3105,7 @@ function finishRun(won) {
     const add = (k, v) => { if (v > 0) { bonus.push([k, v]); S.score += v; } };
     add(`Accuracy ${Math.round(acc * 100)}%`, Math.round(acc * 500));
     add('No damage', S.stats.dmg === 0 && !S.crashed ? 500 : 0);
-    add('Charge thrifty', S.stats.minFuel >= .25 ? 200 : 0);
+    add('Fuel thrifty', S.stats.minFuel >= .25 ? 200 : 0);
     add(`Ammo left ×2`, S.ammo * 2);
   }
   const sc = Math.floor(S.score);
