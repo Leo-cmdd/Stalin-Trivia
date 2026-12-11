@@ -9,14 +9,10 @@
   :root { --bg: #0b0420; --muted: #c9b5ff; --gold: #ffd84a; --plum: #2a0e3f; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   html, body { height: 100%; background: var(--bg); color: #fff; font-family: Rubik, system-ui, sans-serif; overflow: hidden; touch-action: none; }
-  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
-  #top { display: flex; align-items: center; gap: 8px; position: relative; z-index: 3; }
-  #mid { flex: 1; text-align: center; }
-  #lvl { font: 400 22px 'Lilita One', Rubik, sans-serif; color: var(--gold); -webkit-text-stroke: 5px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 0 12px calc(env(safe-area-inset-bottom) + 12px); --accent: #ff3dbb; --accent-deep: #a3127a; }
+  #top { margin: 0 -12px; padding-bottom: 2px; }
   #lvl.bonus { color: #ff7ad0; }
-  #hud { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 2px; font: 400 18px 'Lilita One', sans-serif; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; }
-  #hud img { width: 22px; height: 22px; vertical-align: -5px; margin-right: 3px; object-fit: contain; }
-  #hud .pop { display: inline-block; animation: hpop .25s; } @keyframes hpop { 40% { transform: scale(1.35); } }
+  #hudL .pop { display: inline-block; animation: hpop .25s; } @keyframes hpop { 40% { transform: scale(1.35); } }
   #board { flex: 1; position: relative; margin-top: 8px; border-radius: 22px; overflow: hidden; border: 4px solid var(--plum); box-shadow: 0 0 0 3px #ffd84a, 0 6px 0 3px var(--plum); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   /* the ball rack: the loaded ball big, the next ones small */
@@ -26,44 +22,27 @@
   #rack .now b { position: absolute; right: -8px; top: -8px; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; background: #ff4a6a; border: 3px solid var(--plum); font: 400 15px/20px 'Lilita One', sans-serif; text-align: center; }
   #rack .nx { width: 30px; height: 30px; object-fit: contain; opacity: .95; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .7)); }
   #rack.load .now img { animation: load .3s cubic-bezier(.3, 1.6, .5, 1); } @keyframes load { from { transform: scale(.3) translateX(30px); } }
-  /* new-ball intro: shown once, the first tap dismisses it without firing */
-  #intro { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 4; background: rgba(26, 8, 48, .45); }
-  #intro.show { display: flex; }
-  #intro .box { text-align: center; animation: ipop .45s cubic-bezier(.3, 1.5, .5, 1); }
-  @keyframes ipop { from { transform: scale(.4); opacity: 0; } }
-  #intro .rib { display: inline-block; padding: 6px 22px 8px; border-radius: 12px; background: linear-gradient(180deg, #ff6fd0, #d61f95); border: 3px solid var(--plum); box-shadow: 0 4px 0 var(--plum); font: 400 22px 'Lilita One', sans-serif; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; transform: rotate(-3deg); }
-  #intro img { display: block; width: 150px; height: 150px; object-fit: contain; margin: 10px auto 4px; animation: ibob 1.4s ease-in-out infinite; filter: drop-shadow(0 8px 0 rgba(42, 14, 63, .5)); }
-  @keyframes ibob { 50% { transform: translateY(-10px) rotate(6deg); } }
-  #intro .nm { font: 400 34px 'Lilita One', sans-serif; color: var(--gold); -webkit-text-stroke: 7px var(--plum); paint-order: stroke fill; text-shadow: 0 4px 0 var(--plum); }
-  #intro .ds { margin-top: 4px; font: 400 19px 'Lilita One', sans-serif; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; }
-  #intro .tp { margin-top: 18px; font: 800 13px Rubik, sans-serif; color: #fff; opacity: .9; text-shadow: 0 2px 0 var(--plum); }
-  /* big centre callouts: FIESTA!, CLEAR! */
-  #call { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; z-index: 3; font: 400 54px 'Lilita One', sans-serif; color: var(--gold); -webkit-text-stroke: 9px var(--plum); paint-order: stroke fill; text-shadow: 0 6px 0 var(--plum); opacity: 0; }
-  #call.go { animation: call 1.3s cubic-bezier(.3, 1.4, .5, 1) forwards; }
-  @keyframes call { 0% { opacity: 0; transform: scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: scale(1.1) rotate(-3deg); } 30% { transform: scale(1) rotate(-3deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) rotate(-3deg) translateY(-20px); } }
   .flyc { position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 50; pointer-events: none; }
   /* the level goal and the star pace: what to do, and how many shots still earn three stars */
-  #goal { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; max-width: calc(100% - 16px); padding: 4px 12px 5px; border-radius: 14px; background: rgba(42, 14, 63, .8); border: 2px solid var(--gold); font: 400 15px/1.15 'Lilita One', sans-serif; white-space: nowrap; text-align: center; }
-  #goal .st { display: block; font-size: 13px; color: var(--gold); letter-spacing: .5px; }
+  #goal { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; max-width: calc(100% - 16px); }
   #goal.drop .st { animation: hpop .35s; }
   .overlay { display: none; } .overlay.show { display: flex; }
 </style>
 <link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="ui/game.css">
 <script src="progression.js"></script>
 <script>window.__naT0=performance.now();window.__naReport=function(o){var r=null;try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);r=NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();return r;};</script>
 </head>
 <body>
 <div id="app">
-  <div id="top">
-    <button class="ib" id="pauseBtn" aria-label="Pause"><span class="u-glyph-pause"></span></button>
-    <div id="mid"><div id="lvl">LEVEL 1</div><div id="hud"><span id="hudL"><img src="smash-fest/can.webp" alt=""><b id="left">0</b></span></div></div>
-    <button class="ib" id="resetBtn" aria-label="Restart level"><span class="u-glyph-restart"></span></button>
-  </div>
+  <header class="g-hud" id="top">
+    <div class="g-l"><button class="g-ib" id="pauseBtn" aria-label="Pause"><i class="g-pause"></i></button><button class="g-ib" id="sndBtn" aria-label="Sound"></button></div>
+    <div class="g-c"><div class="g-title" id="lvl">LEVEL 1</div><div class="g-chip ic" id="hudL"><img src="smash-fest/can.webp" alt=""><b id="left">0</b></div></div>
+    <div class="g-r"><button class="g-ib" id="resetBtn" aria-label="Restart level"><img class="ki" src="ui/kit/replay.webp" alt=""></button></div>
+  </header>
   <div id="board"><canvas id="cv"></canvas>
     <div id="rack"><div class="now"><img id="rackNow" src="smash-fest/ball-fiesta.webp" alt=""><b id="balls">0</b></div><span id="rackNext"></span></div>
-    <div id="intro"><div class="box"><div class="rib">NEW BALL!</div><img id="introImg" src="smash-fest/ball-fiesta.webp" alt=""><div class="nm" id="introName"></div><div class="ds" id="introDesc"></div><div class="tp">Tap to continue</div></div></div>
-    <div id="goal"><span id="goalT"></span><span class="st" id="goalS"></span></div>
-    <div id="call"></div>
+    <div id="goal" class="g-strip"><span id="goalT"></span><span class="st" id="goalS"></span></div>
   </div>
 </div>
 
@@ -316,7 +295,7 @@ const juice = { shake: 0, kick: 0, kickV: 0, freeze: 0, slow: 1, slowT: 0 };
 function shake(a) { juice.shake = Math.max(juice.shake, calmMotion() ? a * .3 : a); }
 function hitStop(s) { juice.freeze = Math.max(juice.freeze, s); }
 function slowMo(f, s) { juice.slow = f; juice.slowT = s; }
-function callout(t) { const c = $('call'); c.textContent = t; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
+function callout(t) { GUI.announce({ title: t, ms: 1100, now: true }); }
 const DEBRIS = { ice: 'shard-ice', wood: 'shard-wood', stone: 'puff2', can: 'twinkle' };
 function debris(p, mat, n, power, dir) {
   const img = DEBRIS[mat] || 'puff2';
@@ -745,10 +724,10 @@ function maybeIntro() {
   const seen = store.get('sf_seen', []), kinds = [...new Set(queue)], k = kinds.find(t => seen.indexOf(t) < 0);
   if (!k || LEVELS[level - 1].pinata) return;
   seen.push(k); store.set('sf_seen', seen); const d = BALLS[k];
-  $('introImg').src = 'smash-fest/' + d.img + '.webp'; $('introName').textContent = d.name; $('introDesc').textContent = d.desc; $('intro').classList.add('show'); introOpen = true;
+  introOpen = true; // the shared card: one at a time, the tap that closes it never fires
+  GUI.card({ ribbon: 'New ball!', img: 'smash-fest/' + d.img + '.webp', title: d.name, text: d.desc, cta: 'Got it!', onClose: () => { introOpen = false; last = performance.now(); } });
 }
-function closeIntro() { $('intro').classList.remove('show'); introOpen = false; }
-$('intro').addEventListener('pointerdown', e => { e.stopPropagation(); closeIntro(); });
+function closeIntro() { if (introOpen && GUI.card.close) GUI.card.close(); introOpen = false; }
 
 /* ---------- flow ---------- */
 function show(id) { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); if (id) $(id).classList.add('show'); }
@@ -792,6 +771,8 @@ window.__SF = {
 };
 </script>
 <script src="ui/ui.js"></script>
+<script src="ui/game.js"></script>
+<script>GUI.sound(document.getElementById('sndBtn'));</script>
 <script src="ui/tutorial.js"></script>
 <script>if (window.UI && UI.game) UI.game('#ff7ad0', '#b8287f');</script>
 <script src="lobby.js"></script>

@@ -76,7 +76,7 @@
       var ov = card.closest('.overlay'), res = card.querySelector('#resumeBtn');
       if (ov && /pause/i.test(ov.id) && res) { card.classList.add('u-pause'); res.classList.add('g-resume'); }
     });
-    document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
+    document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner, .g-hud, .g-strip').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
   /* secondary card actions become icon-only buttons (like the bottom nav); the label stays for screen readers */
   var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP|LEVELS/, 'tab-road'], [/OPTION/, 'gear']];
