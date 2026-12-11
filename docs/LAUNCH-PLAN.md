@@ -191,6 +191,14 @@ Owner: "not there yet on the physics"; "I wouldn't add so many ball types: one d
   shots used.
 
 ### W4-RR: Neon River (airplane) — readable enemies, clear boosters, one-hand option, river stages
+**Done (2026-12-11, `claude/w4-neon-river`):** enemies are now 7 distinct sprites (patrol boat, helicopter, shore gun, sea mine,
+fighter jet, mortar truck, ram boat) with a "NEW ENEMY" card the first time each appears; fuel (green jerry can + strip), ammo
+(gold bullets) and 4 boosters (yellow circle / purple triangle / cyan hexagon / orange diamond) each have a label, a first-time
+card, a pickup flash and a draining HUD chip. Default control is ONE HAND (drag anywhere + auto-fire); 2nd-finger, tilt and
+two-hands stay in Options and the pause card (comparison in `docs/NEON-RIVER-W4.md`). 30 levels = 6 stages (Red Canyon,
+Jungle Gorge, Ice Fjord, Desert Mesa, Neon Night = the old look, Volcano Core) with blue water, textured cliffs and a
+"Stage clear" card. **Needs the owner:** OpenAI image credits are empty (429), so all art is in-engine for now; drop-in
+slots and prompts are in `docs/art-log-W4-RR.md`. Screens: `docs/concepts/w4-RR-*.png`.
 Owner heard: enemies aren't recognisable, boosters still aren't clear, two-hand control isn't intuitive (one hand
 would be better) — but likes the current gameplay. Wants better options checked, and a new look.
 - **Enemies**: each type gets a distinct, readable silhouette and colour (e.g. patrol boat, helicopter, jet, shore

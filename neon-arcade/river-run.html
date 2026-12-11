@@ -104,7 +104,7 @@
   #status .chip b { font: 900 11px Rubik, sans-serif; letter-spacing: 1px; color: #fff; }
   #status .chip i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .15); }
   #status .chip u { display: block; height: 100%; width: 100%; background: var(--c); }
-  #pickFx { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; opacity: 0;
+  #pickFx { position: absolute; left: 50%; top: 37%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; opacity: 0;
     padding: 6px 14px 6px 8px; border-radius: 16px; background: rgba(20, 8, 48, .88); border: 2px solid rgba(255, 255, 255, .5); white-space: nowrap; }
   #pickFx img { width: 46px; height: 46px; }
   #pickFx b { display: block; font: 400 24px 'Lilita One', Rubik, sans-serif; line-height: 1; text-shadow: 0 2px 0 #1a0630; }
@@ -2658,7 +2658,7 @@ function drawCarrier(o, s, hit) {
   ctx.beginPath();
   ctx.moveTo(x - span * u, yy); ctx.lineTo(x - span * .7 * u, yy - 3.4 * u); ctx.lineTo(x + span * .7 * u, yy - 3.4 * u);
   ctx.lineTo(x + span * u, yy); ctx.lineTo(x + span * .7 * u, yy + 2.6 * u); ctx.lineTo(x - span * .7 * u, yy + 2.6 * u); ctx.closePath();
-  ctx.fillStyle = hit && !boss ? '#fff' : '#1c0a34'; ctx.fill();
+  ctx.fillStyle = hit && !boss ? '#fff' : ZC.neon ? '#1c0a34' : '#4a5266'; ctx.fill();
   ctx.strokeStyle = '#c48cff'; ctx.lineWidth = Math.max(1.5, u * .4); ctx.stroke();
   const parts = o.parts;
   for (const q of parts) {
@@ -3067,7 +3067,7 @@ const CALLOUTS = { // [name, what it does, sprite, enemy?]
   drone: ['HELICOPTER', 'Shoots back! Pink glow = slide aside', 'heli', 1],
   turret: ['SHORE GUN', 'Fires bursts from the cliff top. 2 hits', 'gun', 1],
   mine: ['SEA MINE', 'Don\'t touch it. Shoot it from range', 'mine', 1],
-  dart: ['FIGHTER JET', 'Crosses fast and drops mines. Red line = its path', 'jet', 1],
+  dart: ['FIGHTER JET', 'Fast, drops mines. Red line = its path', 'jet', 1],
   lobber: ['MORTAR TRUCK', 'Lobs shells. Leave the red ring!', 'mortar', 1],
   skimmer: ['RAM BOAT', 'Locks your lane, then rams. Move!', 'ram', 1],
   carrier: ['SKY CARRIER', 'Fires orb fans. Fly through the gaps', null, 1],

@@ -27,3 +27,17 @@ What I found:
 
 Reproduce: `node sim.js auto|burst|spray 3 8 13 18 23` (scratch script in the session; it sets `window.__rr.bot` and
 reads `S.stats`).
+
+## Readability and stages (what changed)
+
+- Enemies: one sprite and one main colour each, drawn ~1.3x their hitbox and never smaller than ~26 px on screen, white
+  flash on hit. Names now say what they are: Patrol Boat, Helicopter, Shore Gun, Sea Mine, Fighter Jet, Mortar Truck,
+  Ram Boat, Sky Carrier. First sighting: a red "NEW ENEMY" card with the sprite and what it does (enemies hold fire while it shows).
+- Pickups: FUEL is a green strip with a jerry-can sign and the word FUEL; AMMO is gold bullets (box, single bullets from clean
+  kills, and the HUD ammo icon). Repair kit = white shield with red cross. Boosters: Rapid Fire = yellow circle, Spread Shot =
+  purple triangle, Shield = cyan hexagon, Afterburner = orange diamond. Each floats with its name under it, gets a gold
+  "NEW PICKUP" card the first time, a big name flash + colour flash on pickup, and a HUD chip with a draining bar while active.
+- Stages: 6 stages x 5 levels (code still calls them zones/sectors). Each stage has its own sky, cliff strip, water colour, land
+  colour and props; level 5 of each stage ends with a STAGE CLEAR card naming the next stage. Neon Night (stage 5) keeps the
+  original synthwave look. Cliffs are 22 units high (was 16), so rim guns and mortars sit a bit higher; nothing else in the
+  rules changed.
