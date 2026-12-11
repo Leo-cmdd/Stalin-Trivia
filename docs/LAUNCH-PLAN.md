@@ -164,6 +164,10 @@ plays better. Five sessions run in parallel, one per game, each touching only it
 | W4-MB | Morro Boot Camp | `claude/w4-morro` | Sonnet | `morro-bootcamp.html`, `morro-assets/` |
 
 ### W4-DT: Disco Tower — fun, readable floors and full-screen rooms
+**Done (2026-12-11, `claude/w4-disco-tower`):** Rooms are full-bleed: the lobbies are extended locally to 1024x2560 with the original region pixel-identical, and the header and Leo bar float over the art. The whole DX list is in: bigger props, 44 px targets, sheen/wiggle/glow, ripples and a door-knock line, escalating tips with a free nudge, auto-help at 20 s and 40 s, gesture icons, a dim (not black) dark mode, a labelled bag with fly-in and tap-to-use, a hint from Leo on every floor, and a win payoff (dial bulbs, ding, doors, camera lean).
+Floors 1–20 reworked: new Copy the Tune (7) and Turn It Down (14); Lights Out uses a wall switch; Patience lights the dial bulbs; Change Please lost its extra hold step. Fresh-eyes notes are in `DISCO-TOWER-LEVELS.md`, and all 40 floors pass solve() fast and slow.
+**Needs the owner:** the OpenAI image API is out of credits (`credit_balance_exhausted`), so no new art was made (see `art-log-W4-DT.md`). Screenshots: `docs/concepts/w4-DT-*.png`.
+
 Owner: "100 floors is still super lame, the game levels, and so not intuitive."
 - Do the whole **DX** brief above (full-bleed room, easy to understand). It was never started.
 - Then make the floors *fun*, not just solvable: each floor needs one clear "aha" the room shows you, a satisfying
