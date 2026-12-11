@@ -452,7 +452,7 @@
     if (owned) return '<div class="sec-t u-txt u-h3">No more breaks</div><div class="noads u-card">' + body.replace('No breaks + a 5th chest slot', 'Thank you! Ads are removed') + '<span class="u-btn s off" style="pointer-events:none">Owned</span></div>';
     if (iap && iap.available) return '<div class="sec-t u-txt u-h3">No more breaks</div><button class="noads u-card press" data-iap="buy">' + body + '<span class="u-btn s" style="pointer-events:none">' + esc(iap.price || '') + '</span></button>' +
       '<button class="btn ghost press" data-iap="restore" style="margin-top:8px">Restore purchase</button>';
-    return '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1">' + body + '<span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    return '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press soon" data-soon="1"><i class="lockb">' + IMG('lock') + '</i>' + body + '<span class="u-cost off">$3.99</span></button>';
   }
   function iapTap(what) {
     var iap = window.NA_Iap; if (!iap) return;
@@ -495,7 +495,7 @@
     }).join('') + '</div>';
     h += noAdsCard();
     h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
-      return '<button class="item u-card press r-rare" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
+      return '<button class="item u-card press r-rare soon" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost off">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
     $('shopBody').innerHTML = h;
   }
@@ -514,7 +514,7 @@
     var h = '<div class="mestage">' + dressedLeo() + '<button class="u-btn s green press" id="dressBtn">Dress up</button></div><div class="prof u-card"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3 class="u-txt u-h2">Royal Guest</h3><p class="u-small">Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
       '<div class="rbar u-bar"><i style="width:' + Math.round(c.xpInLevel / c.xpToNext * 100) + '%"></i></div></div></div>';
     h += '<div class="sec-t u-txt u-h3">Stats</div><div class="stats"><div><b>' + fmt(totalRuns) + '</b><span>Runs</span></div><div><b>' + steps + '</b><span>Road steps</span></div><div><b>' + (st.best || 0) + '</b><span>Best streak</span></div></div>';
-    h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + (stat(g.id) || (unlocked(g.id) ? '—' : 'Crown ' + unlockAt(g.id))) + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + cardLine(g.id) + '</b></div>'; }).join('') + '</div>';
     // streak
     var n = st.n || 0, got = st.today ? ((n - 1) % 7) + 1 : n % 7, next = st.today ? -1 : n % 7;
     h += '<div class="sec-t u-txt u-h3" id="streakSec">Streak</div><div class="streak-card u-panel"><div class="streak-top"><span class="fl">' + (n ? I.flame : I.flameOff) + '</span><div style="flex:1"><b class="u-txt u-h3">' + n + ' day streak</b><p>' +
@@ -524,15 +524,15 @@
       return '<div class="wd' + (i < got ? ' got' : '') + (i === next ? ' next' : '') + '">D' + (i + 1) + ic + '<span>' + (r.coins || r.gems || TIER_NAME[r.chest]) + '</span></div>';
     }).join('') + '</div>';
     h += '<div style="display:flex;gap:10px;margin-top:12px">' + (st.repairable ? '<button class="btn ad press" id="repairBtn" style="flex:1">' + I.adPlay + ' Repair streak</button>' : '') +
-      '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze · 300</button></div>';
+      '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze ' + I.coin + '300</button></div>';
     h += '<div class="cal" id="calSec"><div class="calhead"><button class="nav u-btn purple s" id="prevM" aria-label="Previous month"><i class="chev l"></i></button><b class="u-txt u-h3" id="monthLbl"></b><button class="nav u-btn purple s" id="nextM" aria-label="Next month"><i class="chev"></i></button></div><div class="days" id="days"></div></div></div>';
     // settings
     var s = settings();
     function tog(k, ic, label, sub) { return '<button class="set" data-set="' + k + '"><span class="si">' + I[ic] + '</span><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="tog' + (s[k] ? ' on' : '') + '"></i></button>'; }
-    h += '<div class="sec-t u-txt u-h3" id="setSec">SETTINGS</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
+    h += '<div class="sec-t u-txt u-h3" id="setSec">Settings</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
       tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>' +
       (window.NA_Consent && NA_Consent.privacyOptionsRequired ? '<button class="btn ghost press" data-privacy="1" style="margin-top:8px">Privacy choices</button>' : '');
-    h += '<div class="sec-t u-txt u-h3">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
+    h += '<div class="sec-t u-txt u-h3">Developer</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
       '<button class="btn cyan press" data-dev="chest">Give Gold chest</button><button class="btn cyan press" data-dev="hour">Skip 1 hour</button>' +
       '<button class="btn red press" data-dev="reset" style="grid-column:1/-1">Reset all progress</button></div>';
     h += '<p class="foot-note">' + esc(APP) + ' · progress ' + (S.mock ? 'MOCK (progression.js missing)' : 'v' + (S.version || NA.version)) + '</p>';
@@ -563,17 +563,25 @@
   function showTab(tab, opts) {
     opts = opts || {};
     if (!RENDER[tab]) tab = 'play';
-    var changed = tab !== curTab; curTab = tab;
-    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === tab); });
+    var changed = tab !== curTab, ORD = ['shop', 'games', 'play', 'road', 'me'], dir = ORD.indexOf(tab) - ORD.indexOf(curTab); curTab = tab;
+    document.querySelectorAll('.view').forEach(function (v) { var on = v.dataset.view === tab; v.classList.toggle('on', on); v.classList.remove('from-l', 'from-r'); if (on && changed && dir) { void v.offsetWidth; v.classList.add(dir > 0 ? 'from-r' : 'from-l'); } });
     $('app').classList.toggle('home', tab === 'play'); setTimeout(placeLeo, 0); 
-    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+    document.querySelectorAll('.tab').forEach(function (b) { var on = b.dataset.tab === tab; b.classList.toggle('on', on); b.classList.toggle('pop', on && changed); });
+    try { sessionStorage.setItem('na_hub_tab', tab); } catch (e) {}
     RENDER[tab]();
     if (tab === 'road') scrollRoadToCurrent();
     else if (changed) { var v = document.querySelector('.view.on'); if (v) v.scrollTop = 0; }
     if (opts.scrollTo) { var el = $(opts.scrollTo); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); }, 30); }
     history.replaceState(null, '', tab === 'play' ? location.pathname + location.search : '#' + tab);
   }
-  function renderAll() { S = NA.getState(); applySettings(); if (!theatreBusy) { disp.coins = S.coins || 0; disp.gems = S.gems || 0; disp.xp = (S.crown && S.crown.xp) || 0; } paintTop(); RENDER[curTab](); updateDot(); }
+  function renderAll() {
+    S = NA.getState(); applySettings();
+    if (!theatreBusy) { // numbers roll to their new value instead of jumping
+      [['coins', S.coins || 0], ['gems', S.gems || 0], ['xp', (S.crown && S.crown.xp) || 0]].forEach(function (k) {
+        if (disp[k[0]] !== k[1]) { if (k[0] !== 'xp' && k[1] > disp[k[0]]) bump(k[0] === 'coins' ? 'coinPill' : 'gemPill'); countTo(k[0], k[1], 450); } });
+    }
+    paintTop(); RENDER[curTab](); updateDot();
+  }
 
   /* ---------------- launching a game ---------------- */
   function launch(id, href, fromEl) {
@@ -582,6 +590,7 @@
     hap('medium'); sfx.whoosh();
     var t = Date.now(), played = lsGet('na_hub_played', {}); played[id] = t;
     lsSet('na_hub_played', played); lsSet('na_hub_last', { id: id, t: t }); lsSet('arcade_last', g.file);
+    try { sessionStorage.setItem('na_hub_tab', curTab); } catch (e) {}
     var url = href || g.file;
     if (reduced() || !fromEl) { location.href = url; return; }
     var r = fromEl.getBoundingClientRect(), z = document.createElement('div');
@@ -651,11 +660,12 @@
       })(i);
     });
   }
+  var countTok = {};
   function countTo(key, to, ms) {
-    var from = disp[key], t0 = performance.now();
+    var from = disp[key], t0 = performance.now(), tok = countTok[key] = (countTok[key] || 0) + 1;
     return new Promise(function (res) {
-      if (reduced() || skipping || from === to) { disp[key] = to; paintTop(); return res(); }
-      (function f(now) { var u = Math.min(1, (now - t0) / ms); disp[key] = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 2))); paintTop();
+      if (reduced() || skipping || from === to || !ms) { disp[key] = to; paintTop(); return res(); }
+      (function f(now) { if (countTok[key] !== tok) return res(); var u = Math.min(1, (now - t0) / ms); disp[key] = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 2))); paintTop();
         if (u < 1 && !skipping) requestAnimationFrame(f); else { disp[key] = to; paintTop(); res(); } })(t0);
     });
   }
@@ -745,12 +755,12 @@
       if (!prev) for (var i = slots.length - 1; i >= 0 && hiddenSlots.length < T.chests; i--) if (slots[i]) hiddenSlots.push(i);
     }
     paintTop();
-    if (curTab !== 'play') showTab('play'); else renderHome();
+    RENDER[curTab]();
     renderQuests(T.quests);
     renderChests();
     var catcher = document.createElement('div'); catcher.style.cssText = 'position:fixed;inset:0;z-index:40';
     catcher.addEventListener('pointerdown', skipAll); document.body.appendChild(catcher);
-    var from = center($('leoBtn'));
+    var home = curTab === 'play', from = home ? center($('leoBtn')) : { x: innerWidth / 2, y: innerHeight * 0.5 };
     if (T.runs) { setPose(T.won ? 'happy' : 'sad', 2600); say(line(T.won ? 'win' : 'lose'), 3200); }
     return wait(380)
       .then(function () { return giveCurrency('coin', T.coins, from); })
@@ -767,7 +777,9 @@
       .then(function () {
         var land = hiddenSlots.slice(); hiddenSlots = [];
         if (!land.length) return;
-        renderChests();
+        renderChests(); renderChestRb();
+        if (!home) { toast(land.length > 1 ? land.length + ' new chests! Open them on Home.' : 'New chest! Open it on Home.', KIT + 'chest-silver.webp'); hap('medium'); sfx.thud(); return wait(600); }
+        bump('chestRb');
         land.forEach(function (i, k) {
           var el = document.querySelector('.slot[data-slot="' + i + '"]'); if (!el) return;
           el.classList.add('hidden-new');
@@ -1089,7 +1101,7 @@
     S = NA.getState();
     var hash = (location.hash || '').slice(1);
     if (hash === 'calendar') showTab('me', { scrollTo: 'calSec' });
-    else showTab(RENDER[hash] ? hash : (first ? 'play' : curTab));
+    else { var back = null; try { back = sessionStorage.getItem('na_hub_tab'); } catch (e) {} showTab(RENDER[hash] ? hash : first ? (RENDER[back] ? back : 'play') : curTab); }
     var T = collectPending();
     T.prevSlots = prevSlots;
     renderAll();

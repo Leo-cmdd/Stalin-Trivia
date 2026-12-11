@@ -475,24 +475,6 @@ img { -webkit-user-drag: none; }
 /* ---------- Games tab: a disco jukebox, one game in the window at a time ---------- */
 #v-games .vh, #v-games #dailyCard, #v-games #grid { display: none; }
 #v-games.on { display: flex !important; align-items: center; justify-content: center; overflow: hidden; }
-.juke { position: relative; height: calc(100% - 12px); max-width: calc(100% - 8px); aspect-ratio: 640 / 1080; margin: 0 auto; touch-action: pan-y; }
-.juke .jbox { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(26, 8, 48, .5)); }
-.juke .jwin { position: absolute; left: 22.2%; top: 31.5%; width: 55.6%; height: 30.5%; overflow: hidden; z-index: 1; background: #12062a; }
-.juke .jwin img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.juke .jwin.locked img:first-child { filter: grayscale(.6) brightness(.5); }
-.juke .jwin .jlock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.juke .jwin .jlock .ki { width: 56px; height: 56px; }
-.juke .jwin .jlock b { font-size: 22px; }
-.juke .jwin.in-l img { animation: jinL .32s var(--ease-pop); } .juke .jwin.in-r img { animation: jinR .32s var(--ease-pop); }
-@keyframes jinL { from { transform: translateX(-100%); } } @keyframes jinR { from { transform: translateX(100%); } }
-.juke .jtitle { position: absolute; z-index: 3; left: 18%; right: 18%; top: 63.5%; text-align: center; font-size: 22px; --stroke: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.juke .jarrow { position: absolute; z-index: 3; top: 41%; width: 48px; height: 48px; padding: 0; }
-.juke .jarrow.l { left: 4%; } .juke .jarrow.r { right: 4%; }
-.juke .jarrow .chev { margin: 0; }
-.juke .jarrow.l { transform: scaleX(-1); }
-.juke .jplay { position: absolute; z-index: 3; left: 24%; right: 24%; top: 71%; width: auto; min-height: 56px; font-size: 26px; }
-.juke .jdots { position: absolute; z-index: 3; left: 0; right: 0; top: 27.8%; display: flex; justify-content: center; gap: 6px; }
-.juke .jdots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .35); border: 2px solid var(--plum); } .juke .jdots i.on { background: var(--gold); }
 
 /* Leo performs ON the stage; the crowd watches from the front and bounces to the same beat */
 #v-play .stage { overflow: hidden; }
@@ -551,8 +533,6 @@ img { -webkit-user-drag: none; }
 
 /* ========== jukebox: big, fills the width ========== */
 #v-games.on { align-items: flex-start; overflow-y: auto; overflow-x: hidden; }
-.juke { height: auto; width: 100%; max-width: none; margin: 4px auto 0; }
-.juke .jarrow { width: 54px; height: 54px; } .juke .jplay { min-height: 62px; font-size: 30px; } .juke .jtitle { font-size: 26px; }
 
 /* ========== road: zones are big banners, the current step's Leo is bigger ========== */
 .zone-tile { height: 200px; margin: 30px 0 30px 0; padding: 0 16px 18px; border-radius: 24px; justify-content: flex-end; align-items: center; text-align: center; overflow: hidden;
@@ -579,14 +559,12 @@ img { -webkit-user-drag: none; }
 #v-play .leo-wrap { bottom: 23%; max-height: 50%; }
 #v-play .crowd { height: 30%; }
 #v-play .nextu { bottom: 30%; }
-.juke { width: min(100%, calc((100dvh - 160px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * .5926)); }
 .zone-tile { isolation: isolate; background: #2a0e55 !important; }
 .zone-tile img { z-index: 0; }
 .zone-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(26, 8, 56, .92) 0%, rgba(26, 8, 56, .2) 55%, rgba(26, 8, 56, 0)); }
 .zone-tile .zn, .zone-tile b { z-index: 2; }
 #app.home { background-position: center 0; background-size: auto 112%; }
 #v-play .leo-wrap { bottom: 15%; } #v-play .crowd { height: 24%; } #v-play .nextu { bottom: 26%; }
-.juke { width: min(100%, calc((100dvh - 190px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * .5926)); }
 #app.home { background-size: auto 100%; background-position: center top; }
 #v-play .leo-wrap { bottom: 22%; } #v-play .crowd { height: 19%; } #v-play .nextu { bottom: 30%; }
 #v-play .leo-wrap { bottom: 10%; } #v-play .nextu { bottom: 34%; }
@@ -598,23 +576,11 @@ img { -webkit-user-drag: none; }
 #v-play .rail .nextu .nlab { bottom: -10px; font-size: 12px; }
 #v-play .rail .nextu .ncr { width: 14px; height: 14px; }
 /* jukebox: as wide as the screen; its base runs on behind the menu bar */
-#app.juketab #v-games { bottom: calc(-74px - env(safe-area-inset-bottom, 0px)); }
-#app.juketab .u-nav { background: linear-gradient(0deg, rgba(26, 8, 56, .96), rgba(26, 8, 56, .6)); }
 #v-games.on { overflow: hidden; align-items: flex-start; }
-.juke { width: 100% !important; max-width: none; margin: 6px auto 0; }
 #v-games.on { padding: 0 !important; justify-content: center; }
-.juke { width: 114% !important; flex: none; margin: 8px 0 0; }
-.juke { width: 110% !important; margin: 8px 0 0 -5% !important; align-self: flex-start; }
 #v-games.on { justify-content: flex-start; }
-.juke .jarrow.l { left: 9%; } .juke .jarrow.r { right: 9%; }
 
 /* each game's own logo sits inside its picture in the jukebox window */
-.juke .jwin .jlogo { position: absolute; left: 5%; right: 5%; bottom: 4%; width: 90%; height: 30%; object-fit: contain; z-index: 2; filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); }
-.juke .jwin::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(0deg, rgba(18, 6, 42, .75), transparent); z-index: 1; }
-.juke .jwin .jlock { z-index: 3; justify-content: flex-start; padding-top: 14%; }
-.juke .jtitle { display: none; }
-.juke .jwin.in-l .jlogo, .juke .jwin.in-r .jlogo { animation: u-pop .4s .15s var(--ease-pop) both; }
-.juke .jwin.locked .jlogo { filter: drop-shadow(0 3px 0 rgba(26, 8, 48, .7)); }
 /* bigger Leo; his speech bubble comes from his head */
 #v-play .leo-wrap { width: min(66vw, 270px); max-height: 60%; bottom: 8%; }
 #v-play .bubble { top: auto; left: 50%; bottom: calc(8% + min(66vw, 270px) - 6px); transform: none; max-width: 46%; text-align: left; border-radius: 16px 16px 16px 4px; }
@@ -630,8 +596,6 @@ img { -webkit-user-drag: none; }
 #v-play .lw .wl { position: absolute; height: auto; }
 
 /* jukebox: as big as possible, but its PLAY button always stays above the menu bar (base still runs behind it) */
-.juke { width: min(110vw, calc((100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / .8 * .5926)) !important;
-  margin: 8px auto 0 !important; align-self: center !important; }
 
 /* ======================================================================================
    W5 hub pass (2026-12-11): top bar fits at 375, labelled nav, PLAY card names its game,
@@ -806,3 +770,22 @@ img { -webkit-user-drag: none; }
 .coach .cacts .u-btn { width: auto; min-height: 46px; padding: 6px 18px; font-size: 19px; }
 .coach .cacts .ghost { padding: 6px 10px; }
 @keyframes u-fadein { from { opacity: 0; } }
+
+/* ---- shop / me: one SOON style (lock badge top-right, grey price), nothing under the nav ---- */
+.u-cost.off { background: #5b4f72; box-shadow: inset 0 0 0 2px #a699be; color: #e6e0f0; }
+.soon { filter: saturate(.75); }
+.noads { position: relative; overflow: visible; }
+.noads .u-cost { position: static; flex: none; font-size: 16px; padding: 4px 10px; }
+.noads .lockb { position: absolute; z-index: 3; top: -8px; right: -6px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--plum); box-shadow: inset 0 0 0 2px #8e82a6; }
+.noads .lockb .ki { width: 20px; height: 20px; }
+.noads.soon > div { padding-right: 4px; }
+#v-shop.scroll, #v-me.scroll, #v-road.scroll { padding-bottom: calc(40px + var(--sab)); }
+.bests b { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+.bests b .ki.sm { width: 16px; height: 16px; }
+.bests b .st { display: inline-flex; align-items: center; gap: 1px; margin-left: 6px; }
+#freezeBtn .ki { width: 22px; height: 22px; margin: 0 2px 0 6px; }
+.gc.down, .rs .tile.down { transform: scale(.96) translateY(2px); transition: transform 80ms; }
+.gc { transition: transform 160ms var(--ease-pop); }
+.u-chip.bump { animation: chipGlow .5s ease-out; }
+@keyframes chipGlow { 30% { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .4), 0 0 0 3px var(--plum), 0 0 0 5px #fff08a, 0 0 0 7px var(--plum), 0 0 18px rgba(255, 216, 74, .9); } }
+.rb.bump .disc { animation: bump .3s ease-out; }
