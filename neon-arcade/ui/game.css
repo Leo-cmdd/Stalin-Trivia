@@ -10,7 +10,8 @@ html body .g-hud { position: relative; z-index: 20; display: grid; grid-template
   pointer-events: none; font-family: var(--font-display); color: #fff; }
 html body .g-hud.float { position: absolute; left: 0; right: 0; top: 0; }
 html body .g-hud.shade { background: linear-gradient(180deg, rgba(26, 8, 48, .72) 0%, rgba(26, 8, 48, .38) 70%, rgba(26, 8, 48, 0)); }
-.g-hud .g-l, .g-hud .g-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-l, .g-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+html body .overlay .card .xbtn { display: none; } /* the shared red X (ui.js) closes the card through it */
 .g-hud .g-l { justify-self: start; }
 .g-hud .g-r { justify-self: end; }
 .g-hud .g-c { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }

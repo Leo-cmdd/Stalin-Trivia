@@ -69,8 +69,8 @@
       var x = document.createElement('button'); x.type = 'button'; x.className = 'u-x'; x.setAttribute('aria-label', 'Close');
       x.addEventListener('click', function (e) {
         e.stopPropagation();
-        var resume = card.querySelector('#resumeBtn');
-        if (resume) resume.click(); else leave();
+        var resume = card.querySelector('#resumeBtn'), own = card.querySelector('.xbtn, [data-close]');
+        if (resume) resume.click(); else if (own) own.click(); else leave();
       });
       card.appendChild(x);
       var ov = card.closest('.overlay'), res = card.querySelector('#resumeBtn');
