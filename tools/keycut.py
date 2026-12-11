@@ -82,7 +82,13 @@ def main():
     # order row by row: shapes whose vertical centres are close count as one row
     cen = {c: ((boxes[c][0] + boxes[c][2]) / 2, (boxes[c][1] + boxes[c][3]) / 2) for c in big}
     rowh = max(boxes[c][3] - boxes[c][1] for c in big) * 0.5
-    order = sorted(big, key=lambda c: (round(cen[c][1] / max(rowh, 1)), cen[c][0]))
+    rows = []
+    for c in sorted(big, key=lambda c: cen[c][1]):
+        if rows and cen[c][1] - cen[rows[-1][0]][1] <= rowh:
+            rows[-1].append(c)
+        else:
+            rows.append([c])
+    order = [c for row in rows for c in sorted(row, key=lambda c: cen[c][0])]
     for c, out in zip(order, outs):
         part = a.copy()
         part[full != c, 3] = 0

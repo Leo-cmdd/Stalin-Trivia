@@ -700,7 +700,8 @@ function setZone(z) {
    Generated art can replace any of them: list the key in ART_FILES and put
    river-run/<key>.webp next to this page (same framing: 256x256, anchor below).
    ================================================================ */
-const ART_FILES = [];          // e.g. ['boat', 'heli'] once river-run/boat.webp etc. exist
+const ART_FILES = ['boat', 'heli', 'gun', 'mine', 'jet', 'mortar', 'ram', 'fuel', 'ammo', 'patch', 'scrap', 'rapid', 'spread', 'shield', 'burn',
+  'cliff-canyon', 'cliff-jungle', 'cliff-ice', 'cliff-desert', 'cliff-volcano']; // river-run/<key>.webp (see docs/art-log-W4-RR.md)
 const SP_N = 256, T2 = Math.PI * 2, INK = '#1b1030';
 // ww = world units across the sprite box, ay = where the object's anchor sits (0 top .. 1 bottom)
 const SPR_DEF = {
@@ -902,6 +903,10 @@ function buildSpr(key) {
 function spr(key) { return SPR[key] || buildSpr(key); }
 ART_FILES.forEach(key => { // generated art overrides the in-engine sprite once loaded
   const im = new Image();
+  if (key.startsWith('cliff-')) { // cliff strips paint over the in-engine texture (512x128)
+    im.onload = () => { const g = cliffTex(key.slice(6)).getContext('2d'); g.clearRect(0, 0, 512, 128); g.drawImage(im, 0, 0, 512, 128); };
+    im.src = 'river-run/' + key + '.webp'; return;
+  }
   im.onload = () => { const s = spr(key), g = s.c.getContext('2d'); g.clearRect(0, 0, SP_N, SP_N); g.drawImage(im, 0, 0, SP_N, SP_N);
     const wg = s.w.getContext('2d'); wg.globalCompositeOperation = 'source-over'; wg.clearRect(0, 0, SP_N, SP_N); wg.drawImage(s.c, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillRect(0, 0, SP_N, SP_N); delete SPR_URL[key]; };
   im.src = 'river-run/' + key + '.webp';
