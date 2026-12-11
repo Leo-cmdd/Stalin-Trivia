@@ -716,7 +716,7 @@ function fixAngle(ball) { // never let a ball travel almost horizontally forever
 function startBoss() {
   const L = S.level, d = LEVELS[L], w = d.cols * CELL - GAP, h = Math.round(w * (d.big ? .74 : .82));
   S.stage = 'boss';
-  S.boss = { d, x: (W - w) / 2, y: -h - 20, w, h, cx: (W - w) / 2, amp: (W - w) / 2 - 6, t: 0, hp: d.hp, max: d.hp, flash: 0, dead: false,
+  S.boss = { d, x: (W - w) / 2, y: -h - 20, w, h, cx: (W - w) / 2, amp: Math.max(0, (W - w) / 2 - 6 - w * .08), t: 0, hp: d.hp, max: d.hp, flash: 0, dead: false,
     shield: false, cyc: 4.5, warn: 0, spawnT: 5, stompT: 9, enraged: false, hitAt: 0,
     descent: 5 + L * .7, sway: 0.5 + L * 0.04, targetY: 70, look: 0 };
   S.freeze = 2.6; S.intro = { t: 0, name: d.name, big: !!d.big };
