@@ -409,7 +409,7 @@ const ballsFor = L => 3 + L;
 
 /* boss art: loaded if present, else drawn procedurally */
 const BOSS_IMG = {};
-const BOSS_ART = []; // add 'blob','bat','turtle','golem','king' here once brick-blitz/boss-<name>.webp exist (see docs/art-log-W4-BB.md)
+const BOSS_ART = ['blob', 'bat', 'turtle', 'golem', 'king']; // brick-blitz/boss-<name>.webp, made by brick-blitz/gen-art.sh
 for (const k of BOSS_ART) {
   const im = new Image(); im.onload = () => { BOSS_IMG[k] = im; }; im.src = 'brick-blitz/boss-' + k + '.webp';
 }
