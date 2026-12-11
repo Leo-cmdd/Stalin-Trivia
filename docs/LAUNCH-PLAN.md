@@ -211,6 +211,9 @@ Owner: "super, but missing a kind of a boss, then level completed stuff."
   select or "continue from level N". Generated art for 2–3 bosses, boss intro banner, hit flashes, defeat explosion.
 
 ### W4-MB: Morro Boot Camp — depth worth more, better feel
+Done: far targets now stay up longer (dwell x1/1.3/1.7/2.2 by row) and pay more (score x1/1.5/2/3 by row; a top-row
+bullseye is 500+), with a MID/FAR/TOP tag in the score pop. Added hit-stop, in-drill difficulty ramp (faster targets, denser
+spawns as the clock runs down), a per-drill accuracy bonus and a Far-hill hits stat. Art and weapons untouched. Screenshots: `docs/concepts/w4-MB-*.png`.
 Owner: "the ones at the far top should stay more time and be worth more points, for example, and any other
 improvements you can make."
 - Targets further away (top rows / higher tiers) stay up longer and score more (e.g. near 100, mid 200, far 300+),
