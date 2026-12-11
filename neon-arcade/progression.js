@@ -15,7 +15,7 @@
   var GAMES = {
     'slip-lines':     { name: 'Slip Lines', type: 'puzzle', unlock: 1, sps: 1e4,
                         zones: ['Tangle Town', 'Knot Alley', 'Loop Lagoon', 'Spiral Peak', 'Gordian Throne'], item: 'neon_shades' },
-    'brick-blitz':    { name: 'Brick Blitz', type: 'score', unlock: 2, base: 2000, sps: 400,
+    'brick-blitz':    { name: 'Brick Blitz', type: 'puzzle', unlock: 2, base: 2000, sps: 400,
                         zones: ['Sandbox', 'Building Site', 'Steel Yard', 'Skyscraper', 'Demolition Derby'], item: 'hard_hat' },
     'neon-river':     { name: 'Neon River', type: 'puzzle', unlock: 3, base: 3000, sps: 600,
                         zones: ['Canyon', 'Delta', 'Storm', 'Night', 'Volcano'], item: 'aviator_goggles' },

@@ -175,6 +175,10 @@ Owner: "100 floors is still super lame, the game levels, and so not intuitive."
 - Keep every floor passing `__PH_TEST.solve()` fast and slow. Fresh-eyes playtest note per floor in `docs/DISCO-TOWER-LEVELS.md`.
 
 ### W4-SF: Smash Fiesta — physics first, fewer balls
+**Done (2026-12-11, `claude/w4-smash-fiesta`):** three balls only (Fiesta Ball default, Cannonball, Snowball); beach/split/disco/firework/mini removed from play, levels and art.
+Physics: found cannon-es capping friction per step as an impulse (≈240× too sticky at 240 Hz, so stands soaked up hits); now Coulomb-bounded per contact, plus local wake (stacks sleep until touched), G 28, mass ratios, 0.5 s flight, ¾ camera so depth topples read.
+Levels 1–15 rebuilt for three balls (piñata on 5/10/15) with a goal line and star pace on the board; stars = shots vs par (par set from a bot run).
+Frames: `docs/concepts/w4-SF-frames-*.jpg` (before/after per ball); phone shots `w4-SF-1..5-*.png`. No image calls.
 Owner: "not there yet on the physics"; "I wouldn't add so many ball types: one default and two additional types."
 - Ball types: **default ball**, **cannonball** (heavy, punches through), **snowball** (shatters into chunks that keep
   knocking things over). Remove beach, split, disco, firework and mini from play, the level table and art loading
@@ -203,6 +207,8 @@ would be better) — but likes the current gameplay. Wants better options checke
   Keep the current design as one of the stages if it fits.
 
 ### W4-BB: Brick Blitz — levels, bosses, level complete
+**Done (2026-12-11):** 10 levels (12 to 30 waves, then a boss; levels 5 and 10 are MEGA bosses) with boss intro banner, health bar, shield cycles, minion spawns, stomps, hit flash and defeat explosion; LEVEL COMPLETE card (1–3 stars by time left, coins/XP via `NA.reportRun` with `level`), fail card, level select, saved progress ("CONTINUE · LEVEL N"). Boss art is NOT generated: the image API returned `credit_balance_exhausted`, so bosses are drawn procedurally for now; run `neon-arcade/brick-blitz/gen-art.sh` once credits exist and add the names to `BOSS_ART` (see `docs/art-log-W4-BB.md`). One-line shared change: `progression.js` brick-blitz `type` 'score' to 'puzzle' so per-level stars count. Screenshots: `docs/concepts/w4-BB-*.png`.
+
 Owner: "super, but missing a kind of a boss, then level completed stuff."
 - Keep the feel. Turn the endless run into **levels**: each level is a set number of rows/waves, then a **boss**
   (e.g. a big multi-hit brick creature with a health bar that moves, shields itself, or spawns bricks), then a
@@ -211,6 +217,9 @@ Owner: "super, but missing a kind of a boss, then level completed stuff."
   select or "continue from level N". Generated art for 2–3 bosses, boss intro banner, hit flashes, defeat explosion.
 
 ### W4-MB: Morro Boot Camp — depth worth more, better feel
+Done: far targets now stay up longer (dwell x1/1.3/1.7/2.2 by row) and pay more (score x1/1.5/2/3 by row; a top-row
+bullseye is 500+), with a MID/FAR/TOP tag in the score pop. Added hit-stop, in-drill difficulty ramp (faster targets, denser
+spawns as the clock runs down), a per-drill accuracy bonus and a Far-hill hits stat. Art and weapons untouched. Screenshots: `docs/concepts/w4-MB-*.png`.
 Owner: "the ones at the far top should stay more time and be worth more points, for example, and any other
 improvements you can make."
 - Targets further away (top rows / higher tiers) stay up longer and score more (e.g. near 100, mid 200, far 300+),
