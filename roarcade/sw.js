@@ -8,7 +8,7 @@
  * (?daily=, ?splash). Navigations fall back to the cached index.html when offline. Nothing cross-origin is cached.
  */
 'use strict';
-const VERSION = '1eb0aa358e83';
+const VERSION = '7b5ceb65e72d';
 const CACHE = 'roarcade-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'progression.js', 'pwa.js'];
 
