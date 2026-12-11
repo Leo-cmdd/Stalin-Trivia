@@ -42,6 +42,10 @@
   #call.go { animation: call 1.3s cubic-bezier(.3, 1.4, .5, 1) forwards; }
   @keyframes call { 0% { opacity: 0; transform: scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: scale(1.1) rotate(-3deg); } 30% { transform: scale(1) rotate(-3deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05) rotate(-3deg) translateY(-20px); } }
   .flyc { position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 50; pointer-events: none; }
+  /* the level goal and the star pace: what to do, and how many shots still earn three stars */
+  #goal { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; max-width: calc(100% - 16px); padding: 4px 12px 5px; border-radius: 14px; background: rgba(42, 14, 63, .8); border: 2px solid var(--gold); font: 400 15px/1.15 'Lilita One', sans-serif; white-space: nowrap; text-align: center; }
+  #goal .st { display: block; font-size: 13px; color: var(--gold); letter-spacing: .5px; }
+  #goal.drop .st { animation: hpop .35s; }
   .overlay { display: none; } .overlay.show { display: flex; }
 </style>
 <link rel="stylesheet" href="ui/ui.css">
@@ -58,6 +62,7 @@
   <div id="board"><canvas id="cv"></canvas>
     <div id="rack"><div class="now"><img id="rackNow" src="smash-fest/ball-fiesta.webp" alt=""><b id="balls">0</b></div><span id="rackNext"></span></div>
     <div id="intro"><div class="box"><div class="rib">NEW BALL!</div><img id="introImg" src="smash-fest/ball-fiesta.webp" alt=""><div class="nm" id="introName"></div><div class="ds" id="introDesc"></div><div class="tp">Tap to continue</div></div></div>
+    <div id="goal"><span id="goalT"></span><span class="st" id="goalS"></span></div>
     <div id="call"></div>
   </div>
 </div>
@@ -140,19 +145,19 @@ const PH = {
    ===================================================================================== */
 // goal: the line shown at the top of the board. par: shots for 3 stars (par + 1 gives 2 stars, any clear gives 1).
 const LEVELS = [
-  { goal: 'Knock the cans off', par: 1, q: 'ball*4', stand: 3, build: B => { B.row('can', 3, 0, .06); B.row('can', 2); B.row('can', 1); } },                                       // 1 can pyramid
-  { goal: 'Topple the tower', par: 1, q: 'ball*4', stand: 3, build: B => { B.put('crate', 0); B.put('ice', 0); B.put('crate', 0); B.put('can', 0); B.row('can', 2, 0, 1.2); } },    // 2 one tower: hit it high
-  { goal: 'Smash the ice wall', par: 1, q: 'cannon*3', stand: 3, build: B => { B.row('ice', 3); B.row('ice', 3); B.row('can', 3); B.row('can', 2); } },                               // 3 cannonball: the wall
+  { goal: 'Knock the cans off', par: 2, q: 'ball*5', stand: 3, build: B => { B.row('can', 3, 0, .06); B.row('can', 2); B.row('can', 1); } },                                       // 1 can pyramid
+  { goal: 'Topple the tower', par: 1, q: 'ball*4', stand: 3, build: B => { B.put('crate', 0); B.put('ice', 0); B.put('crate', 0); B.put('can', 0); B.put('can', 0); } },    // 2 one tower: hit it high
+  { goal: 'Smash the ice wall', par: 2, q: 'cannon*4', stand: 3, build: B => { B.row('ice', 3); B.row('ice', 3); B.row('can', 3); B.row('can', 2); } },                               // 3 cannonball: the wall
   { goal: 'Bring down the bridge', par: 2, q: 'ball,cannon,ball,cannon,ball', stand: 4.6, build: B => { [-1.6, 1.6].forEach(x => { B.put('crate', x); B.put('ice', x); }); B.put('can', 0); B.plank(0, 4.2); B.row('can', 3, 0, .3); B.put('can', 0); } }, // 4 bridge
   { pinata: 5, q: 'ball,cannon,ball,cannon,ball,cannon,ball,cannon' },                                                                                                                   // 5 piñata
-  { goal: 'Snowball the three towers', par: 2, q: 'snow*4', stand: 5.2, build: B => { [-1.9, 0, 1.9].forEach(x => { B.put('crate', x); B.put('can', x); B.put('can', x); }); } },   // 6 snowball: three towers
-  { goal: 'Break the stone fort', par: 2, q: 'cannon,cannon,ball,snow,cannon', stand: 4.4, build: B => { B.row('stone', 4, 0, .02); B.row('ice', 4, 0, .02); B.row('can', 4, 0, .02); B.row('can', 2, 0, .5); } }, // 7 stone fort
-  { goal: 'Start the dominoes', par: 2, q: 'ball,snow,cannon,ball,snow', stand: 5, depth: 4.6, build: B => { [-1.35, 1.35].forEach(x => B.dominoes(x, 5)); } },                      // 8 domino lanes
+  { goal: 'Snowball the three towers', par: 1, q: 'snow*4', stand: 5.2, build: B => { [-1.9, 0, 1.9].forEach(x => { B.put('crate', x); B.put('can', x); B.put('can', x); }); } },   // 6 snowball: three towers
+  { goal: 'Break the stone fort', par: 2, q: 'cannon,cannon,snow,ball,cannon,snow', stand: 4.4, build: B => { B.row('stone', 4, 0, .02); B.row('ice', 4, 0, .02); B.row('can', 4, 0, .02); B.row('can', 2, 0, .5); } }, // 7 stone fort
+  { goal: 'Start the dominoes', par: 2, q: 'ball,snow,cannon,ball,snow,ball', stand: 5, depth: 4.6, build: B => { [-1.35, 1.35].forEach(x => B.dominoes(x, 5)); } },                      // 8 domino lanes
   { goal: 'Fell the giant tower', par: 2, q: 'ball,cannon,snow,ball,cannon', stand: 3.2, build: B => { ['stone', 'crate', 'ice', 'crate', 'ice'].forEach(k => B.row(k, 2, 0, .03)); B.row('can', 2, 0, .06); B.put('can', 0); } }, // 9 tall tower
   { pinata: 6, q: 'snow,cannon,ball,snow,cannon,ball,snow,cannon,ball' },                                                                                                                // 10 piñata
-  { goal: 'Clear the can castle', par: 2, q: 'cannon,snow,ball,cannon,snow', stand: 4.8, build: B => { B.row('stone', 5, 0, .02); B.row('ice', 5, 0, .02); B.row('can', 5); B.row('can', 4); B.row('can', 3); } }, // 11 can castle
-  { goal: 'Topple the twin towers', par: 2, q: 'ball,cannon,snow,ball,cannon,snow', stand: 6.2, build: B => { [-1.7, 1.7].forEach(x => { for (let i = 0; i < 4; i++) B.put(i % 2 ? 'ice' : 'crate', x); }); B.plank(0, 4.4); B.row('can', 5, 0, .14); [-2.85, 2.85].forEach(x => { B.put('stone', x); B.put('can', x); }); } }, // 12 twin towers
-  { goal: 'Empty the can cellar', par: 3, q: 'cannon,snow,ball,cannon,snow,ball', stand: 5, build: B => { [-1.75, 0, 1.75].forEach(x => { B.put('stone', x); B.put('stone', x); }); [-.875, .875].forEach(x => { B.put('can', x); B.put('can', x); }); B.plank(0, 4.6); B.row('ice', 3, 0, .4); B.row('can', 3); } }, // 13 can cellar
+  { goal: 'Clear the can castle', par: 3, q: 'cannon,snow,ball,cannon,snow,ball,cannon', stand: 4.8, build: B => { B.row('stone', 5, 0, .02); B.row('ice', 5, 0, .02); B.row('can', 5); B.row('can', 4); B.row('can', 3); } }, // 11 can castle
+  { goal: 'Topple the twin towers', par: 3, q: 'ball,cannon,snow,ball,cannon,snow,ball', stand: 6.2, build: B => { [-1.7, 1.7].forEach(x => { for (let i = 0; i < 4; i++) B.put(i % 2 ? 'ice' : 'crate', x); }); B.plank(0, 4.4); B.row('can', 5, 0, .14); [-2.85, 2.85].forEach(x => { B.put('stone', x); B.put('can', x); }); } }, // 12 twin towers
+  { goal: 'Empty the can cellar', par: 3, q: 'cannon,snow,ball,cannon,snow,ball,cannon,snow', stand: 5, build: B => { [-1.75, 0, 1.75].forEach(x => { B.put('stone', x); B.put('stone', x); }); [-.875, .875].forEach(x => { B.put('can', x); B.put('can', x); }); B.plank(0, 4.6); B.row('ice', 3, 0, .4); B.row('can', 3); } }, // 13 can cellar
   { goal: 'Grand finale: clear it all', par: 3, q: 'cannon,snow,ball,cannon,snow,ball,cannon', stand: 7.2, build: B => { ['stone', 'stone', 'ice', 'can', 'can'].forEach(k => B.put(k, -2.8)); B.row('ice', 3); B.row('crate', 2); B.row('can', 2); B.row('can', 1); ['crate', 'ice', 'crate', 'can'].forEach(k => B.put(k, 2.8)); } }, // 14 grand finale
   { pinata: 7, q: 'cannon,snow,ball,cannon,snow,ball,cannon,snow,ball,cannon' }                                                                                                          // 15 grand piñata
 ];
@@ -325,7 +330,7 @@ function puffAt(p, s, n, img) { for (let i = 0; i < (n || 1); i++) spawn(img || 
 /* =====================================================================================
    Physics world
    ===================================================================================== */
-let world, items = [], balls = [], level = 1, queue = [], shotsMax = 0, score = 0, state = 'menu', endT = 0, standHalf = 2, simTime = 0, lastFire = -9, aiming = false, aimT = null, pin = null, coinsGot = 0, coinsFlying = 0, introOpen = false;
+let world, items = [], balls = [], level = 1, queue = [], shotsMax = 0, used = 0, PAR = 2, score = 0, state = 'menu', endT = 0, standHalf = 2, simTime = 0, lastFire = -9, aiming = false, aimT = null, pin = null, coinsGot = 0, coinsFlying = 0, introOpen = false;
 const MAT = {}, BMAT = {};
 const sceneItems = new THREE.Group(); scene.add(sceneItems);
 const TUNE = { k: 5e7, d: 3, it: 20, lin: .03, ang: .15, sleepV: .12, sleepT: .3 };
@@ -410,7 +415,7 @@ function build(n) {
   while (sceneItems.children.length) sceneItems.remove(sceneItems.children[0]);
   fx.forEach(f => { fxGroup.remove(f.s); f.s.material.dispose(); }); fx.length = 0; pendingFx.length = 0;
   NPREV.clear(); makeWorld();
-  const P = plan(n); queue = P.queue.slice(); shotsMax = queue.length; DEPTH = P.depth;
+  const P = plan(n); queue = P.queue.slice(); shotsMax = queue.length; DEPTH = P.depth; used = 0; PAR = P.par; $('goalT').textContent = P.pinata ? 'Smash the piñata!' : P.goal;
   if (P.pinata) { buildPinata(P.pinata); halfW = 3.3; lookY = CAM.ly + .3; }
   else {
     const w = P.stand + .6; standHalf = w / 2;
@@ -431,7 +436,13 @@ function rack() {
   $('rackNext').innerHTML = queue.slice(1, 4).map(k => '<img class="nx" src="smash-fest/' + BALLS[k].img + '.webp" alt="">').join('');
   const r = $('rack'); r.classList.remove('load'); void r.offsetWidth; r.classList.add('load');
 }
-function hud() { $('lvl').textContent = pin ? 'PIÑATA PARTY' : 'LEVEL ' + level; $('balls').textContent = queue.length; $('left').textContent = pin ? coinsGot : alive(); rack(); }
+const starsFor = u => u <= PAR ? 3 : u <= PAR + 1 ? 2 : 1;
+function pace() { // the stars a clear would still earn, and within how many shots
+  const s = starsFor(used + 1), lim = s === 3 ? PAR : s === 2 ? PAR + 1 : 0, g = $('goal');
+  $('goalS').textContent = pin ? 'Every hit drops coins' : '★'.repeat(s) + '☆'.repeat(3 - s) + (lim ? '  clear in ' + lim + (lim > 1 ? ' shots' : ' shot') : '');
+  g.classList.remove('drop'); void g.offsetWidth; g.classList.add('drop');
+}
+function hud() { pace(); $('lvl').textContent = pin ? 'PIÑATA PARTY' : 'LEVEL ' + level; $('balls').textContent = queue.length; $('left').textContent = pin ? coinsGot : alive(); rack(); }
 function bumpHud() { const e = $('left'); e.textContent = pin ? coinsGot : alive(); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
 /* =====================================================================================
@@ -490,7 +501,7 @@ function addBall(kind, def, P, v, extra) {
 }
 function fire(T) {
   if (state !== 'play' || !queue.length || !T || simTime - lastFire < .32) return false;
-  const kind = queue.shift(), def = BALLS[kind]; lastFire = simTime; hud();
+  const kind = queue.shift(), def = BALLS[kind]; lastFire = simTime; used++; hud();
   CAN_K.yawT = cannonYawFor(T); CAN_K.yaw = CAN_K.yawT;
   const { P, v, t } = launch(T, kind);
   const b = addBall(kind, def, P, v, { flight: t, target: T.clone() });
@@ -746,13 +757,13 @@ function menu() { const p = prog(); const lv = Math.min(NUM, p.level); $('playBt
 function win() {
   state = 'over'; const p = prog(); let stars, extra;
   if (pin) { stars = 3; score += coinsGot * 50; extra = { bonusCoins: coinsGot }; }
-  else { score += queue.length * 60; const r = queue.length / shotsMax; stars = r >= .4 ? 3 : r >= .2 ? 2 : 1; }
+  else { score += queue.length * 60; stars = starsFor(used); }
   p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, stars); if (level >= p.level) p.level = Math.min(NUM, level + 1); store.set('sf_prog', p);
   window.__naReport && window.__naReport({ game: 'smash-fest', score, stars, level, won: true, extra });
   $('winHd').textContent = pin ? 'FIESTA!' : 'SMASHED!';
   $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('stScore').textContent = score.toLocaleString();
   $('stLeft').textContent = pin ? coinsGot : queue.length; $('stLeftK').textContent = pin ? 'Coins' : 'Balls left';
-  $('winTag').textContent = pin ? 'Piñata party! Coins go to your purse.' : 'Level ' + level + ' cleared';
+  $('winTag').textContent = pin ? 'Piñata party! Coins go to your purse.' : 'Cleared in ' + used + (used > 1 ? ' shots' : ' shot') + (stars < 3 ? '. Three stars: ' + PAR + (PAR > 1 ? ' shots' : ' shot') : '!');
   $('nextBtn').style.display = level >= NUM ? 'none' : ''; NA_haptic('success'); show('winOv');
 }
 function lose() { state = 'over'; window.__naReport && window.__naReport({ game: 'smash-fest', score, stars: 0, level, won: false }); NA_haptic('fail'); Snd.fail(); $('moreBtn').disabled = false; show('failOv'); }
