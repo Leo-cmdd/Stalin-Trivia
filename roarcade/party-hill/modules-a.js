@@ -67,10 +67,12 @@
       nudge: () => bell,
       async solve() {
         taps = [];
+        // synthetic tap times based on the real clock, so the stale-tap reset never clears them on a long-lived page
+        const base = performance.now() + 100000;
         let t = 0; const times = [0]; gaps.forEach((g) => { t += g * beat; times.push(t); });
         for (let i = 0; i < n; i++) {
           if (!ctx.fast && i > 0) await ctx.wait((times[i] - times[i - 1]) - 480 - 160 > 0 ? (times[i] - times[i - 1]) - 640 : 0);
-          await ctx.ghostTap(bell, () => press(100000 + times[i]));
+          await ctx.ghostTap(bell, () => press(base + times[i]));
         }
       },
     };

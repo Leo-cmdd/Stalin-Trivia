@@ -13,9 +13,15 @@
   PH.IMG = IMG; PH.IK = IK;
   const ELEV = {
     lobby: { bg: 'party-hill/bg/lobby-elev.webp', ins: 'party-hill/elev/lobby-inside.webp', l: 'party-hill/elev/lobby-leaf-l.webp', r: 'party-hill/elev/lobby-leaf-r.webp', rect: [348, 530, 676, 1139] },
-    retro: { bg: 'party-hill/retro/lobby.webp', ins: 'party-hill/retro/inside.webp', l: 'party-hill/retro/leaf-l.webp', r: 'party-hill/retro/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
-    rink: { bg: 'party-hill/rink/lobby.webp', ins: 'party-hill/rink/inside.webp', l: 'party-hill/rink/leaf-l.webp', r: 'party-hill/rink/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
+    retro: { tall: 'party-hill/retro/lobby-tall.webp', bg: 'party-hill/retro/lobby.webp', ins: 'party-hill/retro/inside.webp', l: 'party-hill/retro/leaf-l.webp', r: 'party-hill/retro/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
+    rink: { tall: 'party-hill/rink/lobby-tall.webp', bg: 'party-hill/rink/lobby.webp', ins: 'party-hill/rink/inside.webp', l: 'party-hill/rink/leaf-l.webp', r: 'party-hill/rink/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
   };
+  /* Tall lobbies: the 1024x1536 art extended by TALL_TOP rows of ceiling and TALL_BOT rows of floor
+     (original region pixel-identical), so the room fills a phone screen behind the header and bottom bar. */
+  const TALL_TOP = 384, TALL_H = 2560;
+  /* The 8 floor-indicator bulbs on the dial above the doors (image px, same in every direction-B lobby). */
+  const BULBS = [[486, 493], [493, 473], [507, 457], [526, 449], [549, 449], [569, 458], [582, 473], [588, 493]];
+  PH.BULBS = BULBS;
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,6 +88,10 @@
         case 'pour': this.tone(300 + Math.random() * 200, 0.06, 'sine', 0.03); break;
         case 'whoosh': this.tone(180, 0.3, 'sawtooth', 0.04, 900); break;
         case 'click': this.tone(1200, 0.03, 'square', 0.05); break;
+        case 'ding': [1568, 1175].forEach((f, i) => this.tone(f, 0.7, 'sine', 0.12, null, i * 0.32)); break;
+        case 'clunk': this.tone(110, 0.16, 'square', 0.08, 60); this.tone(70, 0.22, 'sine', 0.12, 50, 0.02); break;
+        case 'tick': this.tone(1800, 0.025, 'square', 0.035); break;
+        case 'knock': [0, 0.13].forEach((d) => this.tone(160, 0.09, 'triangle', 0.14, 90, d)); break;
       }
     },
   };
@@ -119,7 +129,8 @@
   const Leo = {
     pose(p) { setLeoImg($('leoImg'), p); },
     say(text, ms, html) {
-      const b = $('bubble');
+      this.lastSay = performance.now();
+      const b = $('bubble'); b.classList.remove('offer');
       if (html) b.innerHTML = html; else b.textContent = text;
       b.classList.add('show');
       clearTimeout(this._t);
@@ -184,12 +195,17 @@
   function floorDef(n) { return floors().find((f) => f.n === n); }
 
   /* ---------------- layout ---------------- */
+  /* Full-bleed room: the stage (360x520 units) is fitted between the header and the bottom bar, which float
+     over the room art; the tall backdrop overflows the stage and covers the rest of the screen. */
   function layout() {
     const wrap = $('stageWrap'); if (!wrap) return;
-    const r = wrap.getBoundingClientRect();
-    scale = Math.min(r.width / VW, r.height / VH);
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const top = $('play').querySelector('.topbar').getBoundingClientRect().bottom;
+    const bot = Math.min(H, $('porch').getBoundingClientRect().top + 6);
+    const avail = Math.max(240, bot - top);
+    scale = Math.min(W / VW, avail / VH);
     const st = $('stage');
-    st.style.transform = `translate(${((r.width - VW * scale) / 2).toFixed(1)}px, ${((r.height - VH * scale) / 2).toFixed(1)}px) scale(${scale})`;
+    st.style.transform = `translate(${((W - VW * scale) / 2).toFixed(1)}px, ${(top + (avail - VH * scale) / 2).toFixed(1)}px) scale(${scale})`;
   }
   window.addEventListener('resize', layout);
 
@@ -233,6 +249,31 @@
       setTimeout(() => p.remove(), 2200);
     }
   }
+  function ripple(x, y) {
+    const r = document.createElement('i'); r.className = 'ripple';
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    $('fx').appendChild(r); setTimeout(() => r.remove(), 600);
+  }
+  /* every tap target is at least 44 CSS px: invisible padding around small art (.hit::before) */
+  function padHit(el) {
+    const need = 44 / (scale || 1), m = Math.min(el._w || need, el._h || need);
+    el.style.setProperty('--pad', Math.max(4, (need - m) / 2 + 2).toFixed(1) + 'px');
+  }
+  /* floor-indicator bulbs over the painted dial: they light up as the lift comes */
+  const bulbs = {
+    els: [],
+    build(on) {
+      this.els = [];
+      if (!on) return;
+      BULBS.forEach(([x, y]) => {
+        const [sx, sy] = IMG(x, y); const b = document.createElement('i');
+        b.className = 'dbulb'; b.style.left = sx + 'px'; b.style.top = sy + 'px';
+        $('backdrop').appendChild(b); this.els.push(b);
+      });
+    },
+    set(k) { this.els.forEach((b, i) => b.classList.toggle('on', i < k)); },
+    async sweep(ms) { for (let i = 1; i <= this.els.length; i++) { this.set(i); Snd.play('tick'); await sleep(ms || 70); } },
+  };
   function wiggle(el) { if (!el) return; el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); }
 
   /* ---------------- ghost hand (solve hint) ---------------- */
@@ -243,7 +284,7 @@
       g.style.opacity = 1;
       g.style.transform = `translate(${x}px, ${y}px)`;
     },
-    hide() { const g = $('ghost'); g.style.opacity = 0; },
+    hide() { const g = $('ghost'); g.style.opacity = 0; g.classList.remove('point'); },
   };
 
   /* ---------------- step context given to modules ---------------- */
@@ -269,7 +310,7 @@
       move(el, x, y) { el._x = x; el._y = y; el.style.left = (x - el._w / 2) + 'px'; el.style.top = (y - el._h / 2) + 'px'; },
       on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); disp.push(() => el.removeEventListener(ev, fn, opt)); },
       tap(el, fn) {
-        el.classList.add('hit');
+        el.classList.add('hit'); padHit(el);
         ctx.on(el, 'pointerdown', (e) => {
           if (S.busy || !alive) return;
           e.preventDefault(); e.stopPropagation();
@@ -278,7 +319,9 @@
       },
       drag(el, o) {
         o = o || {};
-        el.classList.add('hit', 'dragg');
+        el.classList.add('hit', 'dragg'); padHit(el);
+        // a one-time wiggle says "I move"
+        if (!o.quiet) ctx.after(1100 + Math.random() * 300, () => { if (!o.enabled || o.enabled()) { el.classList.remove('dragHint'); void el.offsetWidth; el.classList.add('dragHint'); } });
         let id = null, sx = 0, sy = 0, ox = 0, oy = 0;
         ctx.on(el, 'pointerdown', (e) => {
           if (S.busy || !alive || id !== null || (o.enabled && !o.enabled())) return;
@@ -313,6 +356,7 @@
         id = requestAnimationFrame(f); disp.push(() => cancelAnimationFrame(id));
       },
       wait(ms) { return sleep(S.fast ? 0 : ms); },
+      ripple: (x, y) => ripple(x, y),
       dispose(fn) { disp.push(fn); },
       done() {
         if (!alive) return; alive = false;
@@ -321,12 +365,27 @@
         stepDone();
       },
       kill() { alive = false; disp.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); disp.length = 0; },
+      /* Wrong try: the module may say its own line right away; if it doesn't, Leo gives the floor's tip.
+         Third miss: a free nudge pulse on the next thing to try. */
       wrong(el) {
         S.wrong++; Snd.play('boop'); haptic('fail'); wiggle(el);
-        if (S.wrong % 3 === 1) { Leo.pose('idle'); Leo.say(line('fail'), 1800); }
+        const n = S.wrong, t0 = performance.now();
+        setTimeout(() => {
+          if (!alive || S.won) return;
+          const tips = (S.floor && S.floor.tips) || [];
+          if (n === 3 || (n > 3 && n % 3 === 0)) { Leo.pose('point'); Leo.say(tips[1] || tips[0] || 'Here, a free nudge, darling.', 3200); pulse(nudgeTarget()); return; }
+          if ((Leo.lastSay || 0) >= t0) return;
+          Leo.pose('idle'); Leo.say(n === 1 && tips[0] ? tips[0] : line('fail'), 2600);
+        }, 0);
         resetIdle();
       },
-      good(el, quiet) { if (!quiet) Snd.play('good'); haptic('light'); if (el) { const c = centerOf(el); burst(c.x, c.y, 8); } resetIdle(); },
+      good(el, quiet) { if (!quiet) Snd.play('good'); haptic('light'); if (el) { const c = centerOf(el); burst(c.x, c.y, 8); } progress(); },
+      progress,
+      /* a full-screen dimmer (bigger than the stage, which no longer clips) */
+      shade(cls) { return ctx.add('', VW / 2, VH / 2, VW * 3, VH * 3, 'shade ' + (cls || '')); },
+      /* the pointing paw that loops over a target until hidden (floor 1 teaches the goal with it) */
+      ghostPoint(el) { const c = centerOf(el); const g = $('ghost'); g.classList.add('point'); Ghost.to(c.x + 6, c.y + 4, 600); },
+      bulbs: () => bulbs,
       sfx(k) { Snd.play(k); },
       haptic,
       say(t, ms) { Leo.say(t, ms); },
@@ -344,8 +403,8 @@
       pressable(btn, fn) { ctx.on(btn, 'pointerdown', (e) => { e.preventDefault(); if (S.busy || !alive) return; Snd.init(); fn(e); }); },
       tiltSlider(fn) {
         const w = document.createElement('div');
-        w.className = 'tiltSlider';
-        w.innerHTML = '<span class="tl">' + PH.art.icon('tilt', 26) + '</span><div class="track"><div class="knob"></div></div>';
+        w.className = 'tiltSlider gest';
+        w.innerHTML = '<span class="lbl">TILT (or slide)</span><span class="tl">' + PH.art.icon('tilt', 26) + '</span><div class="track"><div class="knob"></div></div>';
         $('controls').appendChild(w); disp.push(() => w.remove());
         const track = w.querySelector('.track'), knob = w.querySelector('.knob');
         let id = null; let v = 0;
@@ -360,13 +419,13 @@
         return w;
       },
       shakeButton(fn) {
-        const b = ctx.control(PH.art.icon('shake', 34) + '<span>SHAKE</span>', 'shakeBtn');
+        const b = ctx.control(PH.art.icon('shake', 34) + '<span>SHAKE</span>', 'shakeBtn gest');
         ctx.pressable(b, () => { wiggle(b); fn('button'); });
         ctx.motion.shake(() => fn('device'));
         return b;
       },
       rotateButton(fn) {
-        const b = ctx.control(PH.art.icon('flip', 34) + '<span>FLIP</span>', 'rotBtn');
+        const b = ctx.control(PH.art.icon('flip', 34) + '<span>FLIP</span>', 'rotBtn gest');
         ctx.pressable(b, () => fn('button'));
         ctx.motion.flip((f) => fn('device', f));
         return b;
@@ -446,13 +505,12 @@
     b.innerHTML = PH.art.icon('tilt', 30) + '<span>MOTION</span>';
     b.addEventListener('click', async () => { const ok = await Motion.request(); b.remove(); if (!ok) Leo.say('No motion? Use the buttons, darling.', 2600); });
     $('controls').prepend(b);
-    Leo.say(line('motion'), 3000);
   }
 
   /* ---------------- floor runner ---------------- */
   function clearStage() {
     $('layer').innerHTML = ''; $('fx').innerHTML = ''; $('controls').innerHTML = '';
-    $('room').style.transform = ''; $('room').className = '';
+    $('room').style.transform = ''; $('room').className = ''; $('room').style.transformOrigin = '';
     Ghost.hide();
   }
 
@@ -470,16 +528,21 @@
     const theme = f.theme || 'pink';
     const d = $('door'), E = ELEV[f.elevator];
     if (E) {
-      $('backdrop').innerHTML = `<img alt="" draggable="false" src="${E.bg}" style="position:absolute;left:0;top:${-IOY}px;width:${VW}px;height:${1536 * IK}px;display:block">`;
+      const src = E.tall || E.bg, tt = E.tall ? TALL_TOP : 0, th = E.tall ? TALL_H : 1536;
+      $('backdrop').innerHTML = `<img alt="" draggable="false" src="${src}" style="position:absolute;left:0;top:${-IOY - tt * IK}px;width:${VW}px;height:${th * IK}px;display:block">`;
+      $('bgFull').className = ''; $('bgFull').innerHTML = `<img alt="" draggable="false" src="${src}">`;
       const [x0, y0] = IMG(E.rect[0], E.rect[1]), [x1, y1] = IMG(E.rect[2], E.rect[3]);
       d.className = 'elev';
       Object.assign(d.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+      d._cx = (x0 + x1) / 2; d._cy = (y0 + y1) / 2; d._rect = [x0, y0, x1, y1];
       d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
       if (E.split) { const lw = (E.split - E.rect[0]) / (E.rect[2] - E.rect[0]) * 100; d.querySelector('.lf').style.width = lw + '%'; d.querySelector('.rt').style.width = (100 - lw) + '%'; }
       d.classList.toggle('retro', f.elevator === 'retro' || f.elevator === 'rink');
     } else {
-      $('backdrop').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
-      d.className = f.door === false ? 'gone' : '';
+      // old-style floors (21-40): the painted backdrop covers the whole screen behind the stage
+      $('backdrop').innerHTML = '';
+      $('bgFull').className = 'sharp'; $('bgFull').innerHTML = PH.art.paintedBackdrop(n, !!f.party, theme, f.bg || {});
+      d.className = f.door === false ? 'gone' : ''; d._rect = null;
       const dp = Object.assign({}, DOOR, f.door || {});
       Object.assign(d.style, { left: (dp.x - DOOR.w / 2) + 'px', top: (dp.y - DOOR.h / 2) + 'px', width: '', height: '' });
       d.innerHTML = PH.art.door(theme);
@@ -488,11 +551,12 @@
     $('ftName').textContent = f.name;
     $('play').classList.toggle('party', !!f.party);
     $('play').classList.toggle('night', !!(f.bg && f.bg.night));
+    bulbs.build(!!(E && E.split));
     renderPips();
     Leo.pose(f.party ? 'wow' : 'idle');
-    Leo.say(f.party ? line('party') : (f.lion || line('enter')), 2600);
+    Leo.say(f.lion || (f.party ? line('party') : line('enter')), 4200);
     const u = new URL(location.href); u.searchParams.set('floor', n); history.replaceState(null, '', u);
-    resetIdle();
+    resetIdle(); progress();
     runStep();
   }
 
@@ -518,10 +582,13 @@
   function stepDone() {
     S.stepIdx++;
     renderPips();
+    progress();
     if (S.stepIdx < S.steps.length) {
       Snd.play('step'); haptic('medium');
       burst(VW / 2, VH / 2, 18);
       Leo.pose('happy'); Leo.hop();
+      const nx = S.steps[S.stepIdx].say;
+      if (nx) setTimeout(() => { if (S.floor && !S.won) Leo.say(nx, 3600); }, S.fast ? 0 : 750);
       setTimeout(() => { if (S.floor) { Leo.pose('idle'); runStep(); } }, S.fast ? 0 : 700);
     } else win();
   }
@@ -548,19 +615,33 @@
     saveProg();
     let res = null;
     try { res = NA.reportRun({ game: 'party-hill', score, stars, level: f.n, durationMs, won: true, extra: { wrong: S.wrong, hints: S.hintLevel, party: !!f.party } }); } catch (e) { res = null; }
-    haptic('success'); Snd.play('win');
-    $('door').classList.add('unlocked', 'open');
-    confetti();
-    Leo.pose('happy'); Leo.hop(); Leo.say(line('win'), 2400);
-    Ghost.hide();
+    Ghost.hide(); $('hintBtn').classList.remove('pulse');
     floorsSinceAd++;
     S.lastResult = { stars, score, durationMs, res };
-    setTimeout(() => showWin(stars, score, durationMs, res), S.fast ? 50 : 1300);
+    payoff().then(() => setTimeout(() => showWin(stars, score, durationMs, res), S.fast ? 50 : 900));
+  }
+  /* The reward moment: the dial bulbs run up to this floor, ding, clunk, the doors slide apart onto the lit cab
+     and the camera leans into it while Leo cheers. */
+  async function payoff() {
+    const d = $('door');
+    d.classList.add('unlocked');
+    if (!S.fast && bulbs.els.length) await bulbs.sweep(65);
+    Snd.play('ding'); haptic('success');
+    if (!S.fast) await sleep(260);
+    Snd.play('clunk'); Snd.play('win');
+    d.classList.add('open');
+    if (bulbs.els.length) {
+      const r = { x: d._cx || VW / 2, y: d._cy || VH / 2 };
+      const room = $('room'); room.style.transformOrigin = `${r.x}px ${r.y}px`; room.classList.add('enter');
+    }
+    confetti();
+    Leo.pose('happy'); Leo.hop(); Leo.say(line('win'), 2400);
   }
 
   function showWin(stars, score, durationMs, res) {
     const f = S.floor;
     $('winTitle').textContent = f.party ? 'PARTY FLOOR' : 'FLOOR ' + f.n;
+    $('winTip').textContent = f.winLine || ''; $('winTip').classList.toggle('hidden', !f.winLine);
     $('winName').textContent = f.name;
     const st = $('winStars');
     st.innerHTML = [0, 1, 2].map((i) => `<span class="wstar ${i < stars ? 'on' : ''}" style="animation-delay:${0.15 + i * 0.22}s">${PH.art.icon('star', 54)}</span>`).join('');
@@ -592,17 +673,26 @@
   }
 
   /* ---------------- hints ---------------- */
-  let idleT = 0;
-  function resetIdle() {
-    clearTimeout(idleT);
-    $('leo').classList.remove('yawn');
-    idleT = setTimeout(() => {
-      if (!S.floor || S.won || $('play').classList.contains('hidden')) return;
-      $('leo').classList.add('yawn');
-      Leo.pose('idle');
-      Leo.say('', 0, PH.art.icon('bulb', 34));
-    }, 60000);
+  /* Auto-help, measured from the last real progress (not from any tap): 20 s, the hint bulb pulses;
+     40 s, Leo offers a free nudge (tap him or his bubble). */
+  let idleT = 0, helpT = 0;
+  function resetIdle() { $('leo').classList.remove('yawn'); }
+  function progress() {
+    S.lastProgress = performance.now(); S.helpStage = 0;
+    $('hintBtn').classList.remove('pulse'); $('leo').classList.remove('yawn');
   }
+  function nudgeTarget() { let t = S.api && S.api.nudge; if (typeof t === 'function') t = t(); return t; }
+  function helpTick() {
+    if (!S.floor || S.won || S.fast || S.solvingAll || $('play').classList.contains('hidden') || !$('hintOv').classList.contains('hidden')) return;
+    const idle = (performance.now() - (S.lastProgress || 0)) / 1000;
+    if (S.floor.noHelp) return;
+    if (idle > 20 && S.helpStage < 1) { S.helpStage = 1; $('hintBtn').classList.add('pulse'); }
+    if (idle > 40 && S.helpStage < 2) {
+      S.helpStage = 2; $('leo').classList.add('yawn'); Leo.pose('point');
+      Leo.say('Stuck, darling? Tap me for a free nudge!', 0); $('bubble').classList.add('offer');
+    }
+  }
+  clearInterval(helpT); helpT = setInterval(helpTick, 1000);
 
   function openHints() {
     if (!S.floor || S.won) return;
@@ -619,6 +709,7 @@
 
   function doNudge() {
     S.hintLevel = Math.max(S.hintLevel, 1);
+    S.lastProgress = performance.now(); S.helpStage = 1; $('leo').classList.remove('yawn');
     Leo.pose('point'); Leo.say(line('hint'), 2600);
     let t = S.api && S.api.nudge;
     if (typeof t === 'function') t = t();
@@ -675,8 +766,22 @@
   function boot() {
     $('backBtn').addEventListener('click', () => { Snd.init(); showMap(); });
     $('hintBtn').addEventListener('click', openHints);
-    $('leo').addEventListener('click', () => { if ($('leo').classList.contains('yawn')) openHints(); else if (S.floor && !S.won) { Leo.hop(); if (S.hintLevel >= 2) showClue(); } });
-    $('bubble').addEventListener('click', () => { if ($('leo').classList.contains('yawn')) openHints(); });
+    $('leo').addEventListener('click', () => { if ($('leo').classList.contains('yawn')) { Snd.init(); doNudge(); } else if (S.floor && !S.won) { Leo.hop(); if (S.hintLevel >= 2) showClue(); } });
+    $('bubble').addEventListener('click', () => { if ($('leo').classList.contains('yawn')) { Snd.init(); doNudge(); } });
+    /* taps that hit nothing: a ripple on the wall, or (on the closed doors) Leo restates the goal */
+    let doorSaid = 0;
+    $('stageWrap').addEventListener('pointerdown', (e) => {
+      if (!S.floor || S.won || S.busy) return;
+      Snd.init();
+      const p = pt(e), r = $('door')._rect;
+      if (r && p.x > r[0] && p.x < r[2] && p.y > r[1] && p.y < r[3] && !$('door').classList.contains('open')) {
+        Snd.play('knock'); wiggle($('door'));
+        const now = performance.now();
+        if (now - doorSaid > 2500) { doorSaid = now; Leo.say(S.floor.doorLine || 'Knock knock! Find the lift button first, darling.', 2400); }
+        return;
+      }
+      ripple(p.x, p.y);
+    });
     $('hintClose').addEventListener('click', closeHints);
     $('hintOv').addEventListener('click', (e) => { if (e.target.id === 'hintOv') closeHints(); });
     $('hintOv').querySelectorAll('.hrow').forEach((r) => r.addEventListener('click', () => hintRow(+r.dataset.lvl)));

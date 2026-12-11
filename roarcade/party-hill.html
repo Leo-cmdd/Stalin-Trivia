@@ -337,6 +337,76 @@
   .obj.dust.gone { opacity: 0; pointer-events: none; }
   .obj.rp.holdGlow { opacity: 0; }
   .obj.leafHit { touch-action: none; }
+
+  /* ---------- W4: full-bleed room (header and bottom bar float over the art) ---------- */
+  html body #play { max-width: none; background: #241a2c; }
+  #bgFull { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #bgFull img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; filter: blur(16px) brightness(.5) saturate(.9); }
+  #bgFull.sharp img { inset: 0; width: 100%; height: 100%; filter: none; }
+  html body #stageWrap { position: absolute; inset: 0; touch-action: none; overflow: hidden; }
+  html body #stage { border-radius: 0; overflow: visible; box-shadow: none; background: transparent; }
+  html body #play .topbar { position: absolute; z-index: 10; left: 0; right: 0; top: 0; max-width: 520px; margin: 0 auto; pointer-events: none;
+    padding-bottom: 10px; background: linear-gradient(180deg, rgba(36,20,44,.55), rgba(36,20,44,.25) 70%, rgba(36,20,44,0)); }
+  html body #play .topbar > * { pointer-events: auto; }
+  html body #play .topbar .ftitle { pointer-events: none; }
+  html body #porch { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; pointer-events: none;
+    background: linear-gradient(0deg, rgba(36,20,44,.62), rgba(36,20,44,.35) 60%, rgba(36,20,44,0)); }
+  html body #porch > * { pointer-events: auto; }
+  html body #bubble:not(.show) { pointer-events: none; }
+  #bubble.offer { cursor: pointer; animation: offer 1.2s ease-in-out infinite; }
+  @keyframes offer { 50% { transform: translateY(-4px); } }
+  #hintBtn.pulse { animation: hintPulse 1.1s ease-in-out infinite; }
+  @keyframes hintPulse { 50% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(255,216,74,.45), 0 4px 0 #b86a00; } }
+  /* the room leans into the open cab on a win */
+  #room.enter { transition: transform 1.5s cubic-bezier(.45,0,.2,1) .35s; transform: scale(1.22); }
+  /* dial bulbs above the doors */
+  .dbulb { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .15s;
+    background: radial-gradient(circle, #fffbe6, #ffd36a 55%, rgba(255,160,40,0) 75%); box-shadow: 0 0 8px 3px rgba(255,200,90,.85); }
+  .dbulb.on { opacity: 1; }
+  /* tap feedback and affordances */
+  .ripple { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85);
+    pointer-events: none; animation: ripple .55s ease-out forwards; }
+  @keyframes ripple { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
+  .obj.hit::before { content: ''; position: absolute; inset: calc(-1 * var(--pad, 6px)); }
+  /* "you can touch this": a soft periodic sheen over interactive props (pseudo-element, so it never fights
+     the prop's own animations) */
+  .obj.rp.hit::after { content: ''; position: absolute; inset: -8%; border-radius: 40%; pointer-events: none; opacity: 0;
+    background: radial-gradient(closest-side, rgba(255,248,220,.75), rgba(255,236,180,.25) 60%, transparent); mix-blend-mode: screen;
+    animation: rpShine 3.8s ease-in-out infinite; }
+  .obj.rp.hit:nth-child(2n)::after { animation-delay: 1.3s; } .obj.rp.hit:nth-child(3n)::after { animation-delay: 2.4s; }
+  .obj.rp.hit.lit::after, .obj.rp.hit.item::after, .obj.rp.hit.held::after { display: none; }
+  @keyframes rpShine { 0%, 74%, 100% { opacity: 0; transform: scale(.85); } 86% { opacity: .9; transform: scale(1.05); } }
+  html body .obj.rp.dance { animation: dance .46s ease-in-out infinite alternate; }
+  html body .obj.rp.dance.hop { animation: hopAway .5s ease-out, dance .46s ease-in-out infinite alternate; }
+  @keyframes dance { from { transform: translateY(-7px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+  @keyframes hopAway { 40% { translate: 34px -46px; } }
+  .obj.dragHint { animation: dragHint .9s ease-in-out 1; }
+  @keyframes dragHint { 20% { translate: -5px -3px; rotate: -4deg; } 45% { translate: 5px 2px; rotate: 4deg; } 70% { translate: -2px 0; rotate: -2deg; } }
+  html body .obj.rp.drop, html body .obj.rp.item.sel { filter: drop-shadow(0 0 8px #fff3c4) drop-shadow(0 0 3px #ffd36a); }
+  html body .obj.rp.drop { animation: rpDrop .5s cubic-bezier(.3,1.5,.5,1), pickGlow 1.2s ease-in-out .5s infinite; }
+  @keyframes pickGlow { 50% { filter: drop-shadow(0 0 16px #fff3c4) drop-shadow(0 0 5px #ffd36a); } }
+  /* gesture controls show the gesture */
+  .ctl.gest svg, .tiltSlider.gest .tl svg { animation: gestShake .9s ease-in-out infinite; }
+  .rotBtn.gest svg { animation: gestFlip 2.2s ease-in-out infinite; }
+  .tiltSlider.gest .tl svg { animation: gestTilt 1.8s ease-in-out infinite; }
+  @keyframes gestShake { 10%, 30% { transform: translateX(-4px) rotate(-8deg); } 20%, 40% { transform: translateX(4px) rotate(8deg); } 50%, 100% { transform: none; } }
+  @keyframes gestFlip { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
+  @keyframes gestTilt { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+  .ctl span, .tiltSlider .lbl { font: 900 11px Rubik; letter-spacing: 1px; }
+  .tiltSlider .lbl { position: absolute; left: 0; right: 0; top: -18px; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  .tiltSlider { position: relative; }
+  /* the pointing paw on floor 1 */
+  #ghost.point svg { animation: paw 1s ease-in-out infinite; }
+  @keyframes paw { 50% { transform: translate(-4px, -6px) scale(.9); } }
+  /* inventory tray */
+  .obj.inv { background: rgba(40,22,30,.55); border: 2px solid rgba(255,236,200,.45); }
+  .obj.inv b { position: absolute; left: 0; right: 0; top: -15px; text-align: center; font: 900 9px Rubik; letter-spacing: 2px; color: #fff3dc; text-shadow: 0 1px 2px #000; }
+  .obj.rp.item.fly { transition: left .45s cubic-bezier(.4,0,.2,1), top .45s cubic-bezier(.4,1.6,.5,1); }
+  .obj.rp.hammerPeek { transform: rotate(-62deg); }
+  .winTip { margin: 8px auto 2px; padding: 8px 10px; border-radius: 12px; background: #2c0f5c; color: #fff3c4; font-weight: 800; font-size: 14px; line-height: 1.25; }
+  /* dark floors keep a dim room */
+  .obj.shade { background: rgba(10,6,20,.78); }
+  .obj.shade.night { background: rgba(8,5,16,.9); }
 </style>
 <link rel="stylesheet" href="ui/ui.css">
 </head>
@@ -351,17 +421,18 @@
 </section>
 
 <section id="play" class="screen hidden">
-  <div class="topbar">
-    <button type="button" class="iconbtn" id="backBtn" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="ftitle"><small id="ftNum">FLOOR 1</small><b id="ftName"></b><div id="pips"></div></div>
-    <button type="button" class="iconbtn" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 100 92"><path d="M50 8 a28 28 0 0 1 16 51 v10 h-32 v-10 a28 28 0 0 1 16 -51Z" fill="#ffd84a" stroke="#2b2350" stroke-width="5"/><rect x="36" y="72" width="28" height="12" rx="4" fill="#cfd6e6"/></svg></button>
-  </div>
+  <div id="bgFull"></div>
   <div id="stageWrap">
     <div id="stage">
       <div id="room"><div id="backdrop"></div><div id="door"></div><div id="layer"></div></div>
       <div id="fx"></div>
       <div id="ghost"><svg viewBox="-12 -30 50 54" width="56" height="56"><path d="M0 0 V-22 a5 5 0 0 1 10 0 V-6 l14 3 a6 6 0 0 1 5 7 L26 18 H4 L-8 4 a5 5 0 0 1 8 -5Z" fill="#ffffff" fill-opacity=".9" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/></svg></div>
     </div>
+  </div>
+  <div class="topbar">
+    <button type="button" class="iconbtn" id="backBtn" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="ftitle"><small id="ftNum">FLOOR 1</small><b id="ftName"></b><div id="pips"></div></div>
+    <button type="button" class="iconbtn" id="hintBtn" aria-label="Hint"><svg viewBox="0 0 100 92"><path d="M50 8 a28 28 0 0 1 16 51 v10 h-32 v-10 a28 28 0 0 1 16 -51Z" fill="#ffd84a" stroke="#2b2350" stroke-width="5"/><rect x="36" y="72" width="28" height="12" rx="4" fill="#cfd6e6"/></svg></button>
   </div>
   <div id="porch">
     <div id="leo"><img id="leoImg" alt="King Leo" draggable="false"></div>
@@ -375,6 +446,7 @@
     <img id="winLeo" alt="" draggable="false">
     <h2 id="winTitle">FLOOR CLEARED!</h2>
     <div class="sub" id="winName"></div>
+    <div class="winTip hidden" id="winTip"></div>
     <div id="winStars"></div>
     <ul id="winWhy"></ul>
     <div class="wrow"><div>SCORE<b id="winScore">0</b></div><div>TIME<b id="winTime">0s</b></div><div id="winCoinsRow">COINS<b id="winCoins"></b></div></div>
