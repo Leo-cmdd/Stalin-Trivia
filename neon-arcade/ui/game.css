@@ -1,0 +1,130 @@
+/* Roarcade in-game chrome, the same in all 6 games: HUD bar, slim banners, big announcements, shared cards.
+   Load after ui.css. Material and type follow docs/DESIGN-CONSISTENCY.md (Royal Disco, Lilita, top-left light).
+   HUD layout (every game):  [pause][sound]   TITLE / meter   [score or key meter][extra]
+   Selectors start with "html body" where a game's own inline <style> could otherwise win. */
+
+/* ================= HUD bar ================= */
+html body .g-hud { position: relative; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px;
+  min-height: calc(env(safe-area-inset-top, 0px) + 62px); margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 10px) 6px calc(env(safe-area-inset-left, 0px) + 10px);
+  pointer-events: none; font-family: var(--font-display); color: #fff; }
+html body .g-hud.float { position: absolute; left: 0; right: 0; top: 0; }
+html body .g-hud.shade { background: linear-gradient(180deg, rgba(26, 8, 48, .72) 0%, rgba(26, 8, 48, .38) 70%, rgba(26, 8, 48, 0)); }
+.g-hud .g-l, .g-hud .g-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-hud .g-l { justify-self: start; }
+.g-hud .g-r { justify-self: end; }
+.g-hud .g-c { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.g-hud button, .g-hud a, .g-hud .g-chip, .g-hud .g-tap { pointer-events: auto; }
+
+/* round royal icon button: pause, sound, restart, back, hint */
+html body .g-ib { position: relative; flex: none; width: 46px; height: 46px; min-width: 46px; min-height: 0; margin: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 3px solid var(--plum); color: #fff; text-decoration: none; touch-action: manipulation;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 44%), linear-gradient(180deg, #b98aff, #8a4bf0 50%, #6b2bd9);
+  box-shadow: 0 4px 0 #3a1580, 0 4px 0 3px var(--plum); font: 400 20px var(--font-display); transition: transform .08s; }
+html body .g-ib:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a1580, 0 1px 0 3px var(--plum); }
+html body .g-ib .ki, html body .g-ib img { width: 28px; height: 28px; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .75)); pointer-events: none; }
+html body .g-ib svg { width: 24px; height: 24px; filter: drop-shadow(0 2px 0 var(--plum)); }
+html body .g-ib.gold { background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 44%), linear-gradient(180deg, var(--gold-hi), var(--gold) 50%, var(--gold-lo)); box-shadow: 0 4px 0 var(--gold-deep), 0 4px 0 3px var(--plum); }
+html body .g-ib:disabled { opacity: .45; }
+html body .g-ib.off .ki { opacity: .5; filter: grayscale(.7); }
+html body .g-ib.off::after { content: ''; position: absolute; left: 50%; top: 50%; width: 32px; height: 6px; margin: -3px 0 0 -16px; border-radius: 3px; transform: rotate(-45deg);
+  background: var(--ruby); box-shadow: 0 0 0 2px var(--plum); }
+/* drawn glyphs (no font icons, no emoji) */
+.g-pause { display: block; width: 18px; height: 20px; border-radius: 3px; background: linear-gradient(90deg, #fff 0 34%, transparent 34% 66%, #fff 66%); filter: drop-shadow(0 2px 0 var(--plum)); }
+.g-back { display: block; width: 16px; height: 16px; margin-left: 5px; border: solid #fff; border-width: 0 0 6px 6px; border-radius: 2px; transform: rotate(45deg); filter: drop-shadow(0 2px 0 var(--plum)); }
+
+/* title: gold Lilita, plum outline */
+html body .g-title { font: 400 20px/1.05 var(--font-display); color: var(--gold); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); text-transform: uppercase; }
+html body .g-title.white { color: #fff; }
+html body .g-sub { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 18px; font: 400 15px/1 var(--font-display); color: #fff;
+  -webkit-text-stroke: 3.5px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
+html body .g-sub .ki { width: 20px; height: 20px; display: inline-block; }
+/* the big score number */
+html body .g-score { font: 400 32px/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  -webkit-text-stroke: 6px var(--plum); paint-order: stroke fill; text-shadow: 0 3px 0 var(--plum); transition: transform .1s; }
+.g-bump { animation: g-bump .28s var(--ease-pop); }
+@keyframes g-bump { 40% { transform: scale(1.22); } }
+
+/* chip: dark inset pill with the game's accent ring; an optional kit icon pokes out on the left; optional fill */
+html body .g-chip { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; min-width: 76px; padding: 0 12px 0 14px; border-radius: 999px; overflow: visible;
+  background: #2c0f5c; box-shadow: inset 0 3px 0 rgba(0, 0, 0, .4), 0 0 0 3px var(--plum), 0 0 0 5px var(--accent), 0 0 0 7px var(--plum);
+  font: 400 19px/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 0 4px;
+  -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
+html body .g-chip.ic { padding-left: 32px; }
+html body .g-chip > .ki, html body .g-chip > img.k { position: absolute; z-index: 2; left: -10px; top: 50%; width: 38px; height: 38px; margin-top: -19px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .7)); }
+html body .g-chip small { font: 400 12px/1 var(--font-display); letter-spacing: .05em; color: var(--gold); -webkit-text-stroke: 3px var(--plum); }
+html body .g-chip b { position: relative; z-index: 1; font-weight: 400; }
+html body .g-chip .g-fill { position: absolute; z-index: 0; left: 3px; top: 3px; bottom: 3px; width: 0; max-width: calc(100% - 6px); border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 65%, #fff), var(--accent) 55%, var(--accent-deep)); opacity: .55; transition: width .25s linear; }
+html body .g-chip > :not(.g-fill):not(.ki):not(.k) { position: relative; z-index: 1; }
+html body .g-chip.warn { animation: g-warn .7s ease-in-out infinite; }
+html body .g-chip.warn .g-fill { background: linear-gradient(180deg, #ff8fa0, var(--ruby) 55%, #a8102e); opacity: .8; }
+@keyframes g-warn { 50% { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .4), 0 0 0 3px var(--plum), 0 0 0 5px var(--ruby), 0 0 0 7px var(--plum), 0 0 16px rgba(255, 59, 92, .8); } }
+
+/* a thin meter under the HUD (progress, fuel, boss health) */
+html body .g-meter { position: relative; height: 12px; border-radius: 7px; background: #2c0f5c; overflow: hidden;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, .45), 0 0 0 2px var(--plum); }
+html body .g-meter > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 7px; font-style: normal;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 55%, var(--accent-deep)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45); transition: width .25s; }
+
+/* hearts row (kit-style drawn hearts from ui.css .u-heart) */
+html body .g-hearts { display: flex; gap: 2px; justify-content: center; }
+html body .g-hearts .u-heart { width: 22px; height: 20px; filter: drop-shadow(0 2px 0 var(--plum)); }
+
+/* ================= slim in-play banner (never covers the player) ================= */
+.g-ban { position: fixed; z-index: 45; left: 50%; top: var(--g-ban-top, calc(env(safe-area-inset-top, 0px) + 72px)); display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(calc(100vw - 28px), 372px); min-height: 50px; padding: 5px 16px 5px 8px; border-radius: 16px; pointer-events: none; text-align: left; color: #fff;
+  background: linear-gradient(180deg, #8a4bf0, #5a22b8 60%, #4c1a9e);
+  box-shadow: 0 0 0 3px var(--plum), 0 0 0 5px var(--gold), 0 0 0 7px var(--plum), 0 6px 0 5px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .25);
+  transform: translateX(-50%); }
+.g-ban > .ki, .g-ban > img { flex: none; width: 46px; height: 46px; object-fit: contain; margin: -6px 0; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .7)); }
+.g-ban em { display: block; font: 400 12px/1.1 var(--font-display); font-style: normal; letter-spacing: .07em; color: var(--gold); text-transform: uppercase; -webkit-text-stroke: 3px var(--plum); paint-order: stroke fill; }
+.g-ban b { display: block; font: 400 20px/1.05 var(--font-display); letter-spacing: .02em; -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
+.g-ban small { display: block; margin-top: 2px; font: 700 12px/1.25 var(--font-ui); color: #efe6ff; }
+.g-ban.foe { box-shadow: 0 0 0 3px var(--plum), 0 0 0 5px var(--ruby), 0 0 0 7px var(--plum), 0 6px 0 5px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .25); }
+.g-ban.foe em { color: #ff9aaa; }
+.g-ban.good { box-shadow: 0 0 0 3px var(--plum), 0 0 0 5px var(--ok), 0 0 0 7px var(--plum), 0 6px 0 5px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .25); }
+.g-ban.good em { color: #9cf58a; }
+.g-ban.in { animation: g-banIn .3s var(--ease-pop) both; }
+.g-ban.out { animation: g-banOut .2s ease-in forwards; }
+@keyframes g-banIn { from { opacity: 0; transform: translate(-50%, -16px) scale(.85); } }
+@keyframes g-banOut { to { opacity: 0; transform: translate(-50%, -12px) scale(.94); } }
+
+/* ================= big announcement: level start, wave, stage clear ================= */
+.g-ann { position: fixed; z-index: 44; left: 0; right: 0; top: var(--g-ann-top, 30%); display: flex; flex-direction: column; align-items: center; pointer-events: none; text-align: center; color: #fff; }
+.g-ann em { font: 400 18px/1 var(--font-display); font-style: normal; letter-spacing: .06em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px;
+  -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); }
+.g-ann b { position: relative; display: block; max-width: calc(100vw - 60px); padding: 7px 28px 9px; font: 400 30px/1.05 var(--font-display); letter-spacing: .03em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ff6fd0 0%, #ff3dbb 50%, #d61f95 100%); border: 3px solid var(--plum); border-radius: 12px;
+  box-shadow: 0 0 0 3px #ffd84a, 0 0 0 6px var(--plum), 0 6px 0 6px var(--plum), inset 0 3px 0 rgba(255, 255, 255, .45);
+  -webkit-text-stroke: 6px var(--plum); paint-order: stroke fill; text-shadow: 0 3px 0 var(--plum); }
+.g-ann small { margin-top: 14px; font: 400 17px/1.15 var(--font-display); -webkit-text-stroke: 4px var(--plum); paint-order: stroke fill; text-shadow: 0 2px 0 var(--plum); max-width: calc(100vw - 48px); }
+.g-ann.foe b { background: linear-gradient(180deg, #ff8fa0, #ff4a6a 50%, #d81e46); }
+.g-ann.good b { background: linear-gradient(180deg, #9cf58a, #3fd864 50%, #17a344); }
+.g-ann.in { animation: g-annIn .38s var(--ease-pop) both; }
+.g-ann.out { animation: g-annOut .2s ease-in forwards; }
+@keyframes g-annIn { from { opacity: 0; transform: scale(.55); } }
+@keyframes g-annOut { to { opacity: 0; transform: translateY(-14px) scale(.96); } }
+/* a card is up: in-play banners step aside */
+body.g-card-open .g-ban, body.g-card-open .g-ann { visibility: hidden; }
+
+/* ================= shared modal card made by GUI.card ================= */
+html body .overlay.g-modal { display: flex; z-index: 70; }
+html body .overlay.g-modal.g-out { animation: u-fadeout .16s ease-in forwards; }
+html body .overlay.g-modal .card .g-mimg { flex: 0 0 auto; display: block; width: 150px; height: 150px; object-fit: contain; margin: 0 auto 6px; filter: drop-shadow(0 6px 0 rgba(42, 14, 63, .5)); animation: g-bob 1.4s ease-in-out infinite; }
+@keyframes g-bob { 50% { transform: translateY(-7px); } }
+html body .overlay.g-modal .card .g-mtitle { font: 400 34px/1 var(--font-display); color: var(--gold); -webkit-text-stroke: 7px var(--plum); paint-order: stroke fill; text-shadow: 0 4px 0 var(--plum); margin: 2px 0 6px; }
+html body .overlay.g-modal .card .g-mtext { font: 700 15px/1.35 var(--font-ui); color: #efe6ff; margin: 0 0 16px; }
+
+/* ================= pause card: ribbon, RESUME is the one gold button, round purple icons below ================= */
+html body .overlay .card.u-pause .btn.g-resume { --f1: var(--gold-hi) !important; --f2: var(--gold) !important; --f3: var(--gold-lo) !important; --deep: var(--gold-deep) !important;
+  background: linear-gradient(180deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%) !important; animation: none; box-shadow: 0 5px 0 var(--deep), 0 5px 0 3px var(--plum) !important; }
+html body .overlay .card.u-pause .btn.g-resume::after { display: none; }
+html body .overlay .card.u-pause > .tag { margin: 0 0 14px; }
+
+/* ================= result / level complete: reward pills count up, coins fly in ================= */
+.g-coin { position: fixed; z-index: 90; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(42, 14, 63, .6)); }
+html body .overlay .card .u-rew span.g-hit { animation: g-bump .22s var(--ease-pop); }
+
+@media (prefers-reduced-motion: reduce) { .g-ban.in, .g-ann.in, .g-bump { animation: none; } }

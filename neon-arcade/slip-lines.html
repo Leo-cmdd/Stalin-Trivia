@@ -15,16 +15,9 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   html, body { height: 100%; background: var(--bg); color: #fff; font-family: Rubik, system-ui, sans-serif; overflow: hidden; touch-action: none; }
   body { background: radial-gradient(120% 60% at 50% -10%, rgba(255, 61, 187, .22), transparent 60%), var(--bg); }
-  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
-  #top { display: flex; align-items: center; gap: 8px; }
-  .ib { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; font: 900 18px Rubik, sans-serif; cursor: pointer; }
-  .ib:active { transform: scale(.92); }
-  #mid { flex: 1; text-align: center; }
-  #lvl { font-family: 'Lilita One', Rubik, sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--gold); -webkit-text-stroke: 4px #2a0e3f; paint-order: stroke fill; text-shadow: 0 2px 0 #2a0e3f; }
-  #hearts { font-size: 18px; letter-spacing: 3px; margin-top: 1px; }
-  #hearts .off { opacity: .2; filter: grayscale(1); }
-  #bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin: 10px 4px 0; overflow: hidden; }
-  #fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--pink)); box-shadow: 0 0 10px var(--pink); transition: width .25s; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 0 12px calc(env(safe-area-inset-bottom) + 12px); --accent: #ff3dbb; --accent-deep: #a3127a; }
+  #top { margin: 0 -12px; }
+  #bar { margin: 2px 6px 0; }
   #board { flex: 1; position: relative; margin-top: 10px; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #board.shake { animation: shake .3s; }
@@ -56,15 +49,16 @@
 <script src="progression.js"></script>
 <script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
 <link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="ui/game.css">
 </head>
 <body>
 <div id="app">
-  <div id="top">
-    <button class="ib" id="pauseBtn" aria-label="Pause">II</button>
-    <div id="mid"><div id="lvl">LEVEL 1</div><div id="hearts"></div></div>
-    <button class="ib" id="resetBtn" aria-label="Restart level">↻</button>
-  </div>
-  <div id="bar"><div id="fill"></div></div>
+  <header class="g-hud" id="top">
+    <div class="g-l"><button class="g-ib" id="pauseBtn" aria-label="Pause"><i class="g-pause"></i></button><button class="g-ib" id="sndBtn" aria-label="Sound"></button></div>
+    <div class="g-c"><div class="g-title" id="lvl">LEVEL 1</div><div class="g-hearts" id="hearts"></div></div>
+    <div class="g-r"><button class="g-ib" id="resetBtn" aria-label="Restart level"><img class="ki" src="ui/kit/replay.webp" alt=""></button></div>
+  </header>
+  <div id="bar" class="g-meter"><i id="fill"></i></div>
   <div id="board"><canvas id="cv"></canvas></div>
 </div>
 
@@ -182,7 +176,7 @@ function startLevel(n) {
   ['startOv', 'winOv', 'failOv', 'pauseOv'].forEach(o => $(o).classList.remove('show'));
 }
 function hud() {
-  $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">❤️</span>`).join('');
+  $('hearts').innerHTML = [0, 1, 2].map(i => `<i class="u-heart${i < hearts ? '' : ' off'}"></i>`).join('');
   $('fill').style.width = (100 * (1 - alive / L.lines.length)) + '%';
 }
 
@@ -344,6 +338,8 @@ L = gen(prog().level); occ = new Int16Array(L.cols * L.rows).fill(-1); L.lines.f
 </script>
 <script>if (DAILY) window.LOBBY_HOME = 'index.html#calendar';</script>
 <script src="ui/ui.js"></script>
+<script src="ui/game.js"></script>
+<script>GUI.sound(document.getElementById('sndBtn'));</script>
 <script src="ui/tutorial.js"></script>
 <script src="lobby.js"></script>
 </body>
