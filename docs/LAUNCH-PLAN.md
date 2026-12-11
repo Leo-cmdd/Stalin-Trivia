@@ -175,6 +175,10 @@ Owner: "100 floors is still super lame, the game levels, and so not intuitive."
 - Keep every floor passing `__PH_TEST.solve()` fast and slow. Fresh-eyes playtest note per floor in `docs/DISCO-TOWER-LEVELS.md`.
 
 ### W4-SF: Smash Fiesta — physics first, fewer balls
+**Done (2026-12-11, `claude/w4-smash-fiesta`):** three balls only (Fiesta Ball default, Cannonball, Snowball); beach/split/disco/firework/mini removed from play, levels and art.
+Physics: found cannon-es capping friction per step as an impulse (≈240× too sticky at 240 Hz, so stands soaked up hits); now Coulomb-bounded per contact, plus local wake (stacks sleep until touched), G 28, mass ratios, 0.5 s flight, ¾ camera so depth topples read.
+Levels 1–15 rebuilt for three balls (piñata on 5/10/15) with a goal line and star pace on the board; stars = shots vs par (par set from a bot run).
+Frames: `docs/concepts/w4-SF-frames-*.jpg` (before/after per ball); phone shots `w4-SF-1..5-*.png`. No image calls.
 Owner: "not there yet on the physics"; "I wouldn't add so many ball types: one default and two additional types."
 - Ball types: **default ball**, **cannonball** (heavy, punches through), **snowball** (shatters into chunks that keep
   knocking things over). Remove beach, split, disco, firework and mini from play, the level table and art loading

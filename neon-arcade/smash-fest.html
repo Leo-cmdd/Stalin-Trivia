@@ -763,7 +763,7 @@ function win() {
   $('winHd').textContent = pin ? 'FIESTA!' : 'SMASHED!';
   $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('stScore').textContent = score.toLocaleString();
   $('stLeft').textContent = pin ? coinsGot : queue.length; $('stLeftK').textContent = pin ? 'Coins' : 'Balls left';
-  $('winTag').textContent = pin ? 'Piñata party! Coins go to your purse.' : 'Cleared in ' + used + (used > 1 ? ' shots' : ' shot') + (stars < 3 ? '. Three stars: ' + PAR + (PAR > 1 ? ' shots' : ' shot') : '!');
+  $('winTag').textContent = pin ? 'Piñata party! Coins go to your purse.' : 'Cleared in ' + Math.max(1, used) + (used > 1 ? ' shots' : ' shot') + (stars < 3 ? '. Three stars: ' + PAR + (PAR > 1 ? ' shots' : ' shot') : '!');
   $('nextBtn').style.display = level >= NUM ? 'none' : ''; NA_haptic('success'); show('winOv');
 }
 function lose() { state = 'over'; window.__naReport && window.__naReport({ game: 'smash-fest', score, stars: 0, level, won: false }); NA_haptic('fail'); Snd.fail(); $('moreBtn').disabled = false; show('failOv'); }
