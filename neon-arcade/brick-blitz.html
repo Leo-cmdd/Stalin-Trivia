@@ -231,9 +231,27 @@
   .stat { background: rgba(5, 10, 31, .6); border: 1px solid var(--line-dim); border-radius: 12px; padding: 10px 6px; }
   .stat .v { font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; }
   .stat .k { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
+
+  /* levels + bosses */
+  .lvls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0 18px; }
+  .lv { position: relative; font-family: 'Lilita One', Rubik, sans-serif; font-size: 24px; color: #fff; padding: 8px 0 6px; border-radius: 12px; border: 2px solid var(--line-dim); background: rgba(5, 10, 31, .7); cursor: pointer; }
+  .lv small { display: block; font-family: Rubik, sans-serif; font-size: 10px; font-weight: 900; letter-spacing: .5px; color: var(--muted); height: 12px; }
+  .lv.boss { border-color: var(--warn); }
+  .lv.boss small { color: var(--warn); }
+  .lv.cur { border-color: var(--good); box-shadow: 0 0 14px rgba(61, 255, 160, .55); }
+  .lv:disabled { opacity: .35; cursor: default; }
+  .lv .ms { display: flex; justify-content: center; gap: 1px; height: 14px; margin-top: 2px; }
+  .lv .ms img { width: 13px; height: 13px; }
+  .stars3 { display: flex; justify-content: center; gap: 6px; margin: 10px 0 4px; }
+  .stars3 img { width: 54px; height: 54px; opacity: 0; transform: scale(.3) rotate(-30deg); }
+  .stars3 img.on { animation: starIn .5s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+  .stars3 img.off { opacity: .35; }
+  @keyframes starIn { to { opacity: 1; transform: none; } }
+  .bossname { color: var(--warn); font-weight: 900; letter-spacing: 1px; font-size: 13px; margin-top: 2px; }
+  .btn.sm { font-size: 20px; padding: 11px; }
 </style>
 <script src="progression.js"></script>
-<script>window.__naT0=performance.now();window.__naReport=function(o){try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();};</script>
+<script>window.__naT0=performance.now();window.__naReport=function(o){var r=null;try{if(window.NA&&NA.reportRun){o.durationMs=Math.round(performance.now()-window.__naT0);r=NA.reportRun(o);}}catch(e){}window.__naT0=performance.now();return r;};</script>
 <link rel="stylesheet" href="ui/ui.css">
 </head>
 <body>
@@ -265,15 +283,26 @@
   <div id="startOv" class="overlay show">
     <div class="card">
       <div class="logo">BRICK<br><span>BLITZ</span></div>
-      <div class="tag">One long run. Keep scoring, keep the clock alive.</div>
+      <div class="tag">10 levels. Every level ends with a boss fight.</div>
       <ul class="rules">
-        <li><span class="ic">🎯</span><span><b>Drag to aim</b>, release to fire your whole volley.</span></li>
-        <li><span class="ic">⬇️</span><span>Bricks <b>drift down non-stop</b>. One that reaches the red line costs <b>-5s</b>.</span></li>
-        <li><span class="ic">⏱️</span><span>You start with <b>2:00</b>. Every score milestone adds <b>+30s</b>, up to a <b>4:00</b> run.</span></li>
-        <li><span class="ic">✨</span><span>Grab <b>+1</b> rings for more balls. Break <b>?</b> bricks and hit orbs for lasers, bombs, 2X points and <b>+10s</b>.</span></li>
+        <li><span class="ic">1</span><span><b>Drag to aim</b>, release to fire your whole volley.</span></li>
+        <li><span class="ic">2</span><span>Clear the waves before the clock runs out. A brick on the red line costs <b>-5s</b>.</span></li>
+        <li><span class="ic">3</span><span>Then the <b>boss</b> arrives. Drain its health bar. Watch for its <b>shield</b>.</span></li>
+        <li><span class="ic">4</span><span>Grab <b>+1</b> rings for more balls, <b>?</b> bricks and orbs for lasers, bombs and bonus time.</span></li>
       </ul>
       <button class="btn" id="playBtn">PLAY</button>
+      <button class="btn alt sm" id="levelsBtn">LEVELS</button>
       <div class="best" id="bestStart"></div>
+    </div>
+  </div>
+
+  <!-- Level select -->
+  <div id="levelsOv" class="overlay">
+    <div class="card">
+      <div class="hd">SELECT LEVEL</div>
+      <div class="tag" style="margin-bottom:0">Beat a level to unlock the next. Stars come from time left.</div>
+      <div class="lvls" id="lvlGrid"></div>
+      <button class="btn alt sm" id="levelsBack" style="margin-top:0">BACK</button>
     </div>
   </div>
 
@@ -283,24 +312,40 @@
       <div class="hd">PAUSED</div>
       <div class="tag">The clock is stopped.</div>
       <button class="btn" id="resumeBtn">RESUME</button>
-      <button class="btn alt" id="restartBtn">RESTART</button>
+      <button class="btn alt" id="restartBtn">RESTART LEVEL</button>
+      <button class="btn alt sm" id="pauseLevels">LEVELS</button>
     </div>
   </div>
 
-  <!-- Results -->
-  <div id="resultOv" class="overlay">
+  <!-- Level complete -->
+  <div id="clearOv" class="overlay">
     <div class="card">
-      <div class="hd">TIME'S UP</div>
+      <div class="hd" id="clrHd">LEVEL COMPLETE</div>
+      <div class="bossname" id="clrBoss"></div>
+      <div class="stars3" id="clrStars"></div>
       <div class="big" id="finalScore">0</div>
-      <div class="newbest" id="newBest">★ NEW BEST ★</div>
-      <div class="best" id="bestEnd" style="margin-top:4px"></div>
+      <div class="newbest" id="newBest">NEW BEST</div>
       <div class="stats">
         <div class="stat"><div class="v" id="stBricks">0</div><div class="k">Bricks broken</div></div>
         <div class="stat"><div class="v" id="stCombo">0</div><div class="k">Best volley</div></div>
-        <div class="stat"><div class="v" id="stBonus">+0:00</div><div class="k">Bonus time</div></div>
-        <div class="stat"><div class="v" id="stPlayed">0:00</div><div class="k">Run length</div></div>
+        <div class="stat"><div class="v" id="stBonus">0:00</div><div class="k">Time left</div></div>
+        <div class="stat"><div class="v" id="stPlayed">0:00</div><div class="k">Level time</div></div>
       </div>
-      <button class="btn" id="againBtn">PLAY AGAIN</button>
+      <button class="btn" id="nextBtn">NEXT LEVEL</button>
+      <button class="btn alt sm" id="replayBtn">REPLAY</button>
+      <button class="btn alt sm" id="clearLevels">LEVELS</button>
+    </div>
+  </div>
+
+  <!-- Level failed -->
+  <div id="failOv" class="overlay">
+    <div class="card">
+      <div class="hd" id="failHd">TIME'S UP</div>
+      <div class="tag" id="failTag"></div>
+      <div class="big" id="failScore">0</div>
+      <div class="best" id="failBoss"></div>
+      <button class="btn" id="againBtn" style="margin-top:18px">TRY AGAIN</button>
+      <button class="btn alt sm" id="failLevels">LEVELS</button>
     </div>
   </div>
 </div>
@@ -313,8 +358,9 @@
    TUNING — everything about the time-boost economy lives here.
    ================================================================ */
 const CFG = {
-  START_TIME: 120,          // every run starts with 2:00
-  MAX_TOTAL_TIME: 240,      // hard cap: base + all bonuses can't exceed 4:00
+  START_TIME: 120,          // (level 1) every level adds LEVEL_TIME_STEP seconds on top of this
+  LEVEL_TIME_STEP: 14,
+  MAX_BONUS: 90,            // bonus seconds a level can bank on top of its start time
   BONUS_SECONDS: 30,        // reward for each score milestone
   BONUS_FIRST: 500,         // first milestone at 500 points
   BONUS_GROWTH: 300,        // each next gap grows by this: 500, 1300, 2400, 3800, ...
@@ -339,6 +385,35 @@ const BALL_SPEED = 1650;
 const LAUNCH_GAP = 0.065;
 const PALETTE = ['#16b39b', '#e3297f', '#7d33d8', '#ff5b2e', '#ffad1f', '#5fc42c', '#2d8cff', '#ff3d5e'];
 
+
+/* ================================================================
+   LEVELS + BOSSES. 10 levels, each ends in a boss; levels 5 and 10 are the big ones.
+   art = file in brick-blitz/boss-<art>.webp (generated); until it exists a procedural brick monster is drawn.
+   ================================================================ */
+const LEVELS = [null,
+  { name: 'BLOBBY',       art: 'blob',   color: '#ff8a2a', cols: 3, hp: 34,  abil: ['sway'] },
+  { name: 'BATTY',        art: 'bat',    color: '#8a4dff', cols: 3, hp: 56,  abil: ['sway', 'spawn'] },
+  { name: 'SHELLY',       art: 'turtle', color: '#16b39b', cols: 3, hp: 80,  abil: ['sway', 'shield'] },
+  { name: 'BLOBZILLA',    art: 'blob',   color: '#e3297f', cols: 4, hp: 120, abil: ['sway', 'spawn', 'shield'] },
+  { name: 'BRICK GOLEM',  art: 'golem',  color: '#d9483b', cols: 5, hp: 260, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
+  { name: 'BATTY MAX',    art: 'bat',    color: '#2d8cff', cols: 3, hp: 170, abil: ['sway', 'spawn', 'stomp'] },
+  { name: 'SHELLY PRIME', art: 'turtle', color: '#ffad1f', cols: 4, hp: 210, abil: ['sway', 'shield', 'stomp'] },
+  { name: 'BLOB KING',    art: 'blob',   color: '#5fc42c', cols: 4, hp: 250, abil: ['sway', 'spawn', 'shield'] },
+  { name: 'THE FRACTURE', art: 'bat',    color: '#ff3d5e', cols: 4, hp: 300, abil: ['sway', 'spawn', 'shield', 'stomp'] },
+  { name: 'BRICK KING',   art: 'king',   color: '#ffc23d', cols: 6, hp: 380, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
+];
+const MAXLV = 10;
+const rowsFor = L => 10 + 2 * L;            // waves before the boss
+const timeFor = L => CFG.START_TIME + CFG.LEVEL_TIME_STEP * (L - 1);
+const ballsFor = L => 3 + L;
+
+/* boss art: loaded if present, else drawn procedurally */
+const BOSS_IMG = {};
+const BOSS_ART = []; // add 'blob','bat','turtle','golem','king' here once brick-blitz/boss-<name>.webp exist (see docs/art-log-W4-BB.md)
+for (const k of BOSS_ART) {
+  const im = new Image(); im.onload = () => { BOSS_IMG[k] = im; }; im.src = 'brick-blitz/boss-' + k + '.webp';
+}
+
 /* ---------------- DOM ---------------- */
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -351,6 +426,11 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+
+/* ---------------- Level progress (saved) ---------------- */
+const prog = Object.assign({ cleared: 0, stars: {}, best: {}, cur: 1 }, store.get('bb_prog', {}));
+function saveProg() { store.set('bb_prog', prog); }
+const nextLevel = () => Math.min(MAXLV, prog.cleared + 1);
 
 /* ---------------- Sound ---------------- */
 const Snd = {
@@ -378,6 +458,10 @@ const Snd = {
   laser() { this.tone(1400, .18, 'sawtooth', .03, 300); },
   bonus() { this.buzz('success'); [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .16, 'triangle', .08, 0, i * .08)); },
   bad() { this.buzz('medium'); this.tone(220, .3, 'square', .06, 90); },
+  clink() { this.buzz('light'); this.tone(1800, .08, 'square', .03, 2600); },
+  bossHit() { this.buzz('medium'); this.tone(140 + Math.random() * 40, .1, 'sawtooth', .05, 70); },
+  roar() { this.buzz('heavy'); this.tone(110, .8, 'sawtooth', .08, 45); this.tone(220, .6, 'square', .03, 90, .05); },
+  win() { this.buzz('success'); [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .22, 'triangle', .08, 0, i * .1)); },
   end() { this.buzz('fail'); [784, 659, 523, 392].forEach((f, i) => this.tone(f, .22, 'triangle', .08, 0, i * .12)); },
 };
 const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -402,12 +486,15 @@ let uid = 0;
 
 /* ---------------- State ---------------- */
 let S, mode = 'menu'; // menu | play | paused | ending | over
-function newState() {
+function newState(L = 1) {
+  const t0 = timeFor(L);
   return {
+    level: L, rowsTotal: rowsFor(L), off: (L - 1) * 4, stage: 'rows', boss: null, freeze: 0, intro: null, won: false,
+    startTime: t0, maxTime: t0 + CFG.MAX_BONUS, supT: 4,
     score: 0, shownScore: -1,
-    timeLeft: CFG.START_TIME, granted: CFG.START_TIME, elapsed: 0, bonusIdx: 0,
+    timeLeft: t0, granted: t0, elapsed: 0, bonusIdx: 0,
     bricks: [], items: [], balls: [], parts: [], texts: [], popups: [], beams: [], rings: [],
-    phase: 'idle', launcherX: W / 2, nextX: null, ballCount: CFG.START_BALLS, pending: 0, breached: new Set(),
+    phase: 'idle', launcherX: W / 2, nextX: null, ballCount: ballsFor(L), pending: 0, breached: new Set(),
     toLaunch: 0, launchT: 0, aimDir: null, aiming: false,
     rowNum: 0, nextRowY: 0, descMul: 1,
     volleyT: 0, volleyBreaks: 0, mult: 1, multT: 0,
@@ -420,7 +507,7 @@ function newState() {
 function levelFor(n) { return Math.max(1, Math.round(n * 0.7 + Math.random() * n * 0.3)); }
 
 function spawnRow(y) {
-  const n = ++S.rowNum, L = levelFor(n);
+  const n = ++S.rowNum, ne = n + S.off, L = levelFor(ne);
   const cols = shuffle([0, 1, 2, 3, 4, 5, 6]);
   const cy = y + CELL / 2;
 
@@ -432,16 +519,16 @@ function spawnRow(y) {
   if (n > 2 && Math.random() < 0.24) {
     const c = cols.pop();
     const pool = ['laserH', 'laserH', 'laserV', 'laserV', 'bomb', 'bomb'];
-    if (S.granted < CFG.MAX_TOTAL_TIME && Math.random() < 0.35) pool.push('clock', 'clock');
+    if (S.granted < S.maxTime && Math.random() < 0.35) pool.push('clock', 'clock');
     S.items.push({ id: ++uid, type: pick(pool), col: c, x: c * CELL + CELL / 2, y: cy, r: 24, used: false, dead: false });
   }
 
-  const count = Math.min(cols.length, randInt(2, Math.min(5, 3 + Math.floor(n / 8))));
+  const count = Math.min(cols.length, randInt(2, Math.min(5, 3 + Math.floor(ne / 8))));
   for (let i = 0; i < count; i++) {
     const c = cols.pop();
     const mystery = n > 3 && Math.random() < 0.09;
     let hp = mystery ? Math.max(1, Math.ceil(L * 0.6)) : L;
-    if (!mystery && n > 6 && Math.random() < 0.08) hp *= 2;
+    if (!mystery && ne > 6 && Math.random() < 0.08) hp *= 2;
     S.bricks.push({
       id: ++uid, row: n, col: c, x: c * CELL + GAP / 2, y: y + GAP / 2,
       hp, max: hp, mystery,
@@ -473,14 +560,14 @@ function addScore(pts) {
     popup(m.toLocaleString(), 'POINTS', '#ffffff', 'points');
   }
   // time bonus milestones
-  while (S.granted < CFG.MAX_TOTAL_TIME && S.score >= bonusThreshold(S.bonusIdx)) {
+  while (S.granted < S.maxTime && S.score >= bonusThreshold(S.bonusIdx)) {
     S.bonusIdx++;
     grantTime(CFG.BONUS_SECONDS, 'MILESTONE');
   }
 }
 
 function grantTime(sec, reason) {
-  const g = Math.min(sec, CFG.MAX_TOTAL_TIME - S.granted);
+  const g = Math.min(sec, S.maxTime - S.granted);
   if (g <= 0) return 0;
   S.granted += g; S.timeLeft += g; S.stats.bonusTime += g;
   popup('+' + g + 's', reason === 'MILESTONE' ? 'TIME BOOST!' : 'BONUS TIME', '#3dffa0', 'time');
@@ -523,7 +610,7 @@ function destroyBrick(b) {
   if (b.mystery) mysteryReward(cx, cy, b);
 }
 function bombAt(x, y, radius) {
-  const dmg = Math.ceil(S.rowNum * 0.5) + 3;
+  const dmg = Math.ceil((S.rowNum + S.off) * 0.5) + 3;
   S.rings.push({ x, y, t: 0, dur: .45, r: radius, color: '#ff8a2a', fill: true });
   burst(x, y, '#ffb347', 26, 600);
   S.shake = Math.max(S.shake, 10);
@@ -533,6 +620,11 @@ function bombAt(x, y, radius) {
     const dx = b.x + SIZE / 2 - x, dy = b.y + SIZE / 2 - y;
     if (dx * dx + dy * dy <= radius * radius) damage(b, dmg);
   }
+  const B = S.boss;
+  if (B && !B.dead) {
+    const dx = clamp(x, B.x, B.x + B.w) - x, dy = clamp(y, B.y, B.y + B.h) - y;
+    if (dx * dx + dy * dy <= radius * radius) damageBoss(dmg * 2);
+  }
 }
 function laser(x, y, horizontal, dmg = 1) {
   S.beams.push({ x, y, h: horizontal, t: 0, dur: .22 });
@@ -541,14 +633,16 @@ function laser(x, y, horizontal, dmg = 1) {
     if (b.dead) continue;
     if (horizontal ? (y > b.y - 6 && y < b.y + SIZE + 6) : (x > b.x - 6 && x < b.x + SIZE + 6)) damage(b, dmg);
   }
+  const B = S.boss;
+  if (B && !B.dead && (horizontal ? (y > B.y && y < B.y + B.h) : (x > B.x && x < B.x + B.w))) damageBoss(dmg * 2);
 }
 function mysteryReward(x, y) {
   const opts = ['laser', 'bomb', 'double', 'balls'];
-  if (S.granted < CFG.MAX_TOTAL_TIME) opts.push('time', 'time');
+  if (S.granted < S.maxTime) opts.push('time', 'time');
   const r = pick(opts);
   if (r === 'time') { grantTime(CFG.CLOCK_SECONDS, 'MYSTERY'); floatText(x, y, '+' + CFG.CLOCK_SECONDS + 's', '#3dffa0', 36); }
   else if (r === 'bomb') { popup('BOMB!', '', '#ff8a2a', 'fx'); bombAt(x, y, CELL * 1.7); }
-  else if (r === 'laser') { popup('LASER BALL', '', '#4fd8ff', 'fx'); const d = Math.ceil(S.rowNum * 0.4) + 2; laser(x, y, true, d); laser(x, y, false, d); }
+  else if (r === 'laser') { popup('LASER BALL', '', '#4fd8ff', 'fx'); const d = Math.ceil((S.rowNum + S.off) * 0.4) + 2; laser(x, y, true, d); laser(x, y, false, d); }
   else if (r === 'double') { S.mult = 2; S.multT = CFG.DOUBLE_SECONDS; popup('2X POINTS', CFG.DOUBLE_SECONDS + ' SECONDS', '#ffc23d', 'fx'); Snd.bonus(); }
   else if (r === 'balls') { S.pending += 3; popup('+3 BALLS', '', '#ffffff', 'fx'); Snd.pickup(); }
 }
@@ -586,9 +680,9 @@ function insidePoly(px, py, poly) {
   }
   return true;
 }
-function collideBall(ball, b) {
-  if (ball.x + BR < b.x || ball.x - BR > b.x + SIZE || ball.y + BR < b.y || ball.y - BR > b.y + SIZE) return false;
-  const poly = brickPoly(b);
+function collideBall(ball, b) { return collidePoly(ball, brickPoly(b), b.x, b.y, b.x + SIZE, b.y + SIZE); }
+function collidePoly(ball, poly, x0, y0, x1, y1) {
+  if (ball.x + BR < x0 || ball.x - BR > x1 || ball.y + BR < y0 || ball.y - BR > y1) return false;
   let best = Infinity, cx = 0, cy = 0;
   for (let i = 0; i < poly.length; i++) {
     const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
@@ -615,6 +709,96 @@ function fixAngle(ball) { // never let a ball travel almost horizontally forever
     ball.vx = (ball.vx < 0 ? -1 : 1) * Math.sqrt(1 - MIN * MIN);
   }
   const l = Math.hypot(ball.vx, ball.vy); ball.vx /= l; ball.vy /= l;
+}
+
+
+/* ---------------- Boss ---------------- */
+function startBoss() {
+  const L = S.level, d = LEVELS[L], w = d.cols * CELL - GAP, h = Math.round(w * (d.big ? .74 : .82));
+  S.stage = 'boss';
+  S.boss = { d, x: (W - w) / 2, y: -h - 20, w, h, cx: (W - w) / 2, amp: Math.max(0, (W - w) / 2 - 6 - w * .08), t: 0, hp: d.hp, max: d.hp, flash: 0, dead: false,
+    shield: false, cyc: 4.5, warn: 0, spawnT: 5, stompT: 9, enraged: false, hitAt: 0,
+    descent: (5 + L * .7) * (d.big ? .8 : 1), sway: 0.5 + L * 0.04, targetY: 70, look: 0 };
+  S.freeze = 2.6; S.intro = { t: 0, name: d.name, big: !!d.big };
+  S.aiming = false;
+  Snd.roar();
+}
+function damageBoss(amt) {
+  const B = S.boss;
+  if (!B || B.dead || amt <= 0) return;
+  if (B.shield) { Snd.clink(); B.shieldFlash = .15; return; }
+  const now = performance.now();
+  B.hp = Math.max(0, B.hp - amt); B.flash = .1;
+  addScore(amt * 2);
+  if (now - B.hitAt > 70) { B.hitAt = now; Snd.bossHit(); burst(B.x + B.w / 2 + rand(-B.w / 3, B.w / 3), B.y + B.h * .6, '#fff3c4', 5, 300); }
+  if (!B.enraged && B.d.big && B.hp <= B.max / 2) { B.enraged = true; popup('ENRAGED!', '', '#ff4d6d', 'fx'); Snd.roar(); S.shake = 18; }
+  if (B.hp <= 0) killBoss();
+}
+function killBoss() {
+  const B = S.boss;
+  B.dead = true; S.won = true; B.deadT = 0;
+  for (const b of S.bricks) { if (!b.dead) { b.dead = true; burst(b.x + SIZE / 2, b.y + SIZE / 2, b.color, 10); } }
+  for (const it of S.items) it.dead = true;
+  mode = 'ending'; S.endT = 0; S.aiming = false; elRecall.disabled = true;
+  S.popups = [{ text: 'BOSS', sub: 'DEFEATED!', color: '#ffc23d', kind: 'end', t: 0, dur: 99 }];
+  S.shake = 30; Snd.boom(); Snd.win();
+  burst(B.x + B.w / 2, B.y + B.h / 2, '#ffd35a', 60, 900);
+  S.rings.push({ x: B.x + B.w / 2, y: B.y + B.h / 2, t: 0, dur: .8, r: B.w, color: '#fff3c4', fill: true });
+}
+function spawnMinions(n) {
+  const B = S.boss, hp = Math.max(2, Math.round(levelFor(S.rowNum + S.off) * .75 + S.level));
+  const cols = shuffle([0, 1, 2, 3, 4, 5, 6]);
+  const y = B.y + B.h + GAP;
+  for (let i = 0; i < n; i++) {
+    const c = cols.pop();
+    S.bricks.push({ id: ++uid, row: 900 + S.level, col: c, x: c * CELL + GAP / 2, y, hp, max: hp, mystery: false, shape: 0, color: B.d.color, flash: 0, dead: false });
+    burst(c * CELL + CELL / 2, y, B.d.color, 6, 240);
+  }
+  Snd.pickup();
+}
+function spawnSupport() { // balls + power orbs keep coming during the fight
+  const B = S.boss, cols = shuffle([0, 1, 2, 3, 4, 5, 6]), y = B.y + B.h + CELL * .6;
+  const pc = cols.pop();
+  S.items.push({ id: ++uid, type: 'plus', col: pc, x: pc * CELL + CELL / 2, y, r: 22, used: false, dead: false });
+  if (Math.random() < .5) {
+    const c = cols.pop();
+    S.items.push({ id: ++uid, type: pick(['laserH', 'laserV', 'bomb', 'bomb', 'clock']), col: c, x: c * CELL + CELL / 2, y, r: 24, used: false, dead: false });
+  }
+}
+function updateBoss(dt) {
+  const B = S.boss;
+  if (!B || B.dead) return;
+  const ab = B.d.abil, rage = B.enraged ? 1.5 : 1;
+  if (S.freeze > 0) { // slide in during the intro
+    B.y += (B.targetY - B.y) * Math.min(1, dt * 3.2);
+    return;
+  }
+  B.t += dt;
+  B.flash = Math.max(0, B.flash - dt); B.shieldFlash = Math.max(0, (B.shieldFlash || 0) - dt);
+  B.y += B.descent * dt * (B.enraged ? 1.2 : 1);
+  B.x = B.cx + Math.sin(B.t * B.sway * rage) * B.amp;
+  if (ab.includes('shield')) {
+    B.cyc -= dt * rage;
+    if (B.cyc <= 0) { B.shield = !B.shield; B.cyc = B.shield ? 2.6 : Math.max(3, 5.5 - S.level * .15); if (B.shield) Snd.clink(); }
+    B.warn = !B.shield && B.cyc < .8 ? 1 : 0;
+  }
+  if (ab.includes('spawn')) {
+    B.spawnT -= dt * rage;
+    if (B.spawnT <= 0) { B.spawnT = Math.max(5, 9 - S.level * .3); spawnMinions(S.level >= 6 ? 3 : 2); }
+  }
+  if (ab.includes('stomp')) {
+    B.stompT -= dt * rage;
+    if (B.stompT <= 0) { B.stompT = 10; B.y += 55; S.shake = 16; Snd.boom(); burst(B.x + B.w / 2, B.y + B.h, '#cfd8ff', 20, 500); floatText(B.x + B.w / 2, B.y + B.h + 30, 'STOMP!', '#ff8a2a', 44); }
+  }
+  S.supT -= dt;
+  if (S.supT <= 0) { S.supT = 6.5; spawnSupport(); }
+  if (B.y + B.h >= DANGER) failLevel('overrun');
+}
+function bossCollide(ball) {
+  const B = S.boss;
+  if (!B || B.dead) return;
+  const ix = B.w * .05, iy = B.h * .05, x0 = B.x + ix, y0 = B.y + iy, x1 = B.x + B.w - ix, y1 = B.y + B.h - iy;
+  if (collidePoly(ball, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], x0, y0, x1, y1)) damageBoss(1);
 }
 
 /* ---------------- Firing ---------------- */
@@ -663,25 +847,34 @@ function endVolley() {
 /* ---------------- Update ---------------- */
 function update(dt) {
   if (mode === 'play') {
-    S.elapsed += dt;
-    S.timeLeft -= dt;
-    if (S.mult > 1) { S.multT -= dt; if (S.multT <= 0) { S.mult = 1; S.multT = 0; } }
-    if (S.timeLeft <= 0) { S.timeLeft = 0; startEnding(); }
+    if (S.freeze > 0) { S.freeze -= dt; if (S.intro) S.intro.t += dt; if (S.freeze <= 0) S.intro = null; }
+    else {
+      S.elapsed += dt;
+      S.timeLeft -= dt;
+      if (S.mult > 1) { S.multT -= dt; if (S.multT <= 0) { S.mult = 1; S.multT = 0; } }
+      if (S.timeLeft <= 0) { S.timeLeft = 0; failLevel('time'); return; }
+    }
+    updateBoss(dt);
+    if (mode !== 'play') return;
   }
-  const live = mode === 'play';
+  const live = mode === 'play' && S.freeze <= 0;
 
   /* --- continuous descent --- */
   if (live) {
     let lowest = -Infinity;
     for (const b of S.bricks) if (!b.dead) lowest = Math.max(lowest, b.y + SIZE);
-    const target = lowest === -Infinity ? 6 : (lowest < H * 0.36 ? CFG.RUSH_MULT : 1);
+    const target = S.stage === 'boss' ? 1 : lowest === -Infinity ? 6 : (lowest < H * 0.36 ? CFG.RUSH_MULT : 1);
     S.descMul += (target - S.descMul) * Math.min(1, dt * 2);
     const base = CFG.DESCENT_START + (CFG.DESCENT_MAX - CFG.DESCENT_START) * Math.min(1, S.elapsed / CFG.DESCENT_RAMP);
     const dy = base * CELL * S.descMul * dt;
     for (const b of S.bricks) b.y += dy;
     for (const it of S.items) it.y += dy;
-    S.nextRowY += dy;
-    while (S.nextRowY >= -CELL * 0.0) { S.nextRowY -= CELL; spawnRow(S.nextRowY); }
+    if (S.stage === 'rows') {
+      S.nextRowY += dy;
+      while (S.nextRowY >= -CELL * 0.0 && S.rowNum < S.rowsTotal) { S.nextRowY -= CELL; spawnRow(S.nextRowY); }
+      if (S.rowNum >= S.rowsTotal && S.bricks.length === 0 && S.phase === 'idle') startBoss();
+    }
+    if (S.boss && !S.boss.dead) lowest = Math.max(lowest, S.boss.y + S.boss.h);
     S.danger = lowest === -Infinity ? 0 : clamp((lowest - (DANGER - 2.5 * CELL)) / (2.5 * CELL), 0, 1);
 
     // breaches
@@ -734,6 +927,7 @@ function update(dt) {
           for (const b of S.bricks) {
             if (!b.dead && collideBall(ball, b)) { Snd.hit(); damage(b, 1); }
           }
+          if (S.boss) bossCollide(ball);
           for (const it of S.items) {
             if (it.dead) continue;
             const over = (ball.x - it.x) ** 2 + (ball.y - it.y) ** 2 < (it.r + BR) ** 2;
@@ -780,18 +974,26 @@ function update(dt) {
   S.beams = S.beams.filter(b => b.t < b.dur);
   if (S.popups.length) { S.popups[0].t += dt; if (S.popups[0].t >= S.popups[0].dur) S.popups.shift(); }
   S.shake = Math.max(0, S.shake - dt * 40);
+  if (S.banner) { S.banner.t += dt; if (S.banner.t > 1.6) S.banner = null; }
 
   if (mode === 'ending') {
     S.endT += dt;
-    if (S.endT > 2.0) showResults();
+    const B = S.boss;
+    if (S.won && B) {
+      B.deadT += dt;
+      if (B.deadT < 1.6 && Math.random() < dt * 22) { burst(B.x + rand(0, B.w), B.y + rand(0, B.h), pick(['#ffd35a', '#ff8a2a', '#fff3c4', B.d.color]), 14, 600); S.shake = Math.max(S.shake, 12); if (Math.random() < .3) Snd.pop(); }
+    }
+    if (S.endT > (S.won ? 2.6 : 2.0)) { if (S.won) showClear(); else showResults(); }
   }
 }
 
-function startEnding() {
+function failLevel(why) {
+  if (mode !== 'play') return;
   mode = 'ending';
+  S.won = false; S.failWhy = why;
   S.endT = 0;
   S.aiming = false;
-  S.popups = [{ text: 'SCORE', sub: 'LOCKED', color: '#ffffff', kind: 'end', t: 0, dur: 99 }];
+  S.popups = [{ text: why === 'overrun' ? 'OVERRUN' : 'TIME', sub: why === 'overrun' ? 'THE BOSS WON' : 'UP', color: '#ffffff', kind: 'end', t: 0, dur: 99 }];
   elRecall.disabled = true;
   Snd.end();
 }
@@ -916,6 +1118,131 @@ function aimPath(dir) {
   return { pts, end: [x, y] };
 }
 
+
+/* ---------------- Boss drawing ---------------- */
+let _flashCv = null;
+function drawBossArt(B, x, y, w, h, now) {
+  const d = B.d, img = BOSS_IMG[d.art];
+  if (img) {
+    ctx.drawImage(img, x, y, w, h);
+    if (B.flash > 0) { // white hit flash, masked by the art
+      if (!_flashCv) _flashCv = document.createElement('canvas');
+      _flashCv.width = Math.ceil(w); _flashCv.height = Math.ceil(h);
+      const f = _flashCv.getContext('2d');
+      f.drawImage(img, 0, 0, w, h); f.globalCompositeOperation = 'source-atop'; f.fillStyle = 'rgba(255,255,255,.75)'; f.fillRect(0, 0, w, h);
+      ctx.drawImage(_flashCv, x, y);
+    }
+    return;
+  }
+  // procedural brick monster (placeholder until generated art lands in brick-blitz/)
+  const c = B.flash > 0 ? '#ffffff' : d.color, dark = shade(c, -45), lite = shade(c, 40);
+  ctx.save(); ctx.translate(x, y);
+  ctx.lineJoin = 'round';
+  const t = now * 3;
+  // art-specific extras behind the body
+  if (d.art === 'bat') {
+    for (const sd of [-1, 1]) {
+      ctx.fillStyle = dark; ctx.beginPath();
+      const bx = sd < 0 ? 0 : w, flap = Math.sin(t * 2) * h * .05;
+      ctx.moveTo(bx, h * .25); ctx.lineTo(bx + sd * w * .22, h * (.02 + flap / h)); ctx.lineTo(bx + sd * w * .2, h * .45); ctx.lineTo(bx + sd * w * .1, h * .6); ctx.lineTo(bx, h * .7); ctx.closePath(); ctx.fill();
+    }
+  }
+  if (d.art === 'golem') {
+    for (const sd of [-1, 1]) { roundRect(sd < 0 ? -w * .06 : w * .84, h * .38, w * .22, h * .5, 14); ctx.fillStyle = dark; ctx.fill(); roundRect(sd < 0 ? -w * .04 : w * .86, h * .42, w * .18, h * .2, 10); ctx.fillStyle = c; ctx.fill(); }
+  }
+  if (d.art === 'king') { ctx.fillStyle = '#7b2fd9'; ctx.beginPath(); ctx.moveTo(w * .05, h * .35); ctx.lineTo(-w * .04, h * 1.0); ctx.lineTo(w * 1.04, h * 1.0); ctx.lineTo(w * .95, h * .35); ctx.closePath(); ctx.fill(); }
+  // body: stacked bricks
+  const bx0 = w * .06, by0 = h * .14, bw = w * .88, bh = h * .84;
+  const bodyPath = () => { ctx.beginPath(); if (d.art === 'turtle' || d.art === 'blob') { ctx.ellipse(w / 2, by0 + bh * .52, bw / 2, bh * .5, 0, 0, Math.PI * 2); } else roundRect(bx0, by0, bw, bh, w * .08); };
+  bodyPath(); const g = ctx.createLinearGradient(0, by0, 0, by0 + bh); g.addColorStop(0, lite); g.addColorStop(1, dark);
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = shade(c, -70); ctx.stroke();
+  ctx.save(); bodyPath(); ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 3;
+  const rows = 5, rh = bh / rows;
+  for (let r = 1; r < rows; r++) { ctx.beginPath(); ctx.moveTo(0, by0 + r * rh); ctx.lineTo(w, by0 + r * rh); ctx.stroke(); }
+  for (let r = 0; r < rows; r++) for (let k = (r % 2) * .5; k < 5; k++) { const vx = bx0 + k * bw / 4; ctx.beginPath(); ctx.moveTo(vx, by0 + r * rh); ctx.lineTo(vx, by0 + (r + 1) * rh); ctx.stroke(); }
+  ctx.restore();
+  // studs on top
+  const studs = d.art === 'bat' ? 2 : d.big ? 5 : 3;
+  for (let i = 0; i < studs; i++) { const sx = w * (.5 + (i - (studs - 1) / 2) * .17), sy = by0 + (d.art === 'turtle' ? bh * .02 : 0); roundRect(sx - w * .05, sy - h * .07, w * .1, h * .09, 6); ctx.fillStyle = lite; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = shade(c, -70); ctx.stroke(); }
+  if (d.art === 'bat') for (const sd of [-1, 1]) { ctx.fillStyle = dark; ctx.beginPath(); const ex = w / 2 + sd * w * .28; ctx.moveTo(ex - w * .07, by0 + 4); ctx.lineTo(ex, by0 - h * .13); ctx.lineTo(ex + w * .07, by0 + 4); ctx.fill(); }
+  if (d.art === 'turtle') { ctx.fillStyle = shade(c, -25); ctx.beginPath(); ctx.ellipse(w / 2, by0 + bh * .28, bw * .34, bh * .2, 0, Math.PI, 0); ctx.fill(); }
+  if (d.art === 'king') { // crown
+    ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 5; ctx.beginPath();
+    const cx0 = w * .22, cx1 = w * .78, cy1 = by0 + 6, cy0 = by0 - h * .16;
+    ctx.moveTo(cx0, cy1); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0 + (cx1 - cx0) * .25, cy0 + h * .06); ctx.lineTo(w / 2, cy0 - h * .03); ctx.lineTo(cx0 + (cx1 - cx0) * .75, cy0 + h * .06); ctx.lineTo(cx1, cy0); ctx.lineTo(cx1, cy1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // face
+  const ey = by0 + bh * .38, ex = w * .2, er = Math.min(w, h) * (d.big ? .1 : .115);
+  const look = B.look || 0;
+  for (const sd of [-1, 1]) {
+    const cx = w / 2 + sd * ex;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx, ey, er, er * 1.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#1b1030'; ctx.stroke();
+    ctx.fillStyle = d.big ? '#ff2a2a' : '#1b1030'; ctx.beginPath(); ctx.arc(cx + look * er * .35, ey + er * .15, er * .5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1b1030'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - sd * er * 1.3, ey - er * 1.5 + (sd < 0 ? 0 : 0)); ctx.lineTo(cx + sd * er * .7, ey - er * 1.05 - er * .4 * 0 + er * .5); ctx.stroke();
+  }
+  // mouth
+  const my = by0 + bh * .72, mw = w * .34, open = B.hp < B.max * .4 || B.flash > 0 ? .16 : .1;
+  ctx.fillStyle = '#2a0a20'; ctx.beginPath(); ctx.moveTo(w / 2 - mw / 2, my); ctx.lineTo(w / 2 + mw / 2, my); ctx.lineTo(w / 2 + mw * .4, my + h * open); ctx.lineTo(w / 2 - mw * .4, my + h * open); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1b1030'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) { const tx = w / 2 - mw / 2 + (i + .5) * mw / 4; ctx.beginPath(); ctx.moveTo(tx - mw * .09, my + 2); ctx.lineTo(tx + mw * .09, my + 2); ctx.lineTo(tx, my + h * .06); ctx.closePath(); ctx.fill(); }
+  if (B.flash > 0) { bodyPath(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fill(); }
+  ctx.restore();
+}
+function drawBoss(now) {
+  const B = S.boss;
+  if (!B) return;
+  if (B.dead && B.deadT > 1.5) return;
+  ctx.save();
+  const bob = Math.sin(now * 4) * 4;
+  let x = B.x, y = B.y + bob;
+  if (B.dead) { x += rand(-8, 8); y += rand(-8, 8); ctx.globalAlpha = Math.max(0, 1 - (B.deadT - 1) * 2); }
+  const lx = S.launcherX; B.look = clamp((lx - (B.x + B.w / 2)) / (W / 2), -1, 1);
+  if (B.shield) { // bubble
+    const k = .6 + .4 * Math.sin(now * 12);
+    ctx.fillStyle = `rgba(90,200,255,${.16 + .08 * k})`; ctx.strokeStyle = `rgba(150,230,255,${.6 + .3 * k})`; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.ellipse(x + B.w / 2, y + B.h / 2, B.w / 2 + 16, B.h / 2 + 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (B.warn && Math.sin(now * 40) > 0) {
+    ctx.strokeStyle = 'rgba(150,230,255,.5)'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.ellipse(x + B.w / 2, y + B.h / 2, B.w / 2 + 16, B.h / 2 + 16, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  drawBossArt(B, x, y, B.w, B.h, now);
+  if (B.shieldFlash > 0) { ctx.strokeStyle = `rgba(255,255,255,${B.shieldFlash / .15})`; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(x + B.w / 2, y + B.h / 2, B.w / 2 + 16, B.h / 2 + 16, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
+function drawBossBar() {
+  const B = S.boss;
+  if (!B || (B.dead && B.deadT > .6)) return;
+  const bx = 30, by = 14, bw = W - 60, bh = 30, k = clamp(B.hp / B.max, 0, 1);
+  ctx.save();
+  roundRect(bx, by, bw, bh, 15); ctx.fillStyle = 'rgba(5,8,28,.85)'; ctx.fill();
+  if (k > 0) { ctx.save(); roundRect(bx, by, bw, bh, 15); ctx.clip(); const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, B.shield ? '#9fe6ff' : '#ff6b6b'); g.addColorStop(1, B.shield ? '#2d8cff' : '#c4162f'); ctx.fillStyle = g; ctx.fillRect(bx, by, bw * k, bh); ctx.restore(); }
+  roundRect(bx, by, bw, bh, 15); ctx.lineWidth = 4; ctx.strokeStyle = B.shield ? '#9fe6ff' : '#ffd84a'; ctx.stroke();
+  ctx.font = `20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(B.d.name + (B.shield ? '  SHIELD' : ''), W / 2, by + bh / 2 + 2);
+  ctx.fillStyle = '#fff'; ctx.fillText(B.d.name + (B.shield ? '  SHIELD' : ''), W / 2, by + bh / 2);
+  ctx.restore();
+}
+function drawIntro() {
+  const I = S.intro;
+  if (!I) return;
+  const k = I.t, a = k < .3 ? k / .3 : k > 2.2 ? Math.max(0, (2.6 - k) / .4) : 1;
+  const slide = easeBack(Math.min(1, k / .45));
+  ctx.save();
+  ctx.globalAlpha = a;
+  const y = H * .5;
+  ctx.fillStyle = 'rgba(30,0,10,.85)'; ctx.fillRect(0, y - 120, W, 240);
+  ctx.fillStyle = '#ff2a4a';
+  for (let x = -60 + (k * 120) % 60; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, y - 120); ctx.lineTo(x + 30, y - 120); ctx.lineTo(x + 10, y - 100); ctx.lineTo(x - 20, y - 100); ctx.fill(); ctx.beginPath(); ctx.moveTo(x, y + 120); ctx.lineTo(x + 30, y + 120); ctx.lineTo(x + 10, y + 100); ctx.lineTo(x - 20, y + 100); ctx.fill(); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const bl = Math.sin(k * 14) > 0;
+  ctx.font = `46px ${FONT}`; ctx.fillStyle = bl ? '#ffd84a' : '#ff8a2a'; ctx.fillText(I.big ? 'MEGA BOSS' : 'WARNING', W / 2, y - 62);
+  ctx.save(); ctx.translate(W / 2 + (1 - slide) * 500, y + 18); ctx.font = `${I.name.length > 11 ? 76 : 96}px ${FONT}`;
+  ctx.lineWidth = 16; ctx.strokeStyle = '#2a0a20'; ctx.strokeText(I.name, 0, 0); ctx.fillStyle = '#fff'; ctx.fillText(I.name, 0, 0); ctx.restore();
+  ctx.font = `34px ${FONT}`; ctx.fillStyle = '#ffb4c0'; ctx.fillText('LEVEL ' + S.level + ' BOSS FIGHT', W / 2, y + 92);
+  ctx.restore();
+}
+
 function render(now) {
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -953,6 +1280,7 @@ function render(now) {
 
   for (const it of S.items) drawItem(it, now);
   for (const b of S.bricks) drawBrick(b);
+  drawBoss(now);
 
   // rings
   for (const r of S.rings) {
@@ -1012,6 +1340,10 @@ function render(now) {
   ctx.globalAlpha = 1;
   ctx.restore();
 
+  drawBossBar();
+  drawIntro();
+  if (S.banner) { const bn = S.banner, ba = Math.min(1, bn.t / .2) * (bn.t > 1.2 ? Math.max(0, (1.6 - bn.t) / .4) : 1); ctx.save(); ctx.globalAlpha = ba; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `84px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#081236'; ctx.strokeText(bn.text, W / 2, H * .34); ctx.fillStyle = '#fff'; ctx.fillText(bn.text, W / 2, H * .34); ctx.font = `34px ${FONT}`; ctx.lineWidth = 9; ctx.strokeText(bn.sub, W / 2, H * .34 + 64); ctx.fillStyle = '#ffd84a'; ctx.fillText(bn.sub, W / 2, H * .34 + 64); ctx.restore(); }
+
   // big popup
   const p = S.popups[0];
   if (p) {
@@ -1047,6 +1379,7 @@ function render(now) {
     ctx.restore();
   }
 
+  if (mode === 'ending' && S.won && S.endT < .5) { ctx.fillStyle = `rgba(255,255,255,${(.5 - S.endT) * 1.4})`; ctx.fillRect(0, 0, W, H); }
   if (mode === 'ending') {
     ctx.fillStyle = `rgba(4,7,22,${Math.min(.5, S.endT * .5)})`;
     ctx.fillRect(0, 0, W, H);
@@ -1064,18 +1397,16 @@ function hud() {
   }
   const tt = fmt(S.timeLeft);
   if (tt !== lastTimeTxt) { elTime.textContent = tt; lastTimeTxt = tt; }
-  elFill.style.transform = `scaleX(${clamp(S.timeLeft / CFG.START_TIME, 0, 1)})`;
-  elTimer.classList.toggle('low', S.timeLeft <= 10 && mode === 'play');
+  elFill.style.transform = `scaleX(${clamp(S.timeLeft / S.maxTime, 0, 1)})`;
+  elTimer.classList.toggle('low', S.timeLeft <= 10 && mode === 'play' && S.freeze <= 0);
   elMult.style.display = S.mult > 1 ? 'inline-block' : 'none';
   if (S.mult > 1) elMult.textContent = '2X · ' + Math.ceil(S.multT) + 's';
 
   let txt, pct;
-  if (S.granted >= CFG.MAX_TOTAL_TIME) { txt = 'MAX TIME BANKED · 4:00 RUN'; pct = 100; }
+  if (S.stage === 'boss' && S.boss) { txt = 'LEVEL ' + S.level + ' · BOSS FIGHT · ' + S.boss.d.name; pct = 100 * S.boss.hp / S.boss.max; elBonusFill.style.background = 'linear-gradient(90deg,#c4162f,#ff6b6b)'; }
   else {
-    const prev = S.bonusIdx === 0 ? 0 : bonusThreshold(S.bonusIdx - 1);
-    const next = bonusThreshold(S.bonusIdx);
-    pct = clamp((S.score - prev) / (next - prev) * 100, 0, 100);
-    txt = `NEXT +${CFG.BONUS_SECONDS}s AT ${next.toLocaleString()} · BONUS ${fmtShort(S.granted - CFG.START_TIME)} / ${fmtShort(CFG.MAX_TOTAL_TIME - CFG.START_TIME)}`;
+    txt = 'LEVEL ' + S.level + ' · WAVE ' + Math.min(S.rowNum, S.rowsTotal) + '/' + S.rowsTotal + ' · BOSS: ' + LEVELS[S.level].name;
+    pct = 100 * Math.min(S.rowNum, S.rowsTotal) / S.rowsTotal; elBonusFill.style.background = '';
   }
   if (txt !== lastBonusTxt) { elBonusText.textContent = txt; lastBonusTxt = txt; }
   elBonusFill.style.width = pct + '%';
@@ -1088,7 +1419,7 @@ function toLogical(e) {
 }
 const stage = $('stage');
 stage.addEventListener('pointerdown', e => {
-  if (mode !== 'play' || S.phase !== 'idle') return;
+  if (mode !== 'play' || S.phase !== 'idle' || S.freeze > 0) return;
   Snd.init();
   S.aiming = true;
   const p = toLogical(e);
@@ -1111,10 +1442,15 @@ stage.addEventListener('pointercancel', () => { if (S) S.aiming = false; });
 elRecall.addEventListener('click', recall);
 $('pauseBtn').addEventListener('click', () => { if (mode === 'play') pause(); else if (mode === 'paused') resume(); });
 $('muteBtn').addEventListener('click', () => { Snd.on = !Snd.on; store.set('bb_sound', Snd.on); Snd.init(); paintMute(); });
-$('playBtn').addEventListener('click', start);
-$('againBtn').addEventListener('click', start);
+$('playBtn').addEventListener('click', () => startLevel(prog.cleared >= MAXLV ? 1 : nextLevel()));
+$('levelsBtn').addEventListener('click', showLevels);
+$('levelsBack').addEventListener('click', () => { paintBest(); showOv('startOv'); });
+for (const id of ['pauseLevels', 'clearLevels', 'failLevels']) $(id).addEventListener('click', showLevels);
+$('againBtn').addEventListener('click', () => startLevel(S.level));
+$('replayBtn').addEventListener('click', () => startLevel(S.level));
+$('nextBtn').addEventListener('click', () => { const n = +$('nextBtn').dataset.lv; if (n) startLevel(n); else showLevels(); });
 $('resumeBtn').addEventListener('click', resume);
-$('restartBtn').addEventListener('click', start);
+$('restartBtn').addEventListener('click', () => startLevel(S.level));
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
 window.addEventListener('keydown', e => {
   if (e.key === 'p' || e.key === 'Escape') { if (mode === 'play') pause(); else if (mode === 'paused') resume(); }
@@ -1123,44 +1459,89 @@ window.addEventListener('keydown', e => {
 
 function showOv(id) { for (const o of document.querySelectorAll('.overlay')) o.classList.toggle('show', o.id === id); }
 
-function start() {
-  Snd.init();
-  S = newState();
-  // pre-fill the top of the board
-  S.nextRowY = CELL * 2;
-  spawnRow(CELL * 2);
+function prefill() {
+  S.nextRowY = CELL * 2; spawnRow(CELL * 2);
   S.nextRowY = CELL; spawnRow(CELL);
   S.nextRowY = 0; spawnRow(0);
+}
+function startLevel(L) {
+  Snd.init();
+  L = clamp(L | 0 || 1, 1, MAXLV);
+  prog.cur = L; saveProg();
+  S = newState(L);
+  prefill();
   mode = 'play';
   lastTimeTxt = ''; lastBonusTxt = '';
   elRecall.disabled = true;
+  window.__naT0 = performance.now();
+  S.banner = { text: 'LEVEL ' + L, sub: 'BOSS: ' + LEVELS[L].name, t: 0 };
   showOv(null);
   resize();
 }
 function pause() { mode = 'paused'; if (S) S.aiming = false; showOv('pauseOv'); }
 function resume() { mode = 'play'; showOv(null); last = performance.now(); }
 
-function showResults() {
+function starsFor(timeLeft, granted) { const r = timeLeft / granted; return r >= .4 ? 3 : r >= .18 ? 2 : 1; }
+function starRow(el, n) {
+  el.innerHTML = [0, 1, 2].map(i => `<img src="ui/kit/${i < n ? 'star' : 'star-empty'}.webp" class="${i < n ? 'on' : 'off'}" style="animation-delay:${.25 + i * .28}s" alt="">`).join('');
+}
+function showClear() {
   mode = 'over';
-  const best = store.get('bb_best', 0);
-  const score = Math.floor(S.score);
-  const isNew = score > best;
-  if (isNew) store.set('bb_best', score);
-  window.__naReport({game:'brick-blitz', score, stars: 0, level: null, won: true});
+  const L = S.level, left = Math.max(0, S.timeLeft);
+  const stars = starsFor(left, S.granted);
+  const score = Math.floor(S.score + left * 5);
+  const prevBest = prog.best[L] || 0, isNew = score > prevBest;
+  if (isNew) prog.best[L] = score;
+  prog.stars[L] = Math.max(prog.stars[L] || 0, stars);
+  prog.cleared = Math.max(prog.cleared, L);
+  prog.cur = Math.min(MAXLV, L + 1);
+  saveProg();
+  store.set('bb_best', Math.max(store.get('bb_best', 0), score));
+  window.__naReport({ game: 'brick-blitz', score, stars, level: L, won: true, extra: { boss: LEVELS[L].name } });
+  const last = L >= MAXLV;
+  $('clrHd').textContent = last ? 'YOU WIN!' : 'LEVEL ' + L + ' COMPLETE';
+  $('clrBoss').textContent = LEVELS[L].name + ' DEFEATED';
+  starRow($('clrStars'), stars);
   $('finalScore').textContent = score.toLocaleString();
   $('newBest').style.display = isNew ? 'block' : 'none';
-  $('bestEnd').textContent = 'BEST: ' + Math.max(best, score).toLocaleString();
   $('stBricks').textContent = S.stats.bricks;
   $('stCombo').textContent = S.stats.bestCombo;
-  $('stBonus').textContent = '+' + fmtShort(S.stats.bonusTime);
+  $('stBonus').textContent = fmtShort(left);
   $('stPlayed').textContent = fmtShort(S.elapsed);
-  showOv('resultOv');
+  $('nextBtn').textContent = last ? 'ALL LEVELS' : 'NEXT LEVEL';
+  $('nextBtn').dataset.lv = last ? '' : L + 1;
+  showOv('clearOv');
   paintBest();
 }
-function paintBest() {
-  const b = store.get('bb_best', 0);
-  $('bestStart').textContent = b ? 'BEST: ' + b.toLocaleString() : '';
+function showResults() { // level failed
+  mode = 'over';
+  const why = S.failWhy, score = Math.floor(S.score);
+  window.__naReport({ game: 'brick-blitz', score, stars: 0, level: S.level, won: false });
+  $('failHd').textContent = why === 'overrun' ? 'OVERRUN!' : "TIME'S UP";
+  $('failTag').textContent = why === 'overrun' ? 'The boss reached the red line.' : 'The clock ran out.';
+  $('failScore').textContent = score.toLocaleString();
+  $('failBoss').textContent = S.stage === 'boss' && S.boss ? 'LEVEL ' + S.level + ' · ' + S.boss.d.name + ' had ' + Math.ceil(100 * S.boss.hp / S.boss.max) + '% health left' : 'LEVEL ' + S.level + ' · reached wave ' + Math.min(S.rowNum, S.rowsTotal) + '/' + S.rowsTotal;
+  showOv('failOv');
 }
+function paintBest() {
+  const n = nextLevel(), done = prog.cleared >= MAXLV;
+  $('playBtn').textContent = done ? 'PLAY AGAIN' : prog.cleared ? 'CONTINUE · LEVEL ' + n : 'PLAY';
+  const tot = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+  $('bestStart').textContent = prog.cleared ? 'LEVELS CLEARED ' + prog.cleared + '/' + MAXLV + ' · ' + tot + '/' + MAXLV * 3 + ' STARS' : '';
+}
+function showLevels() {
+  const g = $('lvlGrid'); g.innerHTML = '';
+  for (let L = 1; L <= MAXLV; L++) {
+    const b = document.createElement('button');
+    const locked = L > prog.cleared + 1, st = prog.stars[L] || 0;
+    b.className = 'lv' + (LEVELS[L].big ? ' boss' : '') + (L === nextLevel() && prog.cleared < MAXLV ? ' cur' : '');
+    b.disabled = locked; b.dataset.lv = L;
+    b.innerHTML = `<small>${LEVELS[L].big ? 'MEGA' : ''}</small>${L}<span class="ms">${[0, 1, 2].map(i => `<img src="ui/kit/${i < st ? 'star' : 'star-empty'}.webp" alt="">`).join('')}</span>`;
+    g.appendChild(b);
+  }
+  showOv('levelsOv');
+}
+$('lvlGrid').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.lv); });
 
 /* ---------------- Loop ---------------- */
 let last = performance.now();
@@ -1168,18 +1549,19 @@ function loop(t) {
   const dt = Math.min(.033, (t - last) / 1000);
   last = t;
   if (mode === 'play' || mode === 'ending') update(dt);
+  else if (S && S.intro) { /* menu */ }
   if (S) { render(t / 1000); hud(); }
   requestAnimationFrame(loop);
 }
 
 // idle demo board behind the start screen
-S = newState();
-S.nextRowY = CELL * 2; spawnRow(CELL * 2); S.nextRowY = CELL; spawnRow(CELL); S.nextRowY = 0; spawnRow(0);
+S = newState(1);
+prefill();
 paintBest();
 resize();
 if (document.fonts && document.fonts.load) document.fonts.load(`40px ${FONT}`).catch(() => {});
 requestAnimationFrame(loop);
-if (/[?&]debug\b/.test(location.search)) window.__bb = { state: () => S, CFG, W, H, FLOOR, scale: () => scale };
+if (/[?&]debug\b/.test(location.search)) window.__bb = { state: () => S, CFG, W, H, FLOOR, scale: () => scale, start: startLevel, fire, aim: aimFrom, prog, LEVELS };
 })();
 </script>
 <script src="ui/ui.js"></script>
