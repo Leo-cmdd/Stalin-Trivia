@@ -1,5 +1,6 @@
 /* Roarcade in-game UI, shared by the 6 games (load after ui.js). Markup classes live in ui/game.css.
-   GUI.banner({ kicker, title, sub, img, tone, ms })  slim in-play banner under the HUD; queued, one at a time
+   GUI.banner({ kicker, title, sub, img, tone, ms, now, keep, group })  slim in-play banner under the HUD; queued, one at a time.
+       now: jump the queue (and cut a current banner short unless it is marked keep); group: a newer banner of the same group replaces the older
    GUI.announce({ kicker, title, sub, ms })            big ribbon in the middle (level start, stage clear); same queue
    GUI.card({ ribbon, img, title, text, cta, onClose }) a shared modal card; joins the card queue
    GUI.sound(btn)                                       turns a HUD button into the shared sound toggle (NA 'sound' setting)
@@ -36,7 +37,9 @@
     if (typeof o === 'string') o = { title: o };
     if (cur && cur.o.title === o.title && cur.o.sub === o.sub) return;               // same message already up
     if (Q.some(function (q) { return q.title === o.title && q.sub === o.sub; })) return;
-    if (o.now) { Q.unshift(o); if (cur) done(); } else Q.push(o);
+    if (o.group) for (var i = Q.length - 1; i >= 0; i--) if (Q[i].group === o.group) Q.splice(i, 1); // a newer one of its kind replaces the older
+    var swap = cur && o.group && cur.o.group === o.group;
+    if (o.now || swap) { Q.unshift(o); if (cur && (swap || !cur.o.keep)) done(); } else Q.push(o);
     while (Q.length > 4) Q.splice(Q.findIndex(function (q) { return !q.keep; }) >>> 0, 1); // drop the oldest small news
     next();
   };
