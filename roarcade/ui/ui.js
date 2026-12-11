@@ -69,15 +69,17 @@
       var x = document.createElement('button'); x.type = 'button'; x.className = 'u-x'; x.setAttribute('aria-label', 'Close');
       x.addEventListener('click', function (e) {
         e.stopPropagation();
-        var resume = card.querySelector('#resumeBtn');
-        if (resume) resume.click(); else leave();
+        var resume = card.querySelector('#resumeBtn'), own = card.querySelector('.xbtn, [data-close]');
+        if (resume) resume.click(); else if (own) own.click(); else leave();
       });
       card.appendChild(x);
+      var ov = card.closest('.overlay'), res = card.querySelector('#resumeBtn');
+      if (ov && /pause/i.test(ov.id) && res) { card.classList.add('u-pause'); res.classList.add('g-resume'); }
     });
-    document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
+    document.querySelectorAll('.overlay .card, #hearts, #hud, .hud, #banner, .g-hud, .g-strip').forEach(function (r) { if (r.matches('.card')) numbers(r); watch(r); });
   }
   /* secondary card actions become icon-only buttons (like the bottom nav); the label stays for screen readers */
-  var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP/, 'tab-road'], [/OPTION/, 'gear']];
+  var ICONS = [[/LOBBY/, 'home'], [/REPLAY|RETRY|RESTART|AGAIN/, 'replay'], [/SECTOR|MAP|LEVELS/, 'tab-road'], [/OPTION/, 'gear']];
   function iconize() {
     document.querySelectorAll('.overlay .card .btn.alt, .overlay .card .btn.ghost, .overlay .card .btn.cyan, .overlay .card .lobby-btn').forEach(function (b) {
       if (b.dataset.ic) { if (!b.querySelector('.ki')) paint(b); return; }
@@ -108,7 +110,32 @@
       row.innerHTML = (L.xp ? '<span>' + UI.ki('crown') + '<b>+' + L.xp + '</b></span>' : '') + (L.coins ? '<span>' + UI.ki('coin') + '<b>+' + L.coins + '</b></span>' : '') +
         '<span>' + UI.ki('chest-wood') + '<b>' + Math.min(meter, 3) + '/3</b></span>';
       var first = card.querySelector('.btn'); card.insertBefore(row, first);
+      countUp(row, card);
     }
+  }
+  /* reward pills count up from 0 and a few coins fly from the stars into the coin pill */
+  function countUp(row, card) {
+    var reduce = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    [].forEach.call(row.querySelectorAll('b'), function (b) {
+      var m = /^(\+?)(\d+)(.*)$/.exec(b.textContent); if (!m || reduce) return;
+      var to = +m[2], t0 = 0; b.textContent = m[1] + '0' + m[3];
+      setTimeout(function () { requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 700); b.textContent = m[1] + Math.round(to * (1 - Math.pow(1 - k, 3))) + m[3]; if (k < 1) requestAnimationFrame(step); }); }, 1150);
+    });
+    var coin = row.querySelector('img[src*="coin.webp"]'); if (!coin || reduce) return;
+    var src = card.querySelector('.stars, .stars3, #winStars, #clrStars') || card.querySelector('.hd') || card;
+    setTimeout(function () {
+      if (!coin.isConnected) return;
+      var a = src.getBoundingClientRect(), b = coin.getBoundingClientRect(), pill = coin.parentNode;
+      for (var i = 0; i < 7; i++) (function (i) {
+        var c = document.createElement('img'); c.className = 'g-coin'; c.src = base + 'kit/coin.webp'; c.alt = '';
+        var x0 = a.left + a.width * (.3 + Math.random() * .4), y0 = a.top + a.height * .5, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+        c.style.cssText = 'position:fixed;z-index:90;left:' + x0 + 'px;top:' + y0 + 'px;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none';
+        document.body.appendChild(c);
+        var an = c.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: 'translate(' + ((x1 - x0) * .3 + (i - 3) * 14) + 'px,' + (-50 - Math.random() * 30) + 'px) scale(1.15)', opacity: 1, offset: .35 },
+          { transform: 'translate(' + (x1 - x0) + 'px,' + (y1 - y0) + 'px) scale(.7)', opacity: 1 }], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' });
+        an.onfinish = function () { c.remove(); pill.classList.remove('g-hit'); void pill.offsetWidth; pill.classList.add('g-hit'); };
+      })(i);
+    }, 1050);
   }
   function watchResults() {
     document.querySelectorAll('.overlay').forEach(function (ov) {
