@@ -400,7 +400,7 @@ const LEVELS = [null,
   { name: 'SHELLY PRIME', art: 'turtle', color: '#ffad1f', cols: 4, hp: 210, abil: ['sway', 'shield', 'stomp'] },
   { name: 'BLOB KING',    art: 'blob',   color: '#5fc42c', cols: 4, hp: 250, abil: ['sway', 'spawn', 'shield'] },
   { name: 'THE FRACTURE', art: 'bat',    color: '#ff3d5e', cols: 4, hp: 300, abil: ['sway', 'spawn', 'shield', 'stomp'] },
-  { name: 'BRICK KING',   art: 'king',   color: '#ffc23d', cols: 6, hp: 420, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
+  { name: 'BRICK KING',   art: 'king',   color: '#ffc23d', cols: 6, hp: 380, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
 ];
 const MAXLV = 10;
 const rowsFor = L => 10 + 2 * L;            // waves before the boss
@@ -718,7 +718,7 @@ function startBoss() {
   S.stage = 'boss';
   S.boss = { d, x: (W - w) / 2, y: -h - 20, w, h, cx: (W - w) / 2, amp: Math.max(0, (W - w) / 2 - 6 - w * .08), t: 0, hp: d.hp, max: d.hp, flash: 0, dead: false,
     shield: false, cyc: 4.5, warn: 0, spawnT: 5, stompT: 9, enraged: false, hitAt: 0,
-    descent: 5 + L * .7, sway: 0.5 + L * 0.04, targetY: 70, look: 0 };
+    descent: (5 + L * .7) * (d.big ? .8 : 1), sway: 0.5 + L * 0.04, targetY: 70, look: 0 };
   S.freeze = 2.6; S.intro = { t: 0, name: d.name, big: !!d.big };
   S.aiming = false;
   Snd.roar();
