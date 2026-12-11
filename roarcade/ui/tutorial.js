@@ -15,9 +15,9 @@
       { a: 'tap', x: 30, y: 45, t: 'Let go to fire every ball' },
       { a: 'none', icon: 'bolt', t: 'Break bricks before they reach the red line. Beat the clock!' } ] },
     'river-run': { start: '#playBtn', steps: [
-      { a: 'drag', x: 22, y: 78, x2: 38, y2: 78, back: 1, t: 'Left thumb: steer' },
-      { a: 'hold', x: 80, y: 78, t: 'Right thumb: fire' },
-      { a: 'none', icon: 'bolt', t: 'Fly over charge buoys to keep flying' } ] },
+      { a: 'drag', x: 38, y: 76, x2: 62, y2: 76, back: 1, t: 'Drag anywhere to steer. One thumb!' },
+      { a: 'none', icon: 'flame', t: 'Line up with an enemy: your jet fires by itself' },
+      { a: 'none', icon: 'bolt', t: 'Fly over green fuel strips and grab ammo boxes' } ] },
     'morro-bootcamp': { start: '#playBtn', steps: [
       { a: 'tap', x: 55, y: 45, t: 'Tap a suspect to fire' },
       { a: 'none', icon: 'lock', t: "Blue boards are civilians. Don't paint them!" },
