@@ -179,7 +179,8 @@
     $('gemNum').textContent = topFmt(disp.gems);
     var c = crownOf(disp.xp);
     $('crownLvl').textContent = c.level;
-    $('xpTxt').textContent = fmt(c.into) + '/' + fmt(c.need);
+    var xt = (c.into >= 1e4 ? topFmt(c.into) : fmt(c.into)) + '/' + (c.need >= 1e4 ? topFmt(c.need) : fmt(c.need));
+    $('xpTxt').textContent = xt; $('xpTxt').classList.toggle('long', xt.length > 7);
     $('xpFill').style.width = Math.round(100 * c.into / c.need) + '%';
   }
   function bump(id) { var e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
@@ -423,19 +424,23 @@
       '<h3 class="u-txt u-h3">' + esc(g.title) + '</h3><p class="u-small">Zone ' + zone + ': ' + esc(zn[zone - 1] || '') + (R.ptsToNext ? ' · ' + R.ptsToNext + (R.type === 'tower' ? ' floor' : ' star') + (R.ptsToNext > 1 ? 's' : '') + ' to next step' : '') + '</p>' +
       '<div class="u-bar accent"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></div></div></div>' +
       (unlocked(roadGame) ? '' : '<p class="foot-note" style="margin:0 0 8px">Unlocks at Crown ' + unlockAt(roadGame) + '. Peek at the prizes!</p>');
-    var html = '<div class="rmap" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '"><i class="axis"></i>';
-    for (var i = 50; i >= 1; i--) {   // the road climbs: step 1 sits at the bottom
-      var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1;
-      if (i % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
-      var cls = i <= step ? 'done' : i === step + 1 ? 'cur' : '';
-      html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + ' c' + (i % 5) + (i % 2 ? ' zl' : ' zr') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
-        (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i > 1 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
+    /* reward tiles on a path that climbs from step 1 at the bottom; each tile hangs off the path on alternate sides */
+    var html = '<div class="rpath" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '">', togo = R.ptsToNext ? R.ptsToNext + ' ' + (R.type === 'tower' ? 'floor' : 'star') + (R.ptsToNext > 1 ? 's' : '') + ' to go' : 'Play to reach it';
+    for (var i = 50; i >= 1; i--) {
+      var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1, st = i <= step ? 'done' : i === step + 1 ? 'cur' : 'lock';
+      html += '<div class="rs ' + st + (r.chest ? ' big t-' + r.chest : '') + (i % 2 ? ' sr' : ' sl') + '" data-step="' + i + '">' + (i > 1 ? '<i class="seg"></i>' : '') +
+        '<span class="node u-txt">' + (st === 'done' ? I.check : i) + '</span><i class="brg"></i>' +
+        '<div class="tile">' + (st === 'cur' ? '<span class="u-pill gold nxt">Next</span>' : '') + rewardIcon(r) +
+        '<span class="sub">' + (st === 'done' ? 'Claimed' : st === 'cur' ? togo : 'Step ' + i) + '</span>' +
+        (st === 'done' ? '<span class="stamp">' + I.check + '</span>' : st === 'lock' ? '<span class="lk">' + I.lock + '</span>' : '') + '</div>' +
+        (st === 'cur' ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div>';
+      if (i % 10 === 1) html += '<div class="zone-tile u-card' + (step >= i - 1 ? '' : ' zlock') + '" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + (step >= i - 1 ? '' : ' · locked') + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
     }
     html += '</div>';
     $('roadBody').innerHTML = head + html;
   }
   function scrollRoadToCurrent() {
-    var cur = document.querySelector('#roadBody .rstep.cur') || document.querySelector('#roadBody .rstep.done');
+    var cur = document.querySelector('#roadBody .rs.cur') || document.querySelector('#roadBody .rs.done');
     var v = $('v-road'); if (cur) v.scrollTop += cur.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight * 0.55;
   }
 

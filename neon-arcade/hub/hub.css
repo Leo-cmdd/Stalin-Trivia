@@ -737,3 +737,55 @@ img { -webkit-user-drag: none; }
 @keyframes viewR { from { opacity: 0; transform: translateX(28px); } }
 @keyframes viewL { from { opacity: 0; transform: translateX(-28px); } }
 @media (max-height: 700px) { #v-games .gh { margin-bottom: 8px; } #v-games .gh .jk { width: 32px; height: 54px; } #v-games .gh h2 { font-size: 30px; } #v-games .daily { margin-bottom: 12px; padding: 6px 10px; } #v-games .grid { gap: 12px 10px; } }
+
+/* ---- road: one reward tile shape, hung off a path that climbs from step 1 at the bottom ---- */
+.rpath { position: relative; padding: 6px 0 10px; }
+.rs { position: relative; height: 92px; }
+.rs .seg { position: absolute; z-index: 0; left: 50%; top: 50%; width: 14px; height: 100%; margin-left: -7px; background: #2c0f5c; box-shadow: 0 0 0 3px var(--plum), inset 0 3px 0 rgba(0, 0, 0, .35); }
+.rs.done .seg, .rs.cur .seg { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi) 45%, var(--gold-lo)); box-shadow: 0 0 0 3px var(--plum); }
+.rs.cur .seg { background: repeating-linear-gradient(180deg, var(--gold) 0 8px, #2c0f5c 8px 14px); }
+.rs .node { position: absolute; z-index: 2; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; --stroke: 4px; --drop: 2px;
+  background: linear-gradient(180deg, #7b3ae8, #4c1a9e); border: 3px solid var(--plum); box-shadow: 0 3px 0 var(--plum), inset 0 0 0 2px #a06bff; color: #cbb6ff; }
+.rs.done .node { background: linear-gradient(180deg, #9cf58a, #17a344); box-shadow: 0 3px 0 var(--plum), inset 0 0 0 2px #fff08a; }
+.rs.done .node .u-check { width: 8px; height: 14px; border-width: 0 4px 4px 0; }
+.rs.cur .node { width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: 20px; color: #fff; background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); box-shadow: 0 4px 0 var(--gold-deep), 0 0 0 3px var(--plum), 0 0 22px rgba(255, 216, 74, .7); }
+.rs .brg { position: absolute; z-index: 1; top: 50%; width: 30px; height: 10px; margin-top: -5px; background: #2c0f5c; box-shadow: 0 0 0 3px var(--plum); }
+.rs.sl .brg { right: calc(50% + 14px); } .rs.sr .brg { left: calc(50% + 14px); }
+.rs.done .brg, .rs.cur .brg { background: var(--gold); }
+.rs .tile { position: absolute; z-index: 2; top: 50%; width: min(40%, 168px); height: 74px; margin-top: -37px; display: grid; grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 6px; align-items: center; padding: 6px 10px 6px 8px;
+  border-radius: 18px; border: 3px solid transparent; color: #fff;
+  background: linear-gradient(180deg, #7b3ae8, #4c1a9e) padding-box, linear-gradient(180deg, #c9a6ff, #6b2bd9) border-box; box-shadow: 0 0 0 3px var(--plum), 0 6px 0 3px var(--plum), inset 0 2px 0 rgba(255, 255, 255, .22); }
+.rs.sl .tile { right: calc(50% + 40px); } .rs.sr .tile { left: calc(50% + 40px); }
+.rs .tile .rw-i { grid-row: 1 / 3; display: grid; place-items: center; }
+.rs .tile .rw-i .ki { width: 44px; height: 44px; }
+.rs .tile .u-num { align-self: end; font-size: 19px; --stroke: 4px; --drop: 2px; white-space: nowrap; overflow: hidden; }
+.rs .tile .sub { align-self: start; font: 800 11px/1.15 var(--font-ui); color: #e6d9ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs.big .tile { background: linear-gradient(180deg, #7b3ae8, #4c1a9e) padding-box, linear-gradient(180deg, #fff0a0, #ffd84a 45%, #e39a12) border-box; }
+.rs.big .tile .rw-i .ki { width: 52px; height: 52px; }
+.rs.lock .tile { background: linear-gradient(180deg, #4a2384, #34136a) padding-box, linear-gradient(180deg, #7d5bb8, #4c1a9e) border-box; }
+.rs.lock.big .tile { background: linear-gradient(180deg, #4a2384, #34136a) padding-box, linear-gradient(180deg, #d9b54a, #9a6a12) border-box; }
+.rs.lock .tile .rw-i, .rs.lock .tile .u-num { opacity: .78; }
+.rs.lock .tile .sub { color: #a993d6; }
+.rs.done .tile { background: linear-gradient(180deg, #3fbf6a, #17803c) padding-box, linear-gradient(180deg, #c8ffb0, #2fcf5b) border-box; }
+.rs.done .tile .rw-i { opacity: .8; filter: saturate(.7); }
+.rs.done .tile .sub { color: #e8ffe6; }
+.rs.cur .tile { background: linear-gradient(180deg, #a06bff, #6b2bd9) padding-box, linear-gradient(180deg, #fff0a0, #ffd84a 45%, #e39a12) border-box;
+  box-shadow: 0 0 0 3px var(--plum), 0 6px 0 3px var(--plum), 0 0 24px rgba(255, 216, 74, .65); animation: curGlow 1.4s ease-in-out infinite; }
+@keyframes curGlow { 50% { box-shadow: 0 0 0 3px var(--plum), 0 6px 0 3px var(--plum), 0 0 38px rgba(255, 216, 74, .95); } }
+.rs.cur .tile .sub { color: var(--gold); }
+.rs .tile .nxt { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); font-size: 12px; line-height: 16px; box-shadow: 0 2px 0 var(--plum); }
+.rs .tile .stamp, .rs .tile .lk { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--plum); }
+.rs .tile .stamp { background: var(--ok); }
+.rs .tile .stamp .u-check { width: 6px; height: 11px; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); filter: none; }
+.rs .tile .lk { background: var(--plum); }
+.rs .tile .lk .ki { width: 18px; height: 18px; }
+.rs .me { position: absolute; z-index: 3; top: 50%; width: 58px; height: 58px; margin-top: -40px; right: auto; animation: bob 1.6s ease-in-out infinite; }
+.rs.sl .me { left: calc(50% + 28px); } .rs.sr .me { right: calc(50% + 28px); }
+.rs .me img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 0 var(--plum)); }
+.rpath .zone-tile { margin: 18px 0; }
+@media (max-width: 380px) { .rs .tile { width: calc(50% - 46px); } .rs .tile .u-num { font-size: 17px; } }
+.rs .seg { width: 16px; margin-left: -8px; background: #5a2ba8; box-shadow: 0 0 0 3px var(--plum), inset 3px 0 0 rgba(255, 255, 255, .12); }
+.rs .brg { background: #5a2ba8; }
+.rs .tile .sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.zone-tile.zlock img { filter: grayscale(.6) brightness(.6); }
+.crown-meta .xp-t.long { font-size: 10px; --stroke: 3px; letter-spacing: -.02em; }
