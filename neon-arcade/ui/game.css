@@ -144,3 +144,10 @@ html body .overlay .card.u-pause > .tag { margin: 0 0 14px; }
 html body .overlay .card .u-rew span.g-hit { animation: g-bump .22s var(--ease-pop); }
 
 @media (prefers-reduced-motion: reduce) { .g-ban.in, .g-ann.in, .g-bump { animation: none; } }
+
+/* games that draw their own star row (Brick Blitz .stars3) get the same big result stars */
+html body .overlay .card.u-result .stars3 { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 4px 0 8px; }
+html body .overlay .card.u-result .stars3 img { width: 70px; height: 70px; }
+html body .overlay .card.u-result .stars3 img:nth-child(1) { transform: rotate(-12deg) translateY(6px); }
+html body .overlay .card.u-result .stars3 img:nth-child(2) { transform: translateY(-10px) scale(1.2); }
+html body .overlay .card.u-result .stars3 img:nth-child(3) { transform: rotate(12deg) translateY(6px); }
