@@ -404,7 +404,7 @@
       tiltSlider(fn) {
         const w = document.createElement('div');
         w.className = 'tiltSlider gest';
-        w.innerHTML = '<span class="tl">' + PH.art.icon('tilt', 26) + '</span><div class="track"><div class="knob"></div></div>';
+        w.innerHTML = '<span class="lbl">TILT (or slide)</span><span class="tl">' + PH.art.icon('tilt', 26) + '</span><div class="track"><div class="knob"></div></div>';
         $('controls').appendChild(w); disp.push(() => w.remove());
         const track = w.querySelector('.track'), knob = w.querySelector('.knob');
         let id = null; let v = 0;
@@ -505,7 +505,6 @@
     b.innerHTML = PH.art.icon('tilt', 30) + '<span>MOTION</span>';
     b.addEventListener('click', async () => { const ok = await Motion.request(); b.remove(); if (!ok) Leo.say('No motion? Use the buttons, darling.', 2600); });
     $('controls').prepend(b);
-    Leo.say(line('motion'), 3000);
   }
 
   /* ---------------- floor runner ---------------- */
@@ -778,7 +777,7 @@
       if (r && p.x > r[0] && p.x < r[2] && p.y > r[1] && p.y < r[3] && !$('door').classList.contains('open')) {
         Snd.play('knock'); wiggle($('door'));
         const now = performance.now();
-        if (now - doorSaid > 2500 && now - (Leo.lastSay || 0) > 600) { doorSaid = now; Leo.say(S.floor.doorLine || 'Knock knock! Find the lift button first, darling.', 2400); }
+        if (now - doorSaid > 2500) { doorSaid = now; Leo.say(S.floor.doorLine || 'Knock knock! Find the lift button first, darling.', 2400); }
         return;
       }
       ripple(p.x, p.y);
