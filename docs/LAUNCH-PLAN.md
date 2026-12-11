@@ -135,3 +135,86 @@ The owner played Disco Tower and said it is "not easy or intuitive", and that th
   Simplify or reorder floors that rely on hidden knowledge.
 - All 40 floors must still pass `__PH_TEST.solve()` fast and slow; keep `tools/test-release.js` passing.
 - Deliver phone screenshots of floors 1–20 (full-bleed) in `docs/concepts/`.
+
+---
+
+## Wave 4: game-by-game pass (owner feedback, 2026-12-11)
+
+_Coordinator: session on `claude/affectionate-ride-7kt0az`. UI/UX of the hub comes after this wave._
+Goal: when the owner next opens https://leo-cmdd.github.io/Stalin-Trivia/roarcade/ on the phone, every game below
+plays better. Five sessions run in parallel, one per game, each touching only its own game's files.
+
+**Extra rules for wave 4** (on top of the rules at the top of this file)
+- Log art in `docs/art-log-<ID>.md` (your own file, not the shared `art-log.md`) so parallel merges don't collide.
+- Image budget: at most ~12 image calls per session; batch props on sheets.
+- Commit and push your branch after every working milestone (at least every hour of work), so nothing is lost if
+  the session stops on a usage limit. Each pushed commit must leave the game playable.
+- Shared files (`hub/hub.js`, `progression.js`, `index.html`): only a one-line change if unavoidable.
+- Don't read whole large files again and again; grep and read ranges. Don't run long screenshot loops: one
+  check per change, at 390x844.
+- Finish with: merge `origin/main`, `node tools/test-release.js`, push, a 2–4 line summary at the top of your
+  section in this file ("Done: ..."), and phone screenshots in `docs/concepts/w4-<ID>-*.png`.
+
+| ID | Game | Branch | Model | Files |
+|---|---|---|---|---|
+| W4-DT | Disco Tower ("100 floors") | `claude/w4-disco-tower` | Opus | `party-hill.html`, `party-hill/` |
+| W4-SF | Smash Fiesta | `claude/w4-smash-fiesta` | Opus | `smash-fest.html`, `smash-fest/` |
+| W4-RR | Neon River (airplane) | `claude/w4-neon-river` | Opus | `river-run.html` (+ new `river-run/` art folder) |
+| W4-BB | Brick Blitz | `claude/w4-brick-blitz` | Sonnet | `brick-blitz.html` (+ new `brick-blitz/` art folder) |
+| W4-MB | Morro Boot Camp | `claude/w4-morro` | Sonnet | `morro-bootcamp.html`, `morro-assets/` |
+
+### W4-DT: Disco Tower — fun, readable floors and full-screen rooms
+Owner: "100 floors is still super lame, the game levels, and so not intuitive."
+- Do the whole **DX** brief above (full-bleed room, easy to understand). It was never started.
+- Then make the floors *fun*, not just solvable: each floor needs one clear "aha" the room shows you, a satisfying
+  payoff (the button lights, clunk, doors slide, Leo reacts), and variety across a district (touch, drag, tilt,
+  shake, wait, observe, combine). Rework or replace any floor 1–20 that is a chore or depends on hidden knowledge;
+  you may reorder. 100 Floors-style ideas welcome (count something in the room, rotate a dial to a picture's time,
+  slide tiles, light switches in order, a cat that moves when tapped, etc.), using generated art in the district's style.
+- Priority: floors 1–10 excellent first (commit), then 11–20. Floors 21–40 just get the full-bleed backdrop.
+- Keep every floor passing `__PH_TEST.solve()` fast and slow. Fresh-eyes playtest note per floor in `docs/DISCO-TOWER-LEVELS.md`.
+
+### W4-SF: Smash Fiesta — physics first, fewer balls
+Owner: "not there yet on the physics"; "I wouldn't add so many ball types: one default and two additional types."
+- Ball types: **default ball**, **cannonball** (heavy, punches through), **snowball** (shatters into chunks that keep
+  knocking things over). Remove beach, split, disco, firework and mini from play, the level table and art loading
+  (delete their unused art). Re-balance levels 1–10 around these three; the piñata bonus stays.
+- Physics feel is the main job: stacks stand perfectly still until hit; hits transfer momentum so towers topple in
+  chains (not blocks sliding out one by one); believable mass ratios, friction, restitution per material; no jitter,
+  no tunnelling, no floaty slow-motion. Fixed step with substeps, sleeping, sensible damping. Visible ball arc
+  0.5–0.8 s, hit-stop, debris, camera kick. Compare frame sheets before/after for one shot per ball type.
+- Make levels read as a challenge: a clear goal per level (knock all targets off / topple the tower) with stars by
+  shots used.
+
+### W4-RR: Neon River (airplane) — readable enemies, clear boosters, one-hand option, river stages
+Owner heard: enemies aren't recognisable, boosters still aren't clear, two-hand control isn't intuitive (one hand
+would be better) — but likes the current gameplay. Wants better options checked, and a new look.
+- **Enemies**: each type gets a distinct, readable silhouette and colour (e.g. patrol boat, helicopter, jet, shore
+  gun/tank, fuel-stealing balloon) with generated top-down art; a short "NEW: Helicopter — shoots back" card the first
+  time each appears.
+- **Boosters**: one shape+colour+icon per booster, a label when it spawns the first time, a pickup flash with its
+  name, and a HUD chip with a draining timer while active. Fuel and ammo pickups must be unmistakable.
+- **Controls**: keep the gameplay. Prototype one-hand schemes and pick the best default, keeping two-hand as an
+  option in the pause card. Candidates: (a) drag anywhere to steer + auto-fire while an enemy is ahead in your lane
+  (ammo still limited); (b) drag to steer, second-finger/quick tap to fire; (c) tilt to steer + tap to fire.
+  Recommendation to test first: (a). Write the comparison in your summary.
+- **Look**: blue water river with cliffs/banks on both sides, a different design per stage (e.g. canyon, jungle,
+  ice, desert, city canal), stages made of levels with a "Stage clear" moment. Generated tileable bank/cliff strips.
+  Keep the current design as one of the stages if it fits.
+
+### W4-BB: Brick Blitz — levels, bosses, level complete
+Owner: "super, but missing a kind of a boss, then level completed stuff."
+- Keep the feel. Turn the endless run into **levels**: each level is a set number of rows/waves, then a **boss**
+  (e.g. a big multi-hit brick creature with a health bar that moves, shields itself, or spawns bricks), then a
+  **LEVEL COMPLETE** card (stars, coins, next level) through the shared result card / `NA.reportRun`.
+- 10 levels with growing challenge, a boss every level (bigger boss every 5th). Save progress per level; a level
+  select or "continue from level N". Generated art for 2–3 bosses, boss intro banner, hit flashes, defeat explosion.
+
+### W4-MB: Morro Boot Camp — depth worth more, better feel
+Owner: "the ones at the far top should stay more time and be worth more points, for example, and any other
+improvements you can make."
+- Targets further away (top rows / higher tiers) stay up longer and score more (e.g. near 100, mid 200, far 300+),
+  with the value shown in a score pop at the hit point.
+- Other improvements: combo/streak multiplier, headshot or bullseye bonus, clearer hit feedback (hit-stop, flash,
+  sound), a short reload/ammo readability pass, end-of-round accuracy and best-score stats, rounds that ramp
+  difficulty. Keep the current art style and weapons as they are (don't change the guns question).
