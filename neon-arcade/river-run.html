@@ -230,6 +230,8 @@
   .lvl.cur { border-color: #ffd84a; box-shadow: 0 0 12px rgba(255, 216, 74, .6); background: rgba(255, 216, 74, .18); }
   .lvl:disabled { opacity: .3; cursor: default; }
   #secScroll { max-height: 46vh; overflow-y: auto; margin: 4px -4px 12px; padding: 0 4px; touch-action: pan-y; }
+  .stageClr { margin: 6px 0 8px; padding: 10px 12px; border-radius: 14px; border: 3px solid #fff; color: #fff; font: 400 17px 'Lilita One', Rubik, sans-serif; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 4px 0 #2a0e3f; text-shadow: 0 2px 0 rgba(0,0,0,.4); animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+  .stageClr b { display: block; font-weight: 400; font-size: 20px; } .stageClr small { display: block; font: 700 12px Rubik, sans-serif; margin-top: 4px; }
   .stars { font-size: 42px; letter-spacing: 6px; margin: 4px 0 2px; line-height: 1; }
   .stars .on { color: var(--gold); text-shadow: 0 0 14px rgba(255, 216, 74, .9); display: inline-block; animation: starIn .45s cubic-bezier(.2, 1.6, .4, 1) both; }
   .stars .on:nth-child(2) { animation-delay: .15s; } .stars .on:nth-child(3) { animation-delay: .3s; }
@@ -326,7 +328,7 @@
       <div class="logo">NEON<br><span>RIVER</span></div>
       <div class="tag">30 levels of river flying. Drag to steer: your jet fires at whatever is in its lane. Watch your fuel and ammo.</div>
       <div id="secScroll"></div>
-      <button class="btn" id="playBtn">PLAY SECTOR 1</button>
+      <button class="btn" id="playBtn">PLAY LEVEL 1</button>
       <button class="btn alt" id="optsBtn">OPTIONS</button>
       <div class="best" id="bestStart"></div>
     </div>
@@ -335,7 +337,7 @@
   <!-- Sector intro -->
   <div id="introOv" class="overlay">
     <div class="card">
-      <div class="intro-num" id="introNum">SECTOR 1 OF 30</div>
+      <div class="intro-num" id="introNum">LEVEL 1 OF 30</div>
       <div class="intro-name" id="introName">Sunset Run</div>
       <div class="newchip" id="introNew"></div>
       <div class="tag" id="introGoal" style="margin-top:0"></div>
@@ -352,9 +354,9 @@
       <div class="tag">Engines idling.</div>
       <div class="opt"><span>Controls</span><div class="seg" data-o="hands"><button data-v="one">ONE HAND</button><button data-v="two">TWO HANDS</button><button data-v="tilt">TILT</button></div></div>
       <button class="btn" id="resumeBtn">RESUME</button>
-      <button class="btn alt" id="restartBtn">RESTART SECTOR</button>
+      <button class="btn alt" id="restartBtn">RESTART LEVEL</button>
       <button class="btn alt" id="pauseOptsBtn">OPTIONS</button>
-      <button class="btn alt" id="pauseLevelsBtn">SECTORS</button>
+      <button class="btn alt" id="pauseLevelsBtn">LEVELS</button>
     </div>
   </div>
 
@@ -372,10 +374,11 @@
   <!-- Results -->
   <div id="resultOv" class="overlay">
     <div class="card">
-      <div class="hd" id="resTitle">SECTOR CLEAR!</div>
+      <div class="hd" id="resTitle">LEVEL CLEAR!</div>
+      <div class="stageClr" id="stageClr" style="display:none"></div>
       <div class="stars" id="stars"></div>
       <div class="big" id="finalScore">0</div>
-      <div class="newbest" id="newBest">★ NEW SECTOR BEST ★</div>
+      <div class="newbest" id="newBest">★ NEW LEVEL BEST ★</div>
       <div class="why" id="why"></div>
       <div class="stats">
         <div class="stat"><div class="v" id="stKills">0</div><div class="k">Kills</div></div>
@@ -386,9 +389,9 @@
       <div class="bonus" id="bonus"></div>
       <div class="reward" id="reward"></div>
       <button class="btn ad" id="doubleBtn">DOUBLE REWARD<small>Watch an ad to double this run's coins</small></button>
-      <button class="btn" id="nextBtn">NEXT SECTOR</button>
+      <button class="btn" id="nextBtn">NEXT LEVEL</button>
       <button class="btn alt" id="retryBtn">RETRY</button>
-      <button class="btn alt" id="levelsBtn">SECTORS</button>
+      <button class="btn alt" id="levelsBtn">LEVELS</button>
     </div>
   </div>
 
@@ -464,7 +467,7 @@ function hap(kind, minGap = 0) {
 const SEG = 20;            // world units per river segment
 const DRAW = 72;           // segments drawn ahead
 const PLAYER_DZ = 70;      // camera distance behind the jet
-const WALL_H = 16;         // canyon wall height
+const WALL_H = 22;         // canyon wall height (cliffs)
 const ISL_H = 11;          // island height
 const PLANE_Y = 9;         // flight altitude
 const PHW = 2.6;           // jet half-width vs enemies and orbs
@@ -508,15 +511,15 @@ function setOpt(k, v) {
 const SENS = [60, 80, 110];
 
 /* ================================================================
-   SECTORS: 30 sectors in 6 zones, every 5th is a set-piece
+   LEVELS: 30 levels in 6 stages (code still says sector/zone), every 5th is a set-piece
    ================================================================ */
-const ZONES = [
-  { name: 'Sunset Run', sky: ['#07021a', '#1d0640', '#5a1270', '#c42a8c'], sun: ['#fff27a', '#ff9a3d', '#ff2d95'], fog: '#3f1468', water: '#081544', water2: '#0b1b55', wall: '#2e0b4c', land: '#13052b', isl: '#1d0a3d', islW: '#38105a', edge: '#ff5ccb', grid: '#2ff3ff', mtn: '#2ff3ff' },
-  { name: 'Narrow Pass', sky: ['#020a1a', '#062040', '#0d4a6a', '#2fb8c8'], sun: ['#e8fff4', '#6affd0', '#1fb8a0'], fog: '#123c58', water: '#04203a', water2: '#06284a', wall: '#0c2c48', land: '#06142a', isl: '#0a2440', islW: '#123a5c', edge: '#3dffa0', grid: '#ffd84a', mtn: '#3dffa0' },
-  { name: 'Split Channels', sky: ['#0a0418', '#2a0a3a', '#6b2bd9', '#ff9a2e'], sun: ['#fff6c4', '#ffb35c', '#ff5c3d'], fog: '#4a1a5a', water: '#160a3a', water2: '#1c0e48', wall: '#3a1450', land: '#190828', isl: '#2a0e40', islW: '#4a1a66', edge: '#ff9a2e', grid: '#c48cff', mtn: '#ff9a2e' },
-  { name: 'Rim Country', sky: ['#120208', '#3a0a18', '#8a1a2a', '#ff6a3d'], sun: ['#fff2c4', '#ff9a3d', '#ff3d3d'], fog: '#5a1a24', water: '#1a0a24', water2: '#220c2e', wall: '#4a1420', land: '#200810', isl: '#341018', islW: '#5a1a26', edge: '#ffd84a', grid: '#ff6a8a', mtn: '#ffd84a' },
-  { name: 'Storm Neon', sky: ['#02020a', '#0a0a24', '#1a1a48', '#3a3a8a'], sun: null, fog: '#1e1e44', water: '#060a24', water2: '#080e2e', wall: '#16163a', land: '#080818', isl: '#12123a', islW: '#1e1e50', edge: '#7ff8ff', grid: '#6b6bff', mtn: '#7f7fff', fogK: .6 },
-  { name: 'Core', sky: ['#000000', '#140014', '#4a003a', '#ff2d95'], sun: ['#ffffff', '#ff7ad9', '#6b2bd9'], fog: '#3a0030', water: '#120018', water2: '#18001f', wall: '#3a0a36', land: '#140010', isl: '#2a0628', islW: '#4a0a44', edge: '#ff3dbb', grid: '#ffd84a', mtn: '#ff3dbb' },
+const ZONES = [ // stages: each has its own cliffs, water, sky and land props (Neon Night keeps the original look)
+  { name: 'Red Canyon', land2: '#a85a2a', tex: 'canyon', sky: ['#3a5fb8', '#7a8fd0', '#f0a878', '#ffcf8a'], sun: ['#fffbe0', '#ffe08a', '#ffb050'], halo: '255,200,120', clouds: 1, fog: '#e8a878', water: '#1f6fc4', water2: '#2577cc', wall: '#b8502b', land: '#c8743e', isl: '#c8743e', islW: '#a84324', lip: '#f0b87a', glint: '#d8f0ff', mtnA: '#c46a4a', mtnB: '#8a3a2a', edge: '#ffd84a', grid: '#ffffff', mtn: '#ffd84a' },
+  { name: 'Jungle Gorge', land2: '#1f6a1e', tex: 'jungle', sky: ['#4aa0e8', '#8ccaf4', '#d0eedc', '#e8f6d0'], sun: ['#ffffff', '#fffbe0', '#fff2b0'], halo: '255,255,220', clouds: 1, fog: '#b8dcc0', water: '#137e96', water2: '#1888a0', wall: '#4d5a40', land: '#2f8a2a', isl: '#2f8a2a', islW: '#3e4a34', lip: '#3fbf3a', glint: '#e0fff4', mtnA: '#3a8a5a', mtnB: '#1e5a3a', edge: '#ffd84a', grid: '#ffffff', mtn: '#ffd84a' },
+  { name: 'Ice Fjord', land2: '#c8d8ea', tex: 'ice', sky: ['#2a6ad0', '#6aa8ec', '#c4e2fa', '#eef8ff'], sun: ['#ffffff', '#f4fbff', '#d8eeff'], halo: '230,245,255', clouds: 1, fog: '#d8ecfa', water: '#1a56a4', water2: '#1f5eae', wall: '#b3c8de', land: '#eef4fa', isl: '#eef4fa', islW: '#98b2cc', lip: '#ffffff', glint: '#ffffff', mtnA: '#e8f2fa', mtnB: '#9ab4d0', edge: '#ffd84a', grid: '#ffffff', mtn: '#ffd84a' },
+  { name: 'Desert Mesa', land2: '#d0a45e', tex: 'desert', sky: ['#2a78e0', '#62a4f0', '#bcdcf6', '#f8e4b4'], sun: ['#ffffff', '#fff6c0', '#ffe080'], halo: '255,240,180', clouds: 0, fog: '#f0dcae', water: '#159cc4', water2: '#1aa6ce', wall: '#d4a462', land: '#e8c27c', isl: '#e8c27c', islW: '#c48c4a', lip: '#f7e2b0', glint: '#ffffff', mtnA: '#d89a5a', mtnB: '#a86a3a', edge: '#ffd84a', grid: '#ffffff', mtn: '#ffd84a' },
+  { name: 'Neon Night', neon: true, fogK: .6, sky: ['#07021a', '#1d0640', '#5a1270', '#c42a8c'], sun: ['#fff27a', '#ff9a3d', '#ff2d95'], fog: '#3f1468', water: '#081544', water2: '#0b1b55', wall: '#2e0b4c', land: '#13052b', isl: '#1d0a3d', islW: '#38105a', edge: '#ff5ccb', grid: '#2ff3ff', mtn: '#2ff3ff' },
+  { name: 'Volcano Core', land2: '#4a2a22', tex: 'volcano', stars: 1, sky: ['#0a0204', '#2a0806', '#6a1808', '#ff5a1a'], sun: ['#fff2c4', '#ff9a3d', '#ff3d3d'], halo: '255,80,30', fog: '#5a1a10', water: '#163a7a', water2: '#1a4086', wall: '#2e262c', land: '#2a2226', isl: '#2a2226', islW: '#221c20', lip: '#5a4444', glint: '#ffb07a', mtnA: '#3a1a14', mtnB: '#140806', edge: '#ff6a1a', grid: '#ffd84a', mtn: '#ff6a1a' },
 ];
 const SET_NAMES = { 5: 'Gate Dam', 10: 'Twin Dam', 15: 'Lock Gate', 20: 'The Carrier', 25: 'Shielded Dam', 30: 'The Warden' };
 const FIRST = { skiff: 1, drone: 1, turret: 6, mine: 7, dart: 12, lobber: 16, skimmer: 17, carrier: 22 };
@@ -539,7 +542,7 @@ const NEWS = {
   21: ['NEW: AFTERBURNER + STORM', 'The orange diamond makes you fast and bullet-proof. Fog hides the far river.'],
   22: ['NEW: SKY CARRIERS', 'Sky carriers now patrol normal levels.'],
   25: ['SET-PIECE', 'Shore guns shield the dam. Destroy both guns first.'],
-  26: ['ZONE 6: THE CORE', 'Everything at once.'],
+  26: ['STAGE 6: VOLCANO CORE', 'Everything at once.'],
   30: ['FINAL BOSS', 'The Warden: 3 phases. Pods, then the drone swarm, then ram the core with Afterburner.'],
 };
 
@@ -905,6 +908,224 @@ ART_FILES.forEach(key => { // generated art overrides the in-engine sprite once 
 });
 function sprUrl(key) { return SPR_URL[key] || (SPR_URL[key] = spr(key).c.toDataURL()); }
 // draw sprite `key` with its anchor at (x, y); s = pixels per world unit; minPx keeps far things readable
+
+/* ================================================================
+   STAGES: blue river between cliffs, one look per stage (Neon Night keeps the original synthwave look).
+   Cliff faces are seamless 512x128 strips made in-engine; generated art can replace one by listing
+   'cliff-<id>' in ART_FILES (river-run/cliff-<id>.webp, 512x128, top = cliff top, tiles left-right).
+   ================================================================ */
+const CLIFF = {
+  canyon:  { bands: ['#c2562e', '#d9733a', '#a84324', '#e39a5c', '#b8502b', '#cf6a36'], crack: '#5e1e10', lip: '#f0b87a', lip2: '#d98a4a', moss: null },
+  jungle:  { bands: ['#4d5a40', '#5e6a4a', '#3e4a34', '#6a6a4c', '#55603f'], crack: '#1e2a18', lip: '#3fbf3a', lip2: '#2a8a26', moss: '#3a9a34' },
+  ice:     { bands: ['#d6e4f0', '#b3c8de', '#e8f1f8', '#98b2cc', '#c4d6e8'], crack: '#5f7c9c', lip: '#ffffff', lip2: '#dbe9f6', moss: null },
+  desert:  { bands: ['#e4bc7c', '#d4a462', '#f0d096', '#c48c4a', '#dcb070'], crack: '#8a5a2a', lip: '#f7e2b0', lip2: '#e8c888', moss: null },
+  volcano: { bands: ['#2e262c', '#3c3036', '#221c20', '#4a3c3c', '#342a2e'], crack: '#ff6a1a', lip: '#4a3a3a', lip2: '#2a2024', moss: null, glow: 1 },
+};
+function cliffTex(id) {
+  const key = 'cliff-' + id;
+  if (SPR[key]) return SPR[key].c;
+  const P = CLIFF[id], c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  let st = id.length * 977 + 13; const r = () => { st = (st * 16807) % 2147483647; return st / 2147483647; };
+  const wave = (x, a, k, ph) => a * Math.sin(x / 512 * T2 * k + ph);   // integer k: tiles left-right
+  // strata bands with wavy, tileable boundaries
+  let y = 0, bi = 0;
+  const lines = [];
+  while (y < 128) { const h = 10 + r() * 16; lines.push([y, h, P.bands[bi++ % P.bands.length], r() * 6, 1 + (r() * 3 | 0)]); y += h; }
+  for (const [y0, h, col, ph, k] of lines) {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, 128);
+    for (let x = 0; x <= 512; x += 8) g.lineTo(x, y0 + wave(x, 3, k, ph) + wave(x, 1.5, k * 3 + 1, ph * 2));
+    g.lineTo(512, 128); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.beginPath();
+    for (let x = 0; x <= 512; x += 8) { const yy = y0 + wave(x, 3, k, ph) + wave(x, 1.5, k * 3 + 1, ph * 2); x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+    g.stroke();
+  }
+  // light from the top, dark wet base
+  let gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(.55, 'rgba(0,0,0,0)'); gr.addColorStop(.86, 'rgba(0,0,0,.22)'); gr.addColorStop(1, 'rgba(0,10,30,.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
+  // vertical cracks (also wrapped at the seam)
+  for (let i = 0; i < 16; i++) {
+    const x0 = r() * 512, y0 = 14 + r() * 40, len = 30 + r() * 70;
+    for (const off of [0, -512, 512]) {
+      g.strokeStyle = P.crack; g.lineWidth = P.glow ? 2.2 : 1.6; g.globalAlpha = P.glow ? .9 : .55;
+      g.beginPath(); let x = x0 + off, yy = y0; g.moveTo(x, yy);
+      let s2 = i * 31 + 7; const r2 = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
+      while (yy < y0 + len) { x += (r2() - .5) * 8; yy += 6 + r2() * 6; g.lineTo(x, yy); }
+      g.stroke();
+      if (P.glow) { g.globalAlpha = .25; g.lineWidth = 6; g.stroke(); }
+    }
+  }
+  g.globalAlpha = 1;
+  // moss / vines
+  if (P.moss) for (let i = 0; i < 26; i++) {
+    const x = r() * 512, len = 12 + r() * 40;
+    g.strokeStyle = P.moss; g.lineWidth = 3 + r() * 3; g.globalAlpha = .8;
+    for (const off of [0, -512, 512]) { g.beginPath(); g.moveTo(x + off, 10); g.quadraticCurveTo(x + off + 6, 10 + len / 2, x + off - 2, 10 + len); g.stroke(); }
+  }
+  g.globalAlpha = 1;
+  // overhanging lip (grass, snow, sand) with a scalloped edge
+  g.fillStyle = P.lip2; g.beginPath(); g.moveTo(0, 0);
+  for (let x = 0; x <= 512; x += 4) g.lineTo(x, 12 + wave(x, 3, 6, 1) + wave(x, 2, 17, 2) + Math.abs(wave(x, 3, 23, 0)));
+  g.lineTo(512, 0); g.closePath(); g.fill();
+  g.fillStyle = P.lip; g.beginPath(); g.moveTo(0, 0);
+  for (let x = 0; x <= 512; x += 4) g.lineTo(x, 8 + wave(x, 2.5, 6, 1) + wave(x, 1.5, 17, 2));
+  g.lineTo(512, 0); g.closePath(); g.fill();
+  SPR[key] = { c, w: c, def: { ww: 1, ay: 1 } };
+  return c;
+}
+// land decorations (trees, rocks, cacti, lava vents), drawn as sprites
+Object.assign(SPR_DEF, {
+  d_pine: { ww: 9, ay: .96 }, d_snow: { ww: 9, ay: .96 }, d_jtree: { ww: 13, ay: .96 }, d_palm: { ww: 12, ay: .96 },
+  d_cactus: { ww: 8, ay: .96 }, d_rockR: { ww: 10, ay: .9 }, d_rockS: { ww: 10, ay: .9 }, d_rockB: { ww: 10, ay: .9 }, d_vent: { ww: 10, ay: .9 },
+  d_tower: { ww: 9, ay: .97 },
+});
+function spTree(g, c1, c2, snow) {
+  g.fillStyle = '#5a3a22'; g.fillRect(118, 200, 20, 50); spInk(g, 5);
+  for (let i = 0; i < 3; i++) {
+    const y = 40 + i * 52, w = 60 + i * 22;
+    spPath(g, [[128, y - 30], [128 + w, y + 70], [128 - w, y + 70]]); g.fillStyle = spGrad(g, y - 30, y + 70, c1, c2); g.fill(); spInk(g, 6);
+    if (snow) { spPath(g, [[128, y - 30], [128 + w * .45, y + 15], [128, y + 5], [128 - w * .45, y + 15]]); g.fillStyle = '#ffffff'; g.fill(); }
+  }
+}
+function spRock(g, c1, c2) {
+  spPath(g, [[30, 236], [52, 150], [96, 104], [150, 96], [196, 130], [226, 236]]); g.fillStyle = spGrad(g, 96, 236, c1, c2); g.fill(); spInk(g, 7);
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 5; g.beginPath(); g.moveTo(96, 104); g.lineTo(120, 236); g.moveTo(150, 96); g.lineTo(170, 170); g.stroke();
+  spShine(g, 110, 130, 20, 8);
+}
+Object.assign(SP_DRAW, {
+  d_pine(g) { spTree(g, '#3fa860', '#1e6a3a'); },
+  d_snow(g) { spTree(g, '#4a8a7a', '#1e4a46', 1); },
+  d_jtree(g) {
+    g.fillStyle = '#6a4a2a'; g.fillRect(116, 150, 24, 100); spInk(g, 5);
+    for (const [x, y, rr] of [[80, 120, 56], [176, 120, 56], [128, 80, 64], [128, 140, 50]]) { g.beginPath(); g.arc(x, y, rr, 0, T2); g.fillStyle = spGrad(g, y - rr, y + rr, '#5ed64a', '#1f7a2a'); g.fill(); spInk(g, 6); }
+  },
+  d_palm(g) {
+    g.strokeStyle = INK; g.lineWidth = 22; g.beginPath(); g.moveTo(120, 250); g.quadraticCurveTo(110, 150, 140, 70); g.stroke();
+    g.strokeStyle = '#8a6a3a'; g.lineWidth = 14; g.stroke();
+    for (const a of [-2.6, -2, -1.2, -.5, .2]) {
+      g.save(); g.translate(140, 70); g.rotate(a);
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(50, -26, 104, 10); g.quadraticCurveTo(50, 4, 0, 0); g.fillStyle = '#3cbf3a'; g.fill(); spInk(g, 5);
+      g.restore();
+    }
+  },
+  d_cactus(g) {
+    const arm = (x, y, w, h) => { spRR(g, x, y, w, h, w / 2); g.fillStyle = spGrad(g, y, y + h, '#6fd25a', '#2e8a34'); g.fill(); spInk(g, 6); };
+    arm(56, 90, 34, 80); arm(166, 60, 34, 90); arm(64, 150, 60, 24); arm(140, 130, 52, 24); arm(102, 30, 52, 220);
+  },
+  d_rockR(g) { spRock(g, '#d9733a', '#8a3418'); },
+  d_rockS(g) { spRock(g, '#c9d6e4', '#7a90aa'); },
+  d_rockB(g) { spRock(g, '#4a3c40', '#1e181c'); },
+  d_vent(g) {
+    spRock(g, '#3a2e32', '#161014');
+    g.beginPath(); g.ellipse(128, 104, 36, 12, 0, 0, T2); g.fillStyle = '#ff7a1a'; g.fill(); spInk(g, 5);
+    g.fillStyle = 'rgba(255,140,40,.6)'; g.beginPath(); g.moveTo(108, 100); g.quadraticCurveTo(128, 10, 148, 100); g.fill();
+  },
+  d_tower(g) { // neon city: a slim tower with lit windows
+    spRR(g, 84, 20, 88, 232, 8); g.fillStyle = spGrad(g, 20, 252, '#3a1a6a', '#140630'); g.fill(); spInk(g, 6);
+    for (let y = 40; y < 240; y += 22) for (let x = 96; x < 160; x += 20) { g.fillStyle = (x + y) % 3 ? '#2ff3ff' : '#ff3dbb'; g.fillRect(x, y, 12, 10); }
+  },
+});
+const STAGE_DECO = { canyon: ['d_rockR', 'd_cactus', 'd_rockR'], jungle: ['d_jtree', 'd_palm', 'd_jtree'], ice: ['d_snow', 'd_snow', 'd_rockS'],
+  desert: ['d_cactus', 'd_rockR', 'd_palm'], volcano: ['d_rockB', 'd_vent', 'd_rockB'], neon: ['d_tower'] };
+const hash1 = i => { let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const fogA = fi => Math.pow(Math.max(0, (fi / (F_STEPS - 1) - 0.25) / 0.75), 1.2);
+const TEX_DZ = 800;
+// affine-map a (u,v) triangle of img onto a screen triangle
+function texTri(img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+  const du1 = u1 - u0, dv1 = v1 - v0, du2 = u2 - u0, dv2 = v2 - v0, det = du1 * dv2 - du2 * dv1;
+  if (!det) return;
+  const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x0, dy2 = y2 - y0;
+  const a = (dx1 * dv2 - dx2 * dv1) / det, b = (dy1 * dv2 - dy2 * dv1) / det;
+  const c = (dx2 * du1 - dx1 * du2) / det, d = (dy2 * du1 - dy1 * du2) / det;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.closePath(); ctx.clip();
+  ctx.transform(a, b, c, d, x0 - a * u0 - c * v0, y0 - b * u0 - d * v0);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+// one cliff face between the near (n) and far (f) slice: x = face column, yt = top, yw = water line
+function cliffFace(xn, ytn, ywn, xf, ytf, ywf, fi, dz, idx, shade, top) {
+  ctx.fillStyle = C_WALL[fi];
+  quad(xf, ytf, xf, ywf, xn, ywn, xn, ytn);
+  const fa = fogA(fi);
+  if (dz < TEX_DZ && ywn - ytn > 8 && Math.abs(xn - xf) > 1.5) {
+    const tex = cliffTex(ZC.tex), u0 = (idx & 3) * 128, u1 = u0 + 128, v0 = top ? 128 - top : 0;
+    texTri(tex, xn, ytn, xf, ytf, xf, ywf, u0, v0, u1, v0, u1, 128);
+    texTri(tex, xn, ytn, xf, ywf, xn, ywn, u0, v0, u1, 128, u0, 128);
+    if (shade) { ctx.fillStyle = 'rgba(10,0,30,' + shade + ')'; quad(xf, ytf, xf, ywf, xn, ywn, xn, ytn); }
+    if (fa > .02) { ctx.globalAlpha = fa; ctx.fillStyle = ZC.fog; quad(xf, ytf, xf, ywf, xn, ywn, xn, ytn); ctx.globalAlpha = 1; }
+  }
+}
+function drawSegStage(n, f, fi, idx, L, Rr) {
+  const dz = DZ[n], fa = fogA(fi), sN = SC[n], sF = SC[f];
+  // land tops beyond the cliffs
+  ctx.fillStyle = C_LAND[fi];
+  quad(L, YT[f], SXL[f], YT[f], SXL[n], YT[n], L, YT[n]);
+  quad(SXR[f], YT[f], Rr, YT[f], Rr, YT[n], SXR[n], YT[n]);
+  // water, with glints that stream past
+  ctx.fillStyle = (idx & 2) ? C_WATER[fi] : C_WATER2[fi];
+  quad(SXL[f], YW[f] + .5, SXR[f], YW[f] + .5, SXR[n], YW[n], SXL[n], YW[n]);
+  if (dz < 1400) {
+    ctx.strokeStyle = ZC.glint; ctx.globalAlpha = .75 * (1 - fa); ctx.lineWidth = Math.max(1, sN * .3);
+    ctx.beginPath();
+    for (let k = 0; k < 3; k++) {
+      const h = hash1(idx * 7 + k), t = .08 + h * .84, tz = hash1(idx * 13 + k * 5), len = .04 + hash1(idx + k * 99) * .05;
+      const yy = YW[n] + (YW[f] - YW[n]) * tz, xl = SXL[n] + (SXL[f] - SXL[n]) * tz, xr = SXR[n] + (SXR[f] - SXR[n]) * tz;
+      if (IWW[n] > .3 && Math.abs(t - .5) < .25) continue;
+      const x = xl + (xr - xl) * t, wl = (xr - xl) * len;
+      ctx.moveTo(x - wl, yy); ctx.lineTo(x + wl, yy);
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // cliff faces (the side facing the camera is lit, the other in shade)
+  if (camX > CXW[n] - WW[n]) cliffFace(SXL[n], YT[n], YW[n], SXL[f], YT[f], YW[f], fi, dz, idx, 0, 0);
+  if (camX < CXW[n] + WW[n]) cliffFace(SXR[n], YT[n], YW[n], SXR[f], YT[f], YW[f], fi, dz, idx, .2, 0);
+  // foam at the foot of the cliffs + the lip on top
+  ctx.globalAlpha = 1 - fa * .9;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.2, sN * .55);
+  ctx.beginPath(); ctx.moveTo(SXL[n] + sN * .4, YW[n]); ctx.lineTo(SXL[f] + sF * .4, YW[f]); ctx.moveTo(SXR[n] - sN * .4, YW[n]); ctx.lineTo(SXR[f] - sF * .4, YW[f]); ctx.stroke();
+  ctx.strokeStyle = ZC.lip; ctx.lineWidth = Math.max(1.5, sN * .9);
+  ctx.beginPath(); ctx.moveTo(SXL[n], YT[n]); ctx.lineTo(SXL[f], YT[f]); ctx.moveTo(SXR[n], YT[n]); ctx.lineTo(SXR[f], YT[f]); ctx.stroke();
+  ctx.globalAlpha = 1;
+  // islands: a lower rock with the same cliff face and land top
+  if (IWW[n] > .3 || IWW[f] > .3) {
+    const top = Math.round(128 * ISL_H / WALL_H);
+    if (camX < CXW[n] - IWW[n]) cliffFace(SIL[n], YI[n], YW[n], SIL[f], YI[f], YW[f], fi, dz, idx, .2, top);
+    if (camX > CXW[n] + IWW[n]) cliffFace(SIR[n], YI[n], YW[n], SIR[f], YI[f], YW[f], fi, dz, idx, 0, top);
+    ctx.fillStyle = C_ISLT[fi];
+    quad(SIL[f], YI[f], SIR[f], YI[f], SIR[n], YI[n], SIL[n], YI[n]);
+    ctx.globalAlpha = 1 - fa * .9;
+    ctx.strokeStyle = ZC.lip; ctx.lineWidth = Math.max(1.5, sN * .9);
+    ctx.beginPath(); ctx.moveTo(SIL[n], YI[n]); ctx.lineTo(SIL[f], YI[f]); ctx.moveTo(SIR[n], YI[n]); ctx.lineTo(SIR[f], YI[f]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.2, sN * .55);
+    ctx.beginPath(); ctx.moveTo(SIL[n], YW[n]); ctx.lineTo(SIL[f], YW[f]); ctx.moveTo(SIR[n], YW[n]); ctx.lineTo(SIR[f], YW[f]); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  drawDeco(n, idx, fa);
+}
+// a few trees / rocks on the land, seeded by segment so they stay put
+function drawDeco(n, idx, fa) {
+  if (DZ[n] > 1500) return;
+  const set = STAGE_DECO[ZC.tex || 'neon'], s = SC[n];
+  ctx.globalAlpha = (1 - fa) * .5; ctx.fillStyle = ZC.land2 || 'rgba(0,0,0,.2)';
+  for (let k = 0; k < 4; k++) { // ground patches (grass tufts, sand ripples, snow drifts)
+    const side = k & 1 ? 1 : -1, d = 3 + hash1(idx * 11 + k) * 45, x = CXW[n] + side * (WW[n] + d);
+    const sx = sxOf(x, s), sy = syOf(WALL_H, s) + hash1(idx * 17 + k) * (YT[n + 1] - YT[n]);
+    ctx.beginPath(); ctx.ellipse(sx, sy, (3 + hash1(idx + k * 7) * 6) * s, (1 + hash1(idx + k) ) * s * .5, 0, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1 - fa * .85;
+  for (const side of [-1, 1]) {
+    const h = hash1(idx * 3 + (side > 0 ? 1 : 0));
+    if (h > .62) continue;
+    const d = 4 + hash1(idx * 5 + side + 9) * 34, key = set[(h * 97 | 0) % set.length];
+    const x = CXW[n] + side * (WW[n] + d), sx = sxOf(x, s);
+    if (sx < -60 || sx > W + 60) continue;
+    drawSpr(key, sx, syOf(WALL_H, s), s, { k: .8 + hash1(idx + 77) * .6, flip: h < .3 });
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawSpr(key, x, y, s, o = {}) {
   const sp = spr(key), d = sp.def;
   let px = d.ww * s * (o.k || 1);
@@ -940,7 +1161,7 @@ function buildBackdrop() {
   g.fillStyle = gr; g.fillRect(0, 0, sw, sh);
   let st = 99;
   const sr = () => { st = (st * 16807) % 2147483647; return st / 2147483647; };
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < (ZC.neon || ZC.stars ? 140 : 0); i++) {
     const y = sr() * sh * .7;
     g.globalAlpha = (.2 + sr() * .7) * (1 - y / (sh * .75));
     g.fillStyle = sr() < .2 ? '#7ff8ff' : '#fff';
@@ -951,16 +1172,24 @@ function buildBackdrop() {
   const R = W * 0.27, cx = sw / 2, cy = sh - R * 0.42;
   if (ZC.sun) {
     const halo = g.createRadialGradient(cx, cy, R * .6, cx, cy, R * 2.2);
-    halo.addColorStop(0, 'rgba(255,80,170,.4)'); halo.addColorStop(1, 'rgba(255,80,170,0)');
+    const hc = ZC.halo || '255,80,170';
+    halo.addColorStop(0, `rgba(${hc},.4)`); halo.addColorStop(1, `rgba(${hc},0)`);
     g.fillStyle = halo; g.fillRect(0, 0, sw, sh);
     g.save();
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
     const sg = g.createLinearGradient(0, cy - R, 0, cy + R);
     sg.addColorStop(0, ZC.sun[0]); sg.addColorStop(.45, ZC.sun[1]); sg.addColorStop(.8, ZC.sun[2]);
     g.fillStyle = sg; g.fillRect(cx - R, cy - R, R * 2, R * 2);
-    g.globalCompositeOperation = 'destination-out';
-    for (let k = 0; k < 8; k++) g.fillRect(cx - R, cy - R * 0.05 + k * R * 0.14, R * 2, 1.5 + k * 1.6);
+    if (ZC.neon) {
+      g.globalCompositeOperation = 'destination-out';
+      for (let k = 0; k < 8; k++) g.fillRect(cx - R, cy - R * 0.05 + k * R * 0.14, R * 2, 1.5 + k * 1.6);
+    }
     g.restore();
+    if (ZC.clouds) for (let k = 0; k < 9; k++) { // soft daytime clouds
+      const x = sr() * sw, y = sh * (.12 + sr() * .5), rw = 30 + sr() * 70;
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + (j - 1.5) * rw * .45, y - (j % 2) * 6, rw * .4, 9 + sr() * 7, 0, 0, Math.PI * 2); g.fill(); }
+    }
   } else {
     // storm: lightning-lit cloud bands
     for (let k = 0; k < 7; k++) {
@@ -979,9 +1208,10 @@ function buildBackdrop() {
   pts.forEach(p => m.lineTo(p[0], p[1]));
   m.lineTo(mw, mh); m.closePath();
   const mg = m.createLinearGradient(0, 0, 0, mh);
-  mg.addColorStop(0, ZC.wall); mg.addColorStop(1, ZC.land);
+  mg.addColorStop(0, ZC.mtnA || ZC.wall); mg.addColorStop(1, ZC.mtnB || ZC.land);
   m.fillStyle = mg; m.fill();
-  m.strokeStyle = ZC.mtn; m.lineWidth = 1.5; m.globalAlpha = .7;
+  if (ZC.neon) { m.strokeStyle = ZC.mtn; m.lineWidth = 1.5; m.globalAlpha = .7; }
+  else { m.strokeStyle = 'rgba(255,255,255,.35)'; m.lineWidth = 2; }
   m.beginPath(); pts.forEach((p, i) => i ? m.lineTo(p[0], p[1]) : m.moveTo(p[0], p[1])); m.stroke();
   groundGrad = ctx.createLinearGradient(0, HZ, 0, H);
   groundGrad.addColorStop(0, ZC.fog); groundGrad.addColorStop(.25, ZC.land); groundGrad.addColorStop(1, ZC.land);
@@ -1271,7 +1501,7 @@ function kill(o, how) {
     addShake(16); flash(.5); hitStop(.09);
     Snd.dam(); hap('success');
     if (o.final) {
-      banner(`DAM DOWN!<small>SECTOR ${D.n} CLEAR</small>`);
+      banner(D.k === 4 ? `DAM DOWN!<small>STAGE ${D.zone} CLEAR</small>` : `DAM DOWN!<small>LEVEL ${D.n} CLEAR</small>`);
       S.bonusDam = pts; mode = 'clear'; S.clearT = 0; p.inv = 9;
     } else banner(o.shutter ? `SHUTTER ${o.idx + 1} DOWN!<small>KEEP FIRING</small>` : 'FIRST DAM DOWN!<small>ONE MORE</small>');
     return;
@@ -1554,7 +1784,7 @@ function bossHit(o, part, dmg, how) {
     o.alive = false; S.bossDone = true; S.bonusDam = pts;
     burst(o.x, PLANE_Y + 6, o.z, 120, ['#ff3dbb', '#ffd84a', '#2ff3ff', '#fff'], 80, 1.6, 2.6);
     flash(.6); addShake(18); hitStop(.12); Snd.dam(); hap('success');
-    banner(`${o.name} DOWN!<small>SECTOR ${D.n} CLEAR</small>`);
+    banner(`${o.name} DOWN!<small>STAGE ${D.zone} CLEAR</small>`);
     for (const q of objs) if (q.fromCarrier && q.alive) { q.alive = false; burst(q.x, PLANE_Y, q.z, 14, ['#b6ff3d', '#fff'], 30, .6, 1.2); }
     S.eb.length = 0; S.pend = 0;
     mode = 'clear'; S.clearT = 0; S.p.inv = 9;
@@ -2124,6 +2354,8 @@ function draw() {
     const fi = Math.min(F_STEPS - 1, (dz / maxD * F_STEPS) | 0);
     const fade = clamp(1 - Math.pow(dz / maxD, 1.4), 0, 1);
     const idx = i0 + b;
+    if (!ZC.neon) drawSegStage(n, f, fi, idx, L, Rr);
+    else {
     ctx.fillStyle = C_LAND[fi];
     quad(L, YT[f], SXL[f], YT[f], SXL[n], YT[n], L, YT[n]);
     quad(SXR[f], YT[f], Rr, YT[f], Rr, YT[n], SXR[n], YT[n]);
@@ -2185,6 +2417,7 @@ function draw() {
       ctx.stroke();
       ctx.strokeStyle = ZC.grid;
       ctx.beginPath(); ctx.moveTo(SIL[n], YW[n]); ctx.lineTo(SIL[f], YW[f]); ctx.moveTo(SIR[n], YW[n]); ctx.lineTo(SIR[f], YW[f]); ctx.stroke();
+    }
     }
     ctx.globalAlpha = 1;
     const bk = buckets[b];
@@ -2946,7 +3179,7 @@ function renderMenu(keepSel) {
   let h = '';
   for (let z = 6; z >= 1; z--) { // road runs bottom to top: zone 1 at the bottom
     const open = zoneOpen(z, g);
-    h += `<div class="zoneRow${open ? '' : ' locked'}"><div class="lvlname"><span>ZONE ${z} · ${ZONES[z - 1].name.toUpperCase()}</span><em>${open ? '' : '🔒 ' + ZONE_STARS[z - 1] + '★'}</em></div><div class="levels">`;
+    h += `<div class="zoneRow${open ? '' : ' locked'}"><div class="lvlname"><span>STAGE ${z} · ${ZONES[z - 1].name.toUpperCase()}</span><em>${open ? '' : '🔒 ' + ZONE_STARS[z - 1] + '★'}</em></div><div class="levels">`;
     for (let k = 1; k <= 5; k++) {
       const n = (z - 1) * 5 + k, ok = sectorOpen(n, g);
       h += `<button class="lvl${n % 5 === 0 ? ' sp' : ''}${n === selLevel ? ' cur' : ''}" data-l="${n}" ${ok ? '' : 'disabled'}>${ok ? n : '<img class="ki" src="ui/kit/lock.webp" alt="" style="width:22px;height:22px">'}<span class="st">${ok ? (n % 5 === 0 && !g.stars[n - 1] ? (n === 20 || n === 30 ? 'BOSS' : 'SET') : starStr(g.stars[n - 1])) : ''}</span></button>`;
@@ -2963,7 +3196,7 @@ function renderMenu(keepSel) {
 }
 function renderMenuSel() {
   $('secScroll').querySelectorAll('.lvl').forEach(b => b.classList.toggle('cur', +b.dataset.l === selLevel));
-  $('playBtn').textContent = 'PLAY SECTOR ' + selLevel;
+  $('playBtn').textContent = 'PLAY LEVEL ' + selLevel;
 }
 function showMenu() {
   mode = 'menu';
@@ -2989,7 +3222,7 @@ function startSector(n) {
   input.fire = input.latched = false; steerPtr = null; firePtr = null; elLive.classList.remove('show');
   $('bossBar').classList.remove('show');
   ['startOv', 'resultOv', 'pauseOv', 'reviveOv'].forEach(id => $(id).classList.remove('show'));
-  $('introNum').textContent = `ZONE ${D.zone} · SECTOR ${n} OF ${NUM}`;
+  $('introNum').textContent = `STAGE ${D.zone} · ${ZONES[D.zone - 1].name.toUpperCase()} · LEVEL ${D.k + 1} OF 5`;
   $('introName').textContent = D.name;
   const nw = NEWS[n];
   $('introNew').style.display = nw ? '' : 'none';
@@ -2997,7 +3230,7 @@ function startSector(n) {
   $('introGoal').textContent = nw ? nw[1] : D.boss ? '' : `About ${Math.round(D.dur)} s of canyon. Shoot the dam at the end.`;
   const g = prog(), best = g.best[n - 1];
   $('introRules').innerHTML =
-    `<li><span class="ic">★</span><span><b>Clear the sector</b> (${D.boss ? 'defeat ' + (D.boss === 'carrier' ? 'or outlast the Carrier' : 'the Warden') : 'destroy the dam'})</span></li>` +
+    `<li><span class="ic">★</span><span><b>Clear the level</b> (${D.boss ? 'defeat ' + (D.boss === 'carrier' ? 'or outlast the Carrier' : 'the Warden') : 'destroy the dam'})</span></li>` +
     `<li><span class="ic">★</span><span>Finish with <b>2+ armor</b> and no crash</span></li>` +
     `<li><span class="ic">★</span><span>Destroy <b>60% of enemies</b> or keep <b>20+ ammo</b></span></li>` +
     (best ? `<li><span class="ic">🏆</span><span>Best: <b>${best}</b> · ${starStr(g.stars[n - 1])}</span></li>` : '');
@@ -3033,7 +3266,7 @@ function go() {
   Tilt.neutral = null; Tilt.goAt = performance.now(); Tilt.active = false; S.ctrlDecided = false;
   tutStep = -1;
   Snd.start();
-  banner(`GO!<small>SECTOR ${S.n} · ${D.name.toUpperCase()}</small>`);
+  banner(`GO!<small>LEVEL ${S.n} · ${D.name.toUpperCase()}</small>`);
 }
 function showDown() {
   mode = 'down';
@@ -3044,7 +3277,7 @@ function showDown() {
   rb.style.display = S.revived ? 'none' : '';
   rb.disabled = false;
   rb.innerHTML = D.n <= 3 ? 'FREE REVIVE<small>Full armor, 50% fuel, +30 ammo</small>' : 'REVIVE HERE<small>Watch an ad: full armor, 50% fuel, +30 ammo</small>';
-  $('ckBtn').textContent = S.checkZ > S.z0 ? 'RESTART FROM CHECKPOINT' : 'RESTART SECTOR';
+  $('ckBtn').textContent = S.checkZ > S.z0 ? 'RESTART FROM CHECKPOINT' : 'RESTART LEVEL';
   $('reviveOv').classList.add('show');
 }
 $('reviveBtn').onclick = async () => {
@@ -3108,7 +3341,7 @@ function respawn() {
   placeJet(p.z);
   S.marksDirty = true;
   mode = 'play';
-  banner(`READY<small>${S.checkZ > S.z0 ? 'FROM CHECKPOINT' : 'SECTOR ' + S.n}</small>`);
+  banner(`READY<small>${S.checkZ > S.z0 ? 'FROM CHECKPOINT' : 'LEVEL ' + S.n}</small>`);
 }
 $('ckBtn').onclick = () => { if (mode !== 'down') return; $('reviveOv').classList.remove('show'); respawn(); };
 $('giveUpBtn').onclick = () => { if (mode !== 'down') return; $('reviveOv').classList.remove('show'); finishRun(false); };
@@ -3133,10 +3366,10 @@ function finishRun(won) {
   const s2 = won && S.armor >= 2 && !S.crashed, s3 = won && (killPct >= .6 || S.ammo >= 20);
   const stars = won ? 1 + (s2 ? 1 : 0) + (s3 ? 1 : 0) : 0;
   const why = won ? [
-    `<b>★</b> Sector cleared`,
+    `<b>★</b> Level cleared`,
     `<b>${s2 ? '★' : '☆'}</b> 2+ armor, no crash (${S.crashed ? 'crashed' : S.armor + ' left'})`,
     `<b>${s3 ? '★' : '☆'}</b> 60% kills (${Math.round(killPct * 100)}%) or 20+ ammo (${S.ammo})`,
-  ] : ['Clear the sector to earn stars. Your progress bar shows how far you got.'];
+  ] : ['Clear the level to earn stars. Your progress bar shows how far you got.'];
   const nb = won && sc > g.best[n - 1];
   if (won) {
     g.stars[n - 1] = Math.max(g.stars[n - 1], stars);
@@ -3148,7 +3381,7 @@ function finishRun(won) {
   try { res = NA.reportRun({ game: GAME_ID, score: sc, stars, level: n, durationMs: Math.round(S.playMs), won, extra: { zone: D.zone, kills: S.stats.kills, revived: S.revived, crashes: S.stats.crashes } }); } catch (e) { res = null; }
   lastRes = res;
   if (won) { Snd.win(); hap('success'); } else { Snd.over(); hap('fail'); }
-  $('resTitle').textContent = won ? (n === NUM ? 'RIVER CONQUERED!' : D.boss ? 'BOSS DOWN!' : 'SECTOR CLEAR!') : 'RUN ENDED';
+  $('resTitle').textContent = won ? (n === NUM ? 'RIVER CONQUERED!' : D.boss ? 'BOSS DOWN!' : D.k === 4 ? 'STAGE CLEAR!' : 'LEVEL CLEAR!') : 'RUN ENDED';
   $('resTitle').style.color = won ? 'var(--gold)' : 'var(--warn)';
   $('stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('');
   $('stars').style.display = won ? 'block' : 'none';
@@ -3168,11 +3401,17 @@ function finishRun(won) {
   db.innerHTML = 'DOUBLE REWARD<small>Watch an ad to double this run\'s coins</small>';
   const nextB = $('nextBtn'), canNext = won && n < NUM && sectorOpen(n + 1, g);
   nextB.style.display = canNext ? '' : 'none';
-  nextB.textContent = 'NEXT SECTOR';
-  $('retryBtn').textContent = won ? 'REPLAY SECTOR ' + n : 'RETRY SECTOR ' + n;
+  nextB.textContent = D.k === 4 ? 'NEXT STAGE: ' + (ZONES[D.zone] || ZONES[5]).name.toUpperCase() : 'NEXT LEVEL';
+  $('retryBtn').textContent = won ? 'REPLAY LEVEL ' + n : 'RETRY LEVEL ' + n;
   $('retryBtn').className = canNext ? 'btn alt' : 'btn';
-  if (won && n < NUM && !canNext) $('why').innerHTML += `<br>🔒 Zone ${Math.ceil((n + 1) / 5)} needs ${ZONE_STARS[Math.ceil((n + 1) / 5) - 1]} stars (you have ${totalStars(g)})`;
+  if (won && n < NUM && !canNext) $('why').innerHTML += `<br>🔒 Stage ${Math.ceil((n + 1) / 5)} needs ${ZONE_STARS[Math.ceil((n + 1) / 5) - 1]} stars (you have ${totalStars(g)})`;
   elTut.className = ''; elTutArrow.className = ''; $('bossBar').classList.remove('show');
+  const sc2 = $('stageClr');
+  sc2.style.display = won && D.k === 4 ? '' : 'none';
+  if (won && D.k === 4) {
+    sc2.innerHTML = `<b>STAGE ${D.zone} · ${ZONES[D.zone - 1].name.toUpperCase()}</b> complete!` + (n < NUM ? `<small>Next up: ${ZONES[D.zone].name}</small>` : '');
+    sc2.style.setProperty('--a', ZONES[D.zone - 1].water); sc2.style.setProperty('--b', ZONES[D.zone - 1].wall);
+  }
   $('resultOv').classList.add('show');
 }
 $('doubleBtn').onclick = async () => {
