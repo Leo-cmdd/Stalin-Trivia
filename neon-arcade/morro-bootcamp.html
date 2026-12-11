@@ -279,6 +279,7 @@
         <div class="stat"><div class="v" id="stReact">0.00s</div><div class="k">Avg reaction</div></div>
         <div class="stat"><div class="v" id="stHits">0/0</div><div class="k">Suspects painted</div></div>
         <div class="stat"><div class="v" id="stStreak">0</div><div class="k">Best streak</div></div>
+        <div class="stat"><div class="v" id="stFar">0</div><div class="k">Far-hill hits</div></div>
         <div class="stat"><div class="v" id="stFriend">0</div><div class="k">Civilians hit</div></div>
       </div>
       <button class="btn" id="againBtn">RUN IT AGAIN</button>
@@ -589,7 +590,7 @@ const best = { v: store.get('mbc_best', 0) };
 function newRun() {
   return {
     score: 0, shownScore: -1, stageIdx: 0, time: 0, streak: 0, mult: 1,
-    stats: { shots: 0, hits: 0, bulls: 0, react: [], spawned: 0, friendly: 0, bestStreak: 0 },
+    stats: { shots: 0, hits: 0, bulls: 0, react: [], spawned: 0, friendly: 0, bestStreak: 0, far: 0 },
     shake: 0, gun: { kick: 0, ang: -Math.PI / 2 - .12 }, cross: null, marks: [], say: null,
   };
 }
@@ -626,6 +627,7 @@ function say(kind, prio = 1) {
 }
 
 /* ---------------- Targets ---------------- */
+function ramp() { return S.st ? clamp(1 - S.stageLeft / S.st.time, 0, 1) : 0; }
 function spawnTarget() {
   const st = S.st;
   const free = SC.points.filter(p => !p.busy && p.tier <= st.tier);
@@ -642,7 +644,7 @@ function spawnTarget() {
   const t = {
     id: ++uid, p, row: p.row, x: p.x, z: p.z, clipY: p.clipY, friendly, kind,
     state: 'rise', t: 0, riseDur: kind === 'swing' ? .22 : kind === 'door' ? .2 : .17, fallDur: .2,
-    upTime: st.up * ROW_UP[p.row] * rand(.88, 1.12),
+    upTime: st.up * ROW_UP[p.row] * rand(.88, 1.12) * (1 - .22 * ramp()),
     rise: p.upRise, k: 1, appearT: 0, splats: [], hit: false, civStyle: Math.random() < .5 ? 'bag' : 'phone', civArt: Math.random() < .5 ? 'civ_a' : 'civ_b',
   };
   if (kind === 'pop' || kind === 'win' || kind === 'roof') t.rise = p.hideRise;
@@ -901,6 +903,8 @@ function hitTarget(t, zone, b, sp) {
     return;
   }
   S.stats.hits++;
+  if (t.row >= 2) S.stats.far++;
+  S.freeze = zone === 'bull' ? .09 : .05;   // hit-stop
   const react = Math.max(0, b.fireT - (t.appearT || b.fireT));
   S.stats.react.push(react);
   S.streak++;
@@ -951,6 +955,7 @@ function startRun() {
 function hideOverlays() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); }
 
 function update(dt) {
+  if (S.freeze > 0) { S.freeze -= dt; S.shake = Math.max(0, S.shake - dt * 40); return; }
   S.time += dt;
   S.phaseT += dt;
   if (S.phase === 'intro') {
@@ -962,7 +967,7 @@ function update(dt) {
     S.spawnT -= dt;
     const active = S.targets.filter(t => !t.hit && t.state !== 'fall').length;
     if (S.spawnT <= 0) {
-      if (active < S.st.max) { spawnTarget(); S.spawnT = rand(S.st.gap[0], S.st.gap[1]); }
+      if (active < S.st.max) { spawnTarget(); S.spawnT = rand(S.st.gap[0], S.st.gap[1]) * (1 - .25 * ramp()); }
       else S.spawnT = .15;
     }
     const outOfPaint = S.hopper <= 0 && S.reserve <= 0 && S.reloadT <= 0 && !S.balls.length;
@@ -1004,11 +1009,14 @@ function stageClear() {
   mode = 'clear';
   const ss = S.stageStart, shots = S.stats.shots - ss.shots, hits = S.stats.hits - ss.hits;
   $('clearSub').textContent = 'DRILL ' + (S.stageIdx + 1) + ' · ' + S.st.name;
+  let accBonus = 0;
+  if (shots >= 10) { accBonus = Math.round(hits / shots * 300); if (accBonus) addScore(accBonus); }
   const d = S.score - ss.score;
   $('clearScore').textContent = (d >= 0 ? '+' : '') + d.toLocaleString();
   $('csHits').textContent = hits;
   $('csAcc').textContent = (shots ? Math.round(hits / shots * 100) : 0) + '%';
   const last = S.stageIdx === DRILLS.length - 1;
+  $('clearSub').textContent += accBonus ? ' · ACCURACY BONUS +' + accBonus : '';
   $('clearNext').textContent = last ? 'That\'s the course, recruta. Let\'s see your report.' : S.st.next;
   $('nextBtn').textContent = last ? 'SEE REPORT' : 'START DRILL ' + (S.stageIdx + 2);
   $('clearOv').classList.add('show');
@@ -1037,6 +1045,7 @@ function finishRun() {
   $('stHits').textContent = st.hits + '/' + st.spawned;
   $('stStreak').textContent = st.bestStreak;
   $('stFriend').textContent = st.friendly;
+  $('stFar').textContent = st.far;
   const hitRate = st.spawned ? st.hits / st.spawned : 0;
   const q = hitRate * .6 + (acc / 100) * .4 - st.friendly * .05;
   $('rankLbl').textContent = 'GRADE: ' + (q > .85 ? 'ELITE OPERATOR' : q > .7 ? 'SARGENTO' : q > .5 ? 'CABO' : q > .3 ? 'SOLDADO' : 'RECRUTA');
@@ -1920,6 +1929,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
 
 window.__nsr = {
+  startRun, hitTarget, stageClear, finishRun, hideOverlays,
   get S() { return S; }, get mode() { return mode; }, get SC() { return SC; }, proj, W, H,
   toClient(x, y) { const r = cv.getBoundingClientRect(); return { x: r.left + x / W * r.width, y: r.top + y / H * r.height }; },
   bullOf(t) { return proj(t.x, t.rise + boardOf(t).bull.v * t.k, t.z); }, get ART() { return Object.keys(ART); }, get MASK() { return Object.keys(MASK); },
