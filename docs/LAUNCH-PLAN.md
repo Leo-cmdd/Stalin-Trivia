@@ -263,6 +263,12 @@ coordinator passes it on. W5-GAME must not edit `hub/` or `index.html`. Both fol
 Test at 375x667, 390x844, 430x932 and 768x1024. Use `index.html?noftue` to skip onboarding, `?ftue` to force it.
 
 ### W5-HUB: the hub
+**Done (2026-12-11, `claude/w5-hub`):** The top bar fits at 375. The XP number now sits inside the bar, and big balances shorten (4.2K under 400 px). The selected nav tab widens, turns gold, lifts its icon and shows its label. On Home, PLAY shows the game it starts (thumbnail, name, "Continue · Level N" or the quest) and launches that game. A labelled Games button sits next to it. The rails are four labelled buttons (Quests, Crown N unlock | Gift, Chests); the Daily button moved to the Games tab. Leo's bubble now floats above his mane. The Games tab shows all 6 games in a 3x2 grid of cards: logo, level and stars or best score, road bar, NEW / Quest / Last played badges, and a locked "Crown N" state. A small jukebox sits in the header.
+Road: each step is a reward tile hanging off a climbing gold path. Claimed steps are green with a check, the next step glows gold with "NEXT · N stars to go" and Leo beside it, and locked steps are dim with a lock. A zone banner marks the start of each zone. Onboarding: 3 coach marks over the real hub (PLAY card, Crown bar, Games tab). Skip lands on Home, and "Let's play" starts the game on the PLAY card. Shop/Me: one SOON style (lock badge and grey price), sentence-case headers, and per-game progress in Me.
+Motion: tabs slide in from the side you came from, the tab icon pops, cards stagger in, and coins, gems and XP count up with a glow on the chip. After a game you land back on the tab you left, and the rewards play there; a new chest earned while off Home shows a toast.
+Calls: `DEVELOPER` stays uppercase because `tools/build-release.js` strips that section by its exact text, so it never ships. The old jukebox carousel and its CSS are gone. No image calls. Screens: `docs/concepts/w5-HUB-before.png`, `w5-HUB-after.png` (390), `w5-HUB-375.png`, `w5-HUB-430-768.png`, `w5-HUB-tour.png`.
+**Needs W5-GAME:** nothing blocking. Nice to have: `ui.css` `.u-tab.on .lb` could carry the lifted-icon style, so games that use the nav match the hub (the hub overrides it under `#tabbar`).
+
 Seen at 390x844 (before shot):
 - The top bar overflows: the gear is cut off on the right and "0/40" XP is tiny. It must fit at 375 px.
 - Bottom nav: the selected tab shows no label; per the rules it widens, turns gold and shows its label.

@@ -173,14 +173,14 @@
   var disp = { coins: S.coins || 0, gems: S.gems || 0, xp: (S.crown && S.crown.xp) || 0 };
   function need(L) { return NA.xpToNext ? NA.xpToNext(L) : Math.round((50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)) / 10) * 10; }
   function crownOf(xp) { var L = 1, n; while (xp >= (n = need(L))) { xp -= n; L++; } return { level: L, into: xp, need: n }; }
-  var topFmt = function (n) { n = Math.round(+n || 0); return n >= 1e4 ? fmt(n >= 1e6 ? n : Math.floor(n / 100) * 100).replace(/,(\d)\d\d$/, '.$1K').replace(/\.0K$/, 'K') : fmt(n); };
+  var topFmt = function (n) { n = Math.round(+n || 0); return n >= (innerWidth < 400 ? 1e3 : 1e4) ? fmt(n >= 1e6 ? n : Math.floor(n / 100) * 100).replace(/,(\d)\d\d$/, '.$1K').replace(/\.0K$/, 'K') : fmt(n); };
   function paintTop() {
     $('coinNum').textContent = topFmt(disp.coins);
     $('gemNum').textContent = topFmt(disp.gems);
     var c = crownOf(disp.xp);
     $('crownLvl').textContent = c.level;
     var xt = (c.into >= 1e4 ? topFmt(c.into) : fmt(c.into)) + '/' + (c.need >= 1e4 ? topFmt(c.need) : fmt(c.need));
-    $('xpTxt').textContent = xt; $('xpTxt').classList.toggle('long', xt.length > 7);
+    $('xpTxt').textContent = xt; $('xpTxt').classList.toggle('long', xt.length > 6);
     $('xpFill').style.width = Math.round(100 * c.into / c.need) + '%';
   }
   function bump(id) { var e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
@@ -281,7 +281,7 @@
     var h = list[heroIdx % list.length]; curHero = h;
     var g = G[h.id], pb = $('playBtn');
     pb.style.setProperty('--c1', g.c1);
-    pb.innerHTML = '<span class="pth"><img src="' + g.thumb + '" alt=""></span><span class="pcol"><span class="lbl">PLAY</span><span class="pname">' + esc(g.title) + '</span><span class="psub">' + heroSub(h.id) + '</span></span>';
+    pb.innerHTML = '<span class="pth"><img src="' + g.thumb + '" alt=""></span><span class="pcol"><span class="lbl">PLAY</span><span class="pname">' + esc(g.title) + '</span><span class="psub">' + heroSub(h.id) + '</span></span><span class="pgo"><i class="chev"></i></span>';
     pb.setAttribute('aria-label', 'Play ' + g.title);
     if (anim) { pb.classList.remove('swapping'); void pb.offsetWidth; pb.classList.add('swapping'); }
   }
@@ -532,7 +532,7 @@
     h += '<div class="sec-t u-txt u-h3" id="setSec">Settings</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
       tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>' +
       (window.NA_Consent && NA_Consent.privacyOptionsRequired ? '<button class="btn ghost press" data-privacy="1" style="margin-top:8px">Privacy choices</button>' : '');
-    h += '<div class="sec-t u-txt u-h3">Developer</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
+    h += '<div class="sec-t u-txt u-h3">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
       '<button class="btn cyan press" data-dev="chest">Give Gold chest</button><button class="btn cyan press" data-dev="hour">Skip 1 hour</button>' +
       '<button class="btn red press" data-dev="reset" style="grid-column:1/-1">Reset all progress</button></div>';
     h += '<p class="foot-note">' + esc(APP) + ' · progress ' + (S.mock ? 'MOCK (progression.js missing)' : 'v' + (S.version || NA.version)) + '</p>';
