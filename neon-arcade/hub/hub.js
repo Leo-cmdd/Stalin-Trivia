@@ -19,7 +19,7 @@
     { id: 'morro-bootcamp', file: 'morro-bootcamp.html', title: 'Morro Boot Camp', thumb: 'hub/thumbs/morro.webp', c1: '#ff9a2e', c2: '#ffd84a', deep: '#6b2a18' },
     { id: 'smash-fest', file: 'smash-fest.html', title: 'Smash Fiesta', thumb: 'hub/thumbs/smash-fest.webp', c1: '#9fe3ff', c2: '#ff3dbb', deep: '#2a7fb8' }
   ];
-  var G = {}; GAMES.forEach(function (g) { G[g.id] = g; });
+  var G = {}; GAMES.forEach(function (g) { G[g.id] = g; g.logo = 'hub/thumbs/logo-' + g.thumb.split('/').pop().replace('.webp', '') + '.webp'; });
   var TIER_NAME = { wooden: 'Wooden', silver: 'Silver', gold: 'Gold', royal: 'Royal' };
   var TIER_MS = { wooden: 0, silver: 3600e3, gold: 3 * 3600e3, royal: 8 * 3600e3 };
   var TIER_LOOT = { wooden: '20–40 coins', silver: '60–120 coins, maybe a gem', gold: '200–350 coins, 2–4 gems', royal: '600–900 coins, 8–12 gems, a rare outfit' };
@@ -131,6 +131,19 @@
     if (id === 'party-hill') return b ? 'FLOOR ' + b : (r.runs ? 'FLOOR 1' : '');
     return b ? 'BEST ' + fmt(b) : '';
   }
+  /* progress per game from the game's own save: current level (or floor), stars earned, best score */
+  function sumv(x) { var t = 0; if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { t += +x[k] || 0; }); return t; }
+  function prog(id) {
+    var r = road(id), o = { lvl: 0, stars: 0, best: 0, unit: 'Level' }, p;
+    if (id === 'slip-lines') { p = lsGet('sl_prog', null); if (p) { o.lvl = +p.level || 0; o.stars = sumv(p.stars); } }
+    else if (id === 'brick-blitz') { p = lsGet('bb_prog', null); if (p) { o.lvl = +p.cur || (+p.cleared || 0) + 1; o.stars = sumv(p.stars); } }
+    else if (id === 'neon-river') { p = lsGet('rr_prog', null); if (p) { o.lvl = +p.unlocked || 0; o.stars = sumv(p.stars); } }
+    else if (id === 'smash-fest') { p = lsGet('sf_prog', null); if (p) { o.lvl = +p.level || 0; o.stars = sumv(p.stars); } }
+    else if (id === 'party-hill') { o.unit = 'Floor'; p = lsGet('ph_prog', null); if (p) { o.lvl = +p.reached || 0; o.stars = sumv(p.stars); } o.lvl = Math.max(o.lvl, r.best || 0); }
+    else if (id === 'morro-bootcamp') o.best = Math.max(r.best || 0, +lsGet('mbc_best', 0) || 0);
+    o.played = runs(id) > 0 || o.lvl > 1 || o.stars > 0 || o.best > 0;
+    return o;
+  }
   function roadFrac(id) { var r = road(id); return Math.min(1, ((r.pts || 0) % 30) / 30); }
   function nextChestStep(step) { var k = step % 10; return step + (k < 5 ? 5 - k : 10 - k); }
   function questText(q) {
@@ -160,12 +173,14 @@
   var disp = { coins: S.coins || 0, gems: S.gems || 0, xp: (S.crown && S.crown.xp) || 0 };
   function need(L) { return NA.xpToNext ? NA.xpToNext(L) : Math.round((50 + 40 * (L - 1) + 3 * (L - 1) * (L - 1)) / 10) * 10; }
   function crownOf(xp) { var L = 1, n; while (xp >= (n = need(L))) { xp -= n; L++; } return { level: L, into: xp, need: n }; }
+  var topFmt = function (n) { n = Math.round(+n || 0); return n >= (innerWidth < 400 ? 1e3 : 1e4) ? fmt(n >= 1e6 ? n : Math.floor(n / 100) * 100).replace(/,(\d)\d\d$/, '.$1K').replace(/\.0K$/, 'K') : fmt(n); };
   function paintTop() {
-    $('coinNum').textContent = fmt(disp.coins);
-    $('gemNum').textContent = fmt(disp.gems);
+    $('coinNum').textContent = topFmt(disp.coins);
+    $('gemNum').textContent = topFmt(disp.gems);
     var c = crownOf(disp.xp);
     $('crownLvl').textContent = c.level;
-    $('xpTxt').textContent = fmt(c.into) + '/' + fmt(c.need);
+    var xt = (c.into >= 1e4 ? topFmt(c.into) : fmt(c.into)) + '/' + (c.need >= 1e4 ? topFmt(c.need) : fmt(c.need));
+    $('xpTxt').textContent = xt; $('xpTxt').classList.toggle('long', xt.length > 6);
     $('xpFill').style.width = Math.round(100 * c.into / c.need) + '%';
   }
   function bump(id) { var e = $(id); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
@@ -194,7 +209,7 @@
     var size = Math.min(a.width * 0.66, 270, (floorY - s.top) * 0.95);
     w.style.width = size + 'px'; w.style.height = size + 'px'; w.style.maxHeight = 'none';
     w.style.bottom = Math.round(s.bottom - floorY) + 'px';
-    var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size - 6) + 'px';
+    var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size + 16) + 'px';
   }
   addEventListener('resize', placeLeo);
   function poseKey(src) { var m = /dance\/(d\d)[.-]/.exec(src || ''); return m ? m[1] : null; }
@@ -254,30 +269,26 @@
   /* ---------------- render: home ---------------- */
   var heroIdx = 0, curHero = null;
   var TAGC = { quest: 'pink', cont: 'gold', 'new': 'cyan', 'try': 'green', feat: '' };
+  function heroSub(id) {
+    var o = prog(id), q = (S.quests || []).filter(function (x) { return x.game === id && !x.done; })[0];
+    if (q) return 'Quest: ' + esc(questText(q)) + ' · ' + q.p + '/' + q.n;
+    if (!o.played) return 'New game! Tap to start';
+    if (o.lvl) return 'Continue · ' + o.unit + ' ' + o.lvl;
+    return o.best ? 'Best ' + fmt(o.best) + ' · beat it!' : 'Play again';
+  }
   function renderHero(anim) {
     var list = heroList(); if (!list.length) return;
     var h = list[heroIdx % list.length]; curHero = h;
-    var g = G[h.id], r = road(h.id), st = stat(h.id), step = r.step || 0, nc = nextChestStep(step);
-    var q = (S.quests || []).filter(function (x) { return x.game === h.id && !x.done; })[0];
-    var el = $('hero');
-    el.style.setProperty('--c1', g.c1); el.style.setProperty('--c2', g.c2);
-    el.innerHTML = '<div class="th"><img src="' + g.thumb + '" alt=""></div><div class="info">' +
-      '<span class="u-pill ' + TAGC[h.tag] + '">' + h.label + '</span><h3 class="u-txt u-h2">' + esc(g.title) + '</h3>' +
-      '<div class="stat u-small">' + (q ? esc(questText(q)) + ' · ' + q.p + '/' + q.n : st ? st + (r.zoneName ? ' · ' + esc(r.zoneName) : '') : 'NOT PLAYED YET') + '</div>' +
-      '<div class="road-line"><span class="u-txt u-num">' + step + '/50</span><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(h.id) * 100) + '%"></i></span><span class="rw">' + chestSVG(nc % 10 === 0 ? 'gold' : 'silver') + '</span></div>' +
-      '</div>' + (list.length > 1 ? '<button class="swap u-btn purple press" id="swapBtn" aria-label="Next game">' + I.swap + '</button>' : '');
-    el.style.setProperty('--accent', g.c1); el.style.setProperty('--accent-deep', g.deep);
-    $('playBtn').innerHTML = '<span class="lbl">PLAY NOW</span>';
-    if (anim) { el.classList.remove('swapping'); void el.offsetWidth; el.classList.add('swapping'); }
-
+    var g = G[h.id], pb = $('playBtn');
+    pb.style.setProperty('--c1', g.c1);
+    pb.innerHTML = '<span class="pth"><img src="' + g.thumb + '" alt=""></span><span class="pcol"><span class="lbl">PLAY</span><span class="pname">' + esc(g.title) + '</span><span class="psub">' + heroSub(h.id) + '</span></span><span class="pgo"><i class="chev"></i></span>';
+    pb.setAttribute('aria-label', 'Play ' + g.title);
+    if (anim) { pb.classList.remove('swapping'); void pb.offsetWidth; pb.classList.add('swapping'); }
   }
   function renderRails() {
     var st = S.streak || { n: 0 };
     var sd = $('streakRb').querySelector('.disc'); sd.innerHTML = st.today ? I.flame : (st.n ? I.flame : I.flameOff);
     $('streakLab').textContent = (st.n || 0) + (st.n === 1 ? ' day' : ' days');
-    var daily = lsGet('sl_daily', {}) || {};
-    var dRb = $('dailyRb'); dRb.querySelector('.cnt') && dRb.querySelector('.cnt').remove();
-    if (!daily[todayKey()]) dRb.insertAdjacentHTML('beforeend', '<span class="u-badge cnt">1</span>');
     var gift = S.gift || {}; var grb = $('giftRb');
     grb.classList.toggle('ready', !!gift.ready);
     $('giftLab').textContent = gift.ready ? 'FREE!' : fmtLeft(gift.msLeft || 0);
@@ -309,7 +320,7 @@
     var best = have.slice().sort(function (a, b) { return (CH_ORDER[a.status] || 3) - (CH_ORDER[b.status] || 3); })[0];
     $('chestDisc').innerHTML = chestSVG(best ? best.tier : 'wooden');
     rb.classList.toggle('ready', !!best && best.status === 'ready'); rb.classList.toggle('none', !best);
-    $('chestLab').textContent = !best ? '' : best.status === 'ready' ? 'OPEN!' : best.status === 'unlocking' ? fmtClock(best.msLeft) : '';
+    $('chestLab').textContent = !best ? 'Chests' : best.status === 'ready' ? 'OPEN!' : best.status === 'unlocking' ? fmtClock(best.msLeft) : '';
     var cb = rb.querySelector('.cnt'); if (cb) cb.remove();
     if (have.length) rb.insertAdjacentHTML('beforeend', '<span class="u-badge cnt">' + have.length + '</span>');
   }
@@ -342,7 +353,7 @@
     var pct = Math.max(4, Math.min(100, Math.round(100 * (tot - left) / tot)));
     el.style.display = '';
     el.style.setProperty('--p', pct);
-    el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">' + IMG('crown', 'ncr') + L + '</span>';
+    el.innerHTML = '<span class="ring"><img src="' + nxt.thumb + '" alt="">' + IMG('lock', 'glk') + '</span><span class="u-txt nlab">Crown ' + L + '</span>';
     el.dataset.msg = nxt.title + ' opens at Crown ' + L + '. ' + fmt(left) + ' XP to go!';
   }
   function renderHome() { setTimeout(placeLeo, 0); if (!posing && !poseKey(leoImg.getAttribute('src'))) leoImg.src = danceSrc(); dressHome(); renderVenue(); renderHero(); renderRails(); renderGoal(); renderQuests(); renderChests(); renderChestRb(); }
@@ -358,46 +369,36 @@
     var last = lsGet('na_hub_last', null);
     if (!runs(id)) return '<span class="u-pill cyan bdg">New</span>';
     var q = (S.quests || []).filter(function (x) { return x.game === id && !x.done; })[0];
-    if (q) return '<span class="u-pill pink bdg">Quest ' + q.p + '/' + q.n + '</span>';
-    if (last && last.id === id && Date.now() - last.t < 24 * H) return '<span class="u-pill gold bdg">Continue</span>';
+    if (q) return '<span class="u-pill pink bdg">Quest</span>';
+    if (last && last.id === id && Date.now() - last.t < 24 * H) return '<span class="u-pill gold bdg">Last played</span>';
     return '';
+  }
+  function cardLine(id) {
+    if (!unlocked(id)) return IMG('crown', 'sm') + 'Crown ' + unlockAt(id);
+    var o = prog(id);
+    if (!o.played) return 'Not played yet';
+    if (o.lvl) return o.unit + ' ' + o.lvl + (o.stars ? '<span class="st">' + IMG('star', 'sm') + o.stars + '</span>' : '');
+    return o.best ? 'Best ' + fmt(o.best) : 'Played';
   }
   function renderGames() {
     var lvl = S.crown ? S.crown.level : 1;
     $('gamesSub').textContent = GAMES.filter(function (g) { return unlocked(g.id); }).length + ' of ' + GAMES.length + ' open · Crown ' + lvl;
     var daily = lsGet('sl_daily', {}) || {}, tk = todayKey(), dn = daily[tk];
     var dc = $('dailyCard'); dc.href = 'slip-lines.html?daily=' + tk; dc.dataset.game = 'slip-lines';
-    dc.innerHTML = '<span class="cal-ic">' + I.calendar + '</span><div><b>Daily Puzzle</b><span>' +
-      new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · Slip Lines</span></div><span class="go u-btn s ' + (dn ? 'green' : '') + '">' + (dn ? 'Done' : 'Play') + '</span>';
-    $('grid').innerHTML = gameOrder().map(function (g) {
-      var r = road(g.id), lock = !unlocked(g.id), st = stat(g.id), step = r.step || 0;
-      var near = !lock && ((step + 1) * 3 - (r.pts || 0)) <= 1 && (step + 1) % 5 === 0;
-      return '<button class="card u-card press' + (lock ? ' locked' : '') + (near ? ' pulse' : '') + '" data-game="' + g.id + '" style="--c1:' + g.c1 + ';--c2:' + g.c2 + ';--c-deep:' + g.deep + '">' +
-        '<div class="art"><img src="' + g.thumb + '" alt="" loading="lazy"><h3>' + esc(g.title) + '</h3></div>' + badgeFor(g.id) +
-        (lock ? '<div class="lock"><i>' + I.lock + '</i><span class="u-txt u-h3">Crown ' + unlockAt(g.id) + '</span></div>' : '<span class="info-btn" data-road="' + g.id + '" role="button" aria-label="Road"><i>' + I.info + '</i></span>') +
-        '<div class="foot"><span class="stat' + (st && !lock ? '' : ' muted') + '">' + (lock ? 'Locked' : st || 'Not played yet') + '</span>' +
-        '<span class="road-line"><span class="rbar u-bar accent"><i style="width:' + Math.round(roadFrac(g.id) * 100) + '%"></i></span><span class="u-txt u-num">' + step + '</span></span></div></button>';
+    dc.innerHTML = '<span class="cal-ic">' + I.calendar + (dn ? '' : '<span class="u-badge">1</span>') + '</span><div><b class="u-txt u-h3">Daily Puzzle</b><span>' +
+      new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · Slip Lines</span></div><span class="go u-btn s ' + (dn ? 'off' : '') + '">' + (dn ? 'Done' : 'Play') + '</span>';
+    $('grid').innerHTML = gameOrder().map(function (g, k) {
+      var r = road(g.id), lock = !unlocked(g.id), step = r.step || 0;
+      return '<button class="card gc u-card' + (lock ? ' locked' : '') + '" data-game="' + g.id + '" style="--c1:' + g.c1 + ';--c2:' + g.c2 + ';--accent:' + g.c1 + ';--accent-deep:' + g.deep + ';--i:' + k + '">' +
+        '<div class="art"><img src="' + g.thumb + '" alt="" loading="lazy"><img class="glogo" src="' + g.logo + '" alt="' + esc(g.title) + '">' + badgeFor(g.id) +
+        (lock ? '<span class="lock">' + I.lock + '</span>' : '') + '</div>' +
+        '<div class="foot"><span class="stat">' + cardLine(g.id) + '</span>' +
+        (lock ? '' : '<span class="u-bar accent"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></span>') + '</div></button>';
     }).join('');
-    renderJuke();
     var seenNew = lsGet('na_hub_seen_new', []);
     GAMES.forEach(function (g) { if (unlocked(g.id) && seenNew.indexOf(g.id) < 0) seenNew.push(g.id); });
     lsSet('na_hub_seen_new', seenNew); updateDot();
   }
-  var jIdx = 0;
-  function renderJuke(dir) {
-    var list = gameOrder(), n = list.length; jIdx = (jIdx % n + n) % n; var g = list[jIdx], lock = !unlocked(g.id);
-    $('juke').innerHTML = '<div class="jwin' + (lock ? ' locked' : '') + (dir ? ' in-' + dir : '') + '"><img src="' + g.thumb + '" alt=""><img class="jlogo" src="hub/thumbs/logo-' + g.thumb.split('/').pop().replace('.webp', '') + '.webp" alt="' + esc(g.title) + '">' +
-      (lock ? '<div class="jlock">' + I.lock + '<b class="u-txt">Crown ' + unlockAt(g.id) + '</b></div>' : '') + '</div>' +
-      '<img class="jbox" src="hub/jukebox.webp" alt="">' +
-      '<div class="jdots">' + list.map(function (x, i) { return '<i' + (i === jIdx ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
-      '<div class="jtitle u-txt">' + esc(g.title) + '</div>' +
-      '<button class="jarrow l u-btn purple u-round press" id="jPrev" aria-label="Previous game"><i class="chev"></i></button>' +
-      '<button class="jarrow r u-btn purple u-round press" id="jNext" aria-label="Next game"><i class="chev"></i></button>' +
-      '<button class="jplay u-btn ' + (lock ? 'off' : 'green u-shine') + ' press" id="jPlay" data-g="' + g.id + '">' + (lock ? 'LOCKED' : 'PLAY') + '</button>';
-  }
-  function jStep(d) { jIdx += d; hap('light'); sfx.tick(); renderJuke(d > 0 ? 'r' : 'l'); }
-  (function () { var sx = null; document.addEventListener('pointerdown', function (e) { if (e.target.closest('.jwin')) sx = e.clientX; });
-    document.addEventListener('pointerup', function (e) { if (sx != null && Math.abs(e.clientX - sx) > 40) jStep(e.clientX < sx ? 1 : -1); sx = null; }); })();
   function updateDot() {
     var seenNew = lsGet('na_hub_seen_new', []);
     $('gamesDot').hidden = !GAMES.some(function (g) { return unlocked(g.id) && !runs(g.id) && seenNew.indexOf(g.id) < 0; });
@@ -423,19 +424,23 @@
       '<h3 class="u-txt u-h3">' + esc(g.title) + '</h3><p class="u-small">Zone ' + zone + ': ' + esc(zn[zone - 1] || '') + (R.ptsToNext ? ' · ' + R.ptsToNext + (R.type === 'tower' ? ' floor' : ' star') + (R.ptsToNext > 1 ? 's' : '') + ' to next step' : '') + '</p>' +
       '<div class="u-bar accent"><i style="width:' + Math.round(step / 50 * 100) + '%"></i></div></div></div>' +
       (unlocked(roadGame) ? '' : '<p class="foot-note" style="margin:0 0 8px">Unlocks at Crown ' + unlockAt(roadGame) + '. Peek at the prizes!</p>');
-    var html = '<div class="rmap" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '"><i class="axis"></i>';
-    for (var i = 50; i >= 1; i--) {   // the road climbs: step 1 sits at the bottom
-      var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1;
-      if (i % 10 === 0) html += '<div class="zone-tile u-card" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
-      var cls = i <= step ? 'done' : i === step + 1 ? 'cur' : '';
-      html += '<div class="rstep ' + cls + (r.chest ? ' big' : '') + ' c' + (i % 5) + (i % 2 ? ' zl' : ' zr') + '"><span class="rnum u-txt">' + (i <= step ? I.check : i) + '</span><div class="rtile"><div class="rcard">' + rewardIcon(r) + '</div>' +
-        (i === step + 1 ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div></div>' + (i > 1 ? '<i class="bridge' + (i <= step ? ' done' : '') + '"></i>' : '');
+    /* reward tiles on a path that climbs from step 1 at the bottom; each tile hangs off the path on alternate sides */
+    var html = '<div class="rpath" style="--accent:' + g.c1 + ';--accent-deep:' + g.deep + '">', togo = R.ptsToNext ? R.ptsToNext + ' ' + (R.type === 'tower' ? 'floor' : 'star') + (R.ptsToNext > 1 ? 's' : '') + ' to go' : 'Play to reach it';
+    for (var i = 50; i >= 1; i--) {
+      var r = rewards[i - 1] || {}, z = Math.floor((i - 1) / 10) + 1, st = i <= step ? 'done' : i === step + 1 ? 'cur' : 'lock';
+      html += '<div class="rs ' + st + (r.chest ? ' big t-' + r.chest : '') + (i % 2 ? ' sr' : ' sl') + '" data-step="' + i + '">' + (i > 1 ? '<i class="seg"></i>' : '') +
+        '<span class="node u-txt">' + (st === 'done' ? I.check : i) + '</span><i class="brg"></i>' +
+        '<div class="tile">' + (st === 'cur' ? '<span class="u-pill gold nxt">Next</span>' : '') + rewardIcon(r) +
+        '<span class="sub">' + (st === 'done' ? 'Claimed' : st === 'cur' ? togo : 'Step ' + i) + '</span>' +
+        (st === 'done' ? '<span class="stamp">' + I.check + '</span>' : st === 'lock' ? '<span class="lk">' + I.lock + '</span>' : '') + '</div>' +
+        (st === 'cur' ? '<span class="me"><img src="' + ART.head + '" alt=""></span>' : '') + '</div>';
+      if (i % 10 === 1) html += '<div class="zone-tile u-card' + (step >= i - 1 ? '' : ' zlock') + '" data-v="' + VENUES[z - 1].id + '"><img src="' + KIT + 'venue-' + VENUES[z - 1].id + '.webp" alt=""><span class="u-txt u-small zn">Zone ' + z + (step >= i - 1 ? '' : ' · locked') + '</span><b class="u-txt u-h3">' + esc(zn[z - 1] || VENUES[z - 1].name) + '</b></div>';
     }
     html += '</div>';
     $('roadBody').innerHTML = head + html;
   }
   function scrollRoadToCurrent() {
-    var cur = document.querySelector('#roadBody .rstep.cur') || document.querySelector('#roadBody .rstep.done');
+    var cur = document.querySelector('#roadBody .rs.cur') || document.querySelector('#roadBody .rs.done');
     var v = $('v-road'); if (cur) v.scrollTop += cur.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight * 0.55;
   }
 
@@ -447,7 +452,7 @@
     if (owned) return '<div class="sec-t u-txt u-h3">No more breaks</div><div class="noads u-card">' + body.replace('No breaks + a 5th chest slot', 'Thank you! Ads are removed') + '<span class="u-btn s off" style="pointer-events:none">Owned</span></div>';
     if (iap && iap.available) return '<div class="sec-t u-txt u-h3">No more breaks</div><button class="noads u-card press" data-iap="buy">' + body + '<span class="u-btn s" style="pointer-events:none">' + esc(iap.price || '') + '</span></button>' +
       '<button class="btn ghost press" data-iap="restore" style="margin-top:8px">Restore purchase</button>';
-    return '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press" data-soon="1">' + body + '<span class="u-btn s off" style="pointer-events:none">$3.99</span></button>';
+    return '<div class="sec-t u-txt u-h3">No more breaks ' + SOON + '</div><button class="noads u-card press soon" data-soon="1"><i class="lockb">' + IMG('lock') + '</i>' + body + '<span class="u-cost off">$3.99</span></button>';
   }
   function iapTap(what) {
     var iap = window.NA_Iap; if (!iap) return;
@@ -490,7 +495,7 @@
     }).join('') + '</div>';
     h += noAdsCard();
     h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
-      return '<button class="item u-card press r-rare" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
+      return '<button class="item u-card press r-rare soon" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost off">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
     }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
     $('shopBody').innerHTML = h;
   }
@@ -509,7 +514,7 @@
     var h = '<div class="mestage">' + dressedLeo() + '<button class="u-btn s green press" id="dressBtn">Dress up</button></div><div class="prof u-card"><span class="av"><img src="' + ART.head + '" alt=""></span><div style="flex:1;min-width:0"><h3 class="u-txt u-h2">Royal Guest</h3><p class="u-small">Crown ' + c.level + ' · ' + fmt(c.xpInLevel) + ' / ' + fmt(c.xpToNext) + ' XP</p>' +
       '<div class="rbar u-bar"><i style="width:' + Math.round(c.xpInLevel / c.xpToNext * 100) + '%"></i></div></div></div>';
     h += '<div class="sec-t u-txt u-h3">Stats</div><div class="stats"><div><b>' + fmt(totalRuns) + '</b><span>Runs</span></div><div><b>' + steps + '</b><span>Road steps</span></div><div><b>' + (st.best || 0) + '</b><span>Best streak</span></div></div>';
-    h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + (stat(g.id) || (unlocked(g.id) ? '—' : 'Crown ' + unlockAt(g.id))) + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="bests u-inset">' + GAMES.map(function (g) { return '<div><img src="' + g.thumb + '" alt=""><span>' + esc(g.title) + '</span><b>' + cardLine(g.id) + '</b></div>'; }).join('') + '</div>';
     // streak
     var n = st.n || 0, got = st.today ? ((n - 1) % 7) + 1 : n % 7, next = st.today ? -1 : n % 7;
     h += '<div class="sec-t u-txt u-h3" id="streakSec">Streak</div><div class="streak-card u-panel"><div class="streak-top"><span class="fl">' + (n ? I.flame : I.flameOff) + '</span><div style="flex:1"><b class="u-txt u-h3">' + n + ' day streak</b><p>' +
@@ -519,12 +524,12 @@
       return '<div class="wd' + (i < got ? ' got' : '') + (i === next ? ' next' : '') + '">D' + (i + 1) + ic + '<span>' + (r.coins || r.gems || TIER_NAME[r.chest]) + '</span></div>';
     }).join('') + '</div>';
     h += '<div style="display:flex;gap:10px;margin-top:12px">' + (st.repairable ? '<button class="btn ad press" id="repairBtn" style="flex:1">' + I.adPlay + ' Repair streak</button>' : '') +
-      '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze · 300</button></div>';
+      '<button class="btn cyan press" id="freezeBtn" style="flex:1"' + ((st.freezes || 0) >= 2 || (S.coins || 0) < 300 ? ' disabled' : '') + '>Buy freeze ' + I.coin + '300</button></div>';
     h += '<div class="cal" id="calSec"><div class="calhead"><button class="nav u-btn purple s" id="prevM" aria-label="Previous month"><i class="chev l"></i></button><b class="u-txt u-h3" id="monthLbl"></b><button class="nav u-btn purple s" id="nextM" aria-label="Next month"><i class="chev"></i></button></div><div class="days" id="days"></div></div></div>';
     // settings
     var s = settings();
     function tog(k, ic, label, sub) { return '<button class="set" data-set="' + k + '"><span class="si">' + I[ic] + '</span><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span><i class="tog' + (s[k] ? ' on' : '') + '"></i></button>'; }
-    h += '<div class="sec-t u-txt u-h3" id="setSec">SETTINGS</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
+    h += '<div class="sec-t u-txt u-h3" id="setSec">Settings</div><div class="settings u-panel">' + tog('sound', 'sound', 'Sound effects') + tog('music', 'music', 'Music') + tog('haptics', 'haptic', 'Vibration') +
       tog('leftHanded', 'hand', 'Left-handed', 'Mirrors side buttons in games and the lobby') + tog('reducedMotion', 'motion', 'Reduced motion', 'Fewer flying coins and wobbles') + '</div>' +
       (window.NA_Consent && NA_Consent.privacyOptionsRequired ? '<button class="btn ghost press" data-privacy="1" style="margin-top:8px">Privacy choices</button>' : '');
     h += '<div class="sec-t u-txt u-h3">DEVELOPER</div><div class="dev"><button class="btn cyan press" data-dev="run">Simulate run</button><button class="btn cyan press" data-dev="xp">+300 XP</button>' +
@@ -558,17 +563,25 @@
   function showTab(tab, opts) {
     opts = opts || {};
     if (!RENDER[tab]) tab = 'play';
-    var changed = tab !== curTab; curTab = tab;
-    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.dataset.view === tab); });
-    $('app').classList.toggle('home', tab === 'play'); setTimeout(placeLeo, 0); $('app').classList.toggle('juketab', tab === 'games');
-    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+    var changed = tab !== curTab, ORD = ['shop', 'games', 'play', 'road', 'me'], dir = ORD.indexOf(tab) - ORD.indexOf(curTab); curTab = tab;
+    document.querySelectorAll('.view').forEach(function (v) { var on = v.dataset.view === tab; v.classList.toggle('on', on); v.classList.remove('from-l', 'from-r'); if (on && changed && dir) { void v.offsetWidth; v.classList.add(dir > 0 ? 'from-r' : 'from-l'); } });
+    $('app').classList.toggle('home', tab === 'play'); setTimeout(placeLeo, 0); 
+    document.querySelectorAll('.tab').forEach(function (b) { var on = b.dataset.tab === tab; b.classList.toggle('on', on); b.classList.toggle('pop', on && changed); });
+    try { sessionStorage.setItem('na_hub_tab', tab); } catch (e) {}
     RENDER[tab]();
     if (tab === 'road') scrollRoadToCurrent();
     else if (changed) { var v = document.querySelector('.view.on'); if (v) v.scrollTop = 0; }
     if (opts.scrollTo) { var el = $(opts.scrollTo); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); }, 30); }
     history.replaceState(null, '', tab === 'play' ? location.pathname + location.search : '#' + tab);
   }
-  function renderAll() { S = NA.getState(); applySettings(); if (!theatreBusy) { disp.coins = S.coins || 0; disp.gems = S.gems || 0; disp.xp = (S.crown && S.crown.xp) || 0; } paintTop(); RENDER[curTab](); updateDot(); }
+  function renderAll() {
+    S = NA.getState(); applySettings();
+    if (!theatreBusy) { // numbers roll to their new value instead of jumping
+      [['coins', S.coins || 0], ['gems', S.gems || 0], ['xp', (S.crown && S.crown.xp) || 0]].forEach(function (k) {
+        if (disp[k[0]] !== k[1]) { if (k[0] !== 'xp' && k[1] > disp[k[0]]) bump(k[0] === 'coins' ? 'coinPill' : 'gemPill'); countTo(k[0], k[1], 450); } });
+    }
+    paintTop(); RENDER[curTab](); updateDot();
+  }
 
   /* ---------------- launching a game ---------------- */
   function launch(id, href, fromEl) {
@@ -577,6 +590,7 @@
     hap('medium'); sfx.whoosh();
     var t = Date.now(), played = lsGet('na_hub_played', {}); played[id] = t;
     lsSet('na_hub_played', played); lsSet('na_hub_last', { id: id, t: t }); lsSet('arcade_last', g.file);
+    try { sessionStorage.setItem('na_hub_tab', curTab); } catch (e) {}
     var url = href || g.file;
     if (reduced() || !fromEl) { location.href = url; return; }
     var r = fromEl.getBoundingClientRect(), z = document.createElement('div');
@@ -646,11 +660,12 @@
       })(i);
     });
   }
+  var countTok = {};
   function countTo(key, to, ms) {
-    var from = disp[key], t0 = performance.now();
+    var from = disp[key], t0 = performance.now(), tok = countTok[key] = (countTok[key] || 0) + 1;
     return new Promise(function (res) {
-      if (reduced() || skipping || from === to) { disp[key] = to; paintTop(); return res(); }
-      (function f(now) { var u = Math.min(1, (now - t0) / ms); disp[key] = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 2))); paintTop();
+      if (reduced() || skipping || from === to || !ms) { disp[key] = to; paintTop(); return res(); }
+      (function f(now) { if (countTok[key] !== tok) return res(); var u = Math.min(1, (now - t0) / ms); disp[key] = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 2))); paintTop();
         if (u < 1 && !skipping) requestAnimationFrame(f); else { disp[key] = to; paintTop(); res(); } })(t0);
     });
   }
@@ -740,12 +755,12 @@
       if (!prev) for (var i = slots.length - 1; i >= 0 && hiddenSlots.length < T.chests; i--) if (slots[i]) hiddenSlots.push(i);
     }
     paintTop();
-    if (curTab !== 'play') showTab('play'); else renderHome();
+    RENDER[curTab]();
     renderQuests(T.quests);
     renderChests();
     var catcher = document.createElement('div'); catcher.style.cssText = 'position:fixed;inset:0;z-index:40';
     catcher.addEventListener('pointerdown', skipAll); document.body.appendChild(catcher);
-    var from = center($('leoBtn'));
+    var home = curTab === 'play', from = home ? center($('leoBtn')) : { x: innerWidth / 2, y: innerHeight * 0.5 };
     if (T.runs) { setPose(T.won ? 'happy' : 'sad', 2600); say(line(T.won ? 'win' : 'lose'), 3200); }
     return wait(380)
       .then(function () { return giveCurrency('coin', T.coins, from); })
@@ -762,7 +777,9 @@
       .then(function () {
         var land = hiddenSlots.slice(); hiddenSlots = [];
         if (!land.length) return;
-        renderChests();
+        renderChests(); renderChestRb();
+        if (!home) { toast(land.length > 1 ? land.length + ' new chests! Open them on Home.' : 'New chest! Open it on Home.', KIT + 'chest-silver.webp'); hap('medium'); sfx.thud(); return wait(600); }
+        bump('chestRb');
         land.forEach(function (i, k) {
           var el = document.querySelector('.slot[data-slot="' + i + '"]'); if (!el) return;
           el.classList.add('hidden-new');
@@ -959,29 +976,35 @@
       lsSet('na_hub_seen', 1); hap('medium');
       return intro(f);
     }
-    function launchFirst() {
-      var t = Date.now(), played = lsGet('na_hub_played', {}); played['slip-lines'] = t;
-      lsSet('na_hub_played', played); lsSet('na_hub_last', { id: 'slip-lines', t: t });
-      location.href = 'slip-lines.html';
-    }
+    /* first-time tour: three coach marks over the REAL hub (PLAY card, Crown bar, Games tab). Skip lands on Home. */
     function intro(f) {
       var STEPS = [
-        { ic: 'tab-games', h: 'Play games', p: 'Pick a game and play a round. Every run earns XP and coins.' },
-        { ic: 'crown', h: 'Collect crowns', p: 'XP fills your crown bar. Fill it and you level up your Crown.' },
-        { ic: 'lock', h: 'Unlock new games', p: 'Higher crowns open new games. Reach Crown 2 to unlock Brick Blitz!' }
+        { sel: '#playBtn', h: 'Play a game', p: 'This button starts the game shown on it. Every run earns coins and XP.' },
+        { sel: '#crownBtn', h: 'Fill your Crown', p: 'XP fills this bar. Fill it to level up your Crown and win a reward.' },
+        { sel: '.tab[data-tab="games"]', h: 'Unlock new games', p: 'All games live here. Higher Crowns open more: Brick Blitz opens at Crown 2!' }
       ], i = 0;
-      f.className = 'ftue u-lattice steps'; f.onpointerdown = null;
-      function draw() {
-        var s = STEPS[i];
-        f.innerHTML = '<button class="skip u-txt" id="fSkip">Skip</button><div class="fstep"><div class="fnum u-txt">Step ' + (i + 1) + ' of 3</div>' +
-          '<div class="fic u-card">' + IMG(s.ic) + (i === 2 ? '<span class="fthumbs">' + GAMES.slice(1, 4).map(function (g) { return '<img src="' + g.thumb + '" alt="">'; }).join('') + '</span>' : '') + '</div>' +
-          '<h2 class="u-txt u-h1">' + s.h + '</h2><p class="u-txt">' + s.p + '</p></div>' +
-          '<img class="fleo2" src="' + (ART.point || ART.idle) + '" alt=""><div class="fdots">' + STEPS.map(function (x, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
-          '<button class="u-btn xl u-shine fnext" id="fNext"><span class="lbl">' + (i === 2 ? "LET'S PLAY!" : 'NEXT') + '</span></button>';
-        f.querySelector('#fNext').onclick = function () { hap('light'); if (i < 2) { i++; draw(); } else launchFirst(); };
-        f.querySelector('#fSkip').onclick = launchFirst;
+      f.classList.add('out'); setTimeout(function () { f.remove(); }, 260);
+      showTab('play'); renderHome();
+      var c = document.createElement('div'); c.className = 'coach'; document.body.appendChild(c);
+      function finish(play) {
+        lsSet('na_hub_seen', 1); hap('light');
+        c.classList.add('out'); setTimeout(function () { c.remove(); }, 220);
+        if (play && curHero) { launch(curHero.id, null, document.querySelector('#playBtn .pth')); return; }
+        renderAll(); setTimeout(function () { say(line('welcome')); }, 300);
       }
-      draw();
+      function draw() {
+        var st = STEPS[i], el = document.querySelector(st.sel); if (!el) return finish(false);
+        var r = el.getBoundingClientRect(), pad = 6, low = r.top + r.height / 2 > innerHeight / 2, last = i === STEPS.length - 1;
+        c.innerHTML = '<div class="hole" style="left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px"></div>' +
+          '<div class="ccard u-panel ' + (low ? 'up' : 'down') + '" style="' + (low ? 'bottom:' + (innerHeight - r.top + 22) : 'top:' + (r.bottom + 22)) + 'px">' +
+          '<img class="cleo" src="' + (ART.point || ART.idle) + '" alt=""><div class="fnum u-txt">Step ' + (i + 1) + ' of ' + STEPS.length + '</div>' +
+          '<h2 class="u-txt u-h2">' + st.h + '</h2><p>' + st.p + '</p>' +
+          '<div class="cacts"><button class="u-btn ghost press" id="fSkip">Skip</button><button class="u-btn ' + (last ? 'green u-shine' : '') + ' press" id="fNext">' + (last ? "LET'S PLAY!" : 'NEXT') + '</button></div></div>';
+        c.querySelector('.hole').style.setProperty('--cx', (r.left + r.width / 2) + 'px');
+        c.querySelector('#fNext').onclick = function () { hap('light'); sfx.tick(); if (!last) { i++; draw(); } else finish(true); };
+        c.querySelector('#fSkip').onclick = function () { finish(false); };
+      }
+      setTimeout(draw, 280);
     }
     f.addEventListener('pointerdown', function () { audio(); go(); });
     setTimeout(go, ms);
@@ -1007,14 +1030,11 @@
     var t = e.target, el;
     if ((el = t.closest('.tab'))) { if (el.dataset.tab !== curTab) { hap('light'); showTab(el.dataset.tab); } else if (el.dataset.tab !== 'play') showTab(el.dataset.tab); return; }
     if (t.closest('.pth')) { heroIdx++; hap('light'); renderHero(true); return; }
-    if (t.closest('#jPrev')) { jStep(-1); return; }
-    if (t.closest('#jNext')) { jStep(1); return; }
-    if ((el = t.closest('#jPlay'))) { var jg = el.dataset.g; if (unlocked(jg)) launch(jg, null, document.querySelector('.jwin')); else toast(G[jg].title + ' opens at Crown ' + unlockAt(jg) + '!'); return; }
     if (t.closest('#questRb')) { questSheet(); return; }
     if (t.closest('#chestRb')) { chestRoom(); return; }
     if ((el = t.closest('#goal'))) { toast(el.dataset.msg || ''); return; }
-    if (t.closest('#playBtn')) { var ord = gameOrder(), hi = curHero ? ord.map(function (g) { return g.id; }).indexOf(curHero.id) : 0; jIdx = hi < 0 ? 0 : hi; hap('light'); showTab('games'); return; }
-    if (false) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#hero .th')); return; }
+    if (t.closest('#playBtn')) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#playBtn .pth')); return; }
+    if (t.closest('#pickBtn')) { hap('light'); showTab('games'); return; }
     if (t.closest('#swapBtn')) { heroIdx++; hap('light'); renderHero(true); return; }
     if ((el = t.closest('#hero')) && !t.closest('#swapBtn')) { if (curHero) launch(curHero.id, null, el.querySelector('.th')); return; }
     if (t.closest('#leoBtn')) { leoTap(); return; }
@@ -1026,7 +1046,6 @@
     if ((el = t.closest('.slot'))) { chestTap(+el.dataset.slot); return; }
     if (t.closest('#giftRb') || t.closest('#shopGift')) { giftFlow(); return; }
     if (t.closest('#streakRb')) { showTab('me', { scrollTo: 'streakSec' }); return; }
-    if (t.closest('#dailyRb')) { launch('slip-lines', 'slip-lines.html?daily=' + todayKey(), document.querySelector('#dailyRb .disc')); return; }
     if (t.closest('#meterRb')) { var m = (S.chests && S.chests.meter) || 0; toast(m + '/3: win ' + (3 - m) + ' more run' + (3 - m === 1 ? '' : 's') + ' with a star to earn a chest!'); return; }
     if (t.closest('#coinPill') || t.closest('#gemPill')) { showTab('shop'); return; }
     if (t.closest('#gearBtn')) { showTab('me', { scrollTo: 'setSec' }); return; }
@@ -1082,7 +1101,7 @@
     S = NA.getState();
     var hash = (location.hash || '').slice(1);
     if (hash === 'calendar') showTab('me', { scrollTo: 'calSec' });
-    else showTab(RENDER[hash] ? hash : (first ? 'play' : curTab));
+    else { var back = null; try { back = sessionStorage.getItem('na_hub_tab'); } catch (e) {} showTab(RENDER[hash] ? hash : first ? (RENDER[back] ? back : 'play') : curTab); }
     var T = collectPending();
     T.prevSlots = prevSlots;
     renderAll();
