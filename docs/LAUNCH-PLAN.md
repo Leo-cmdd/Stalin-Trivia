@@ -239,3 +239,55 @@ improvements you can make."
 - Other improvements: combo/streak multiplier, headshot or bullseye bonus, clearer hit feedback (hit-stop, flash,
   sound), a short reload/ammo readability pass, end-of-round accuracy and best-score stats, rounds that ramp
   difficulty. Keep the current art style and weapons as they are (don't change the guns question).
+
+---
+
+## Wave 5: UI/UX pass (2026-12-11)
+
+_Coordinator: `claude/affectionate-ride-7kt0az`. The owner is play-testing the games and handling image credits;
+this wave is UI/UX only. Before: `docs/concepts/w5-hub-before.png` (home, games, road, shop, me at 390x844)._
+
+**Image budget (from now on, every session):** the OpenAI image API may be out of credits. Try once; if it answers
+429, don't block: reuse existing kit art (`ui/kit/`), save the prompt and a fixed drop-in path in
+`docs/art-log-<ID>.md`. When it works: `quality: "medium"` by default (high only for a hero image), props on
+sheets, at most 6 calls per session, and log every call, including failed and rejected ones.
+
+| ID | Scope | Branch | Model | Files owned |
+|---|---|---|---|---|
+| W5-HUB | The hub (home, games, road, shop, me, onboarding) | `claude/w5-hub` | Opus | `index.html`, `hub/`, `lobby.js` |
+| W5-GAME | In-game UI shared by all 6 games | `claude/w5-game-ui` | Opus | `ui/` (ui.js, ui.css, tutorial.js, kit), the overlay/HUD parts of each game file |
+
+W5-HUB must not edit `ui/`; if it needs a kit change, write it under "Needs W5-GAME" in its section and the
+coordinator passes it on. W5-GAME must not edit `hub/` or `index.html`. Both follow `docs/DESIGN-CONSISTENCY.md`
+(the Royal Disco material, colour roles, Lilita type) and the open items of `docs/HANDOFF.md`.
+Test at 375x667, 390x844, 430x932 and 768x1024. Use `index.html?noftue` to skip onboarding, `?ftue` to force it.
+
+### W5-HUB: the hub
+Seen at 390x844 (before shot):
+- The top bar overflows: the gear is cut off on the right and "0/40" XP is tiny. It must fit at 375 px.
+- Bottom nav: the selected tab shows no label; per the rules it widens, turns gold and shows its label.
+- Home: "PLAY NOW" doesn't say which game it starts; show the game (thumb + name + "Continue level N").
+  The left column of round buttons (trophy, calendar, locked dial) reads as clutter: fewer, labelled, consistent.
+  Leo's speech bubble must not cover his mane.
+- Games tab: the jukebox shows one game at a time behind arrows, so 6 games are hard to discover. Keep the
+  jukebox charm but make all games visible at a glance (e.g. a 2-column card grid or a swipe row with
+  peeking neighbours and dots), each card with progress (level / stars / best) and a NEW / locked state.
+- Road: steps are flat bars with a number. Make them reward tiles joined by a path, current step clearly marked,
+  claimed vs locked vs next states readable at a glance (DESIGN-CONSISTENCY "Road").
+- Shop and Me: finish the HANDOFF items (one locked/SOON style, section headers in Lilita, no cut-off under the nav).
+- Onboarding: "Skip" currently launches Slip Lines straight away; Skip must land on Home. The 3 steps should
+  show the real hub, not a generic controller icon.
+- Motion and feel: tab transitions, button press states, number count-ups for coins/XP, a reward fly-to-counter.
+- Return from a game lands on the tab you left, with the new coins/XP animated in.
+
+### W5-GAME: in-game UI, the same in every game
+- One HUD bar style for all 6 games (pause, sound, score, the game's key meter), safe-area aware.
+- One start card, one pause card (resume gold, restart purple, options, LOBBY purple; red X top-right), one result
+  card (the HANDOFF item 3 spec) and one "level/stage complete" card with stars that count in and coins that fly.
+  Wave 4 added new cards (Brick Blitz level complete and boss banner, Neon River stage clear and NEW ENEMY,
+  Smash Fiesta goal line, Morro drill clear): move them all onto these shared components.
+- Popup discipline: only one card at a time, queue the rest (Neon River showed NEW ENEMY and a booster card on top
+  of each other). Cards that appear during play must not cover the player or the next obstacle: use a slim banner.
+- Tutorials: the coach steps in `ui/tutorial.js` match each game's current controls (Neon River is now one-hand).
+- Sweep every game for the leftovers in HANDOFF item 8 (cyan neon borders, emoji, ghost buttons, small caps).
+- Don't change gameplay. Every game must still play start → win/lose → result → back to hub.
