@@ -155,6 +155,10 @@
   #boostBtn b { display: block; font-size: 20px; }
   @keyframes boostPulse { 50% { transform: scale(1.08); } }
   .lefty #steerGhost { left: auto; right: 40px; }
+  .oneHand #fireBtn, .oneHand #boostBtn { display: none !important; }
+  .oneHand #steerGhost, .oneHand.lefty #steerGhost { left: 50%; right: auto; margin-left: -80px; }
+  #optsOv:not([data-hands="one"]) .o1, #optsOv:not([data-hands="two"]) .o2:not(.o3), #optsOv[data-hands="one"] .o3 { display: none; }
+  .ctrlHint { margin: -4px 0 10px; font: 700 11.5px Rubik, sans-serif; color: var(--muted); text-align: left; line-height: 1.35; }
   .lefty #fireBtn { right: auto; left: 32px; }
   .lefty #boostBtn { right: auto; left: 120px; }
   .bigBtns #fireBtn { transform: scale(1.2); transform-origin: 50% 50%; }
@@ -303,7 +307,7 @@
   </div>
 
   <div id="controls">
-    <div id="steerGhost"><div class="trk"></div><div class="knob"></div><span>SLIDE TO STEER</span></div>
+    <div id="steerGhost"><div class="trk"></div><div class="knob"></div><span id="ghostTx">SLIDE TO STEER</span></div>
     <div id="steerLive"><div class="trk"></div><div class="knob"></div></div>
     <div id="fireBtn"><svg viewBox="0 0 116 116"><circle class="ringBg" cx="58" cy="58" r="54"/><circle class="ring" id="ammoRing" cx="58" cy="58" r="54"/></svg>
       <div class="core"><div><div id="fireLbl">FIRE</div><div id="fireAmmo">80</div></div></div></div>
@@ -320,7 +324,7 @@
   <div id="startOv" class="overlay show">
     <div class="card">
       <div class="logo">NEON<br><span>RIVER</span></div>
-      <div class="tag">30 sectors of canyon flying. Steer with your left thumb, fire with your right, and make every round count.</div>
+      <div class="tag">30 levels of river flying. Drag to steer: your jet fires at whatever is in its lane. Watch your fuel and ammo.</div>
       <div id="secScroll"></div>
       <button class="btn" id="playBtn">PLAY SECTOR 1</button>
       <button class="btn alt" id="optsBtn">OPTIONS</button>
@@ -346,6 +350,7 @@
     <div class="card">
       <div class="hd">PAUSED</div>
       <div class="tag">Engines idling.</div>
+      <div class="opt"><span>Controls</span><div class="seg" data-o="hands"><button data-v="one">ONE HAND</button><button data-v="two">TWO HANDS</button><button data-v="tilt">TILT</button></div></div>
       <button class="btn" id="resumeBtn">RESUME</button>
       <button class="btn alt" id="restartBtn">RESTART SECTOR</button>
       <button class="btn alt" id="pauseOptsBtn">OPTIONS</button>
@@ -392,12 +397,15 @@
     <div class="card">
       <div class="hd">OPTIONS</div>
       <div style="height:10px"></div>
-      <div class="opt"><span>Steering</span><div class="seg" data-o="steer"><button data-v="rel">SLIDE</button><button data-v="abs">TOUCH</button><button data-v="tilt">TILT</button></div></div>
+      <div class="opt"><span>Controls</span><div class="seg" data-o="hands"><button data-v="one">ONE HAND</button><button data-v="two">TWO HANDS</button><button data-v="tilt">TILT</button></div></div>
+      <div class="ctrlHint" id="ctrlHint"></div>
+      <div class="opt o1"><span>Firing<small>2nd finger: tap or hold a second finger</small></span><div class="seg" data-o="ofire"><button data-v="auto">AUTO</button><button data-v="tap">2ND FINGER</button></div></div>
+      <div class="opt o2"><span>Steering</span><div class="seg" data-o="steer"><button data-v="rel">SLIDE</button><button data-v="abs">TOUCH</button></div></div>
       <div class="opt"><span>Slide speed<small>thumb travel</small></span><div class="seg" data-o="sens"><button data-v="0">LOW</button><button data-v="1">MID</button><button data-v="2">HIGH</button></div></div>
-      <div class="opt"><span>Fire button</span><div class="seg" data-o="fire"><button data-v="hold">HOLD</button><button data-v="toggle">TAP ON/OFF</button></div></div>
-      <div class="opt"><span>Auto-fire assist<small>still uses ammo</small></span><div class="seg" data-o="auto"><button data-v="0">OFF</button><button data-v="1">ON</button></div></div>
-      <div class="opt"><span>Hands</span><div class="seg" data-o="lefty"><button data-v="0">FIRE RIGHT</button><button data-v="1">FIRE LEFT</button></div></div>
-      <div class="opt"><span>Button size</span><div class="seg" data-o="big"><button data-v="0">100%</button><button data-v="1">120%</button></div></div>
+      <div class="opt o2"><span>Fire button</span><div class="seg" data-o="fire"><button data-v="hold">HOLD</button><button data-v="toggle">TAP ON/OFF</button></div></div>
+      <div class="opt o2 o3"><span>Auto-fire assist<small>still uses ammo</small></span><div class="seg" data-o="auto"><button data-v="0">OFF</button><button data-v="1">ON</button></div></div>
+      <div class="opt o2"><span>Hands</span><div class="seg" data-o="lefty"><button data-v="0">FIRE RIGHT</button><button data-v="1">FIRE LEFT</button></div></div>
+      <div class="opt o2"><span>Button size</span><div class="seg" data-o="big"><button data-v="0">100%</button><button data-v="1">120%</button></div></div>
       <div class="opt"><span>Screen shake</span><div class="seg" data-o="shake"><button data-v="1">100%</button><button data-v="0.5">50%</button><button data-v="0">OFF</button></div></div>
       <div class="opt"><span>Flashes</span><div class="seg" data-o="flash"><button data-v="1">ON</button><button data-v="0">REDUCED</button></div></div>
       <div class="opt"><span>Enemy aim<small>easy = wider misses</small></span><div class="seg" data-o="easy"><button data-v="0">NORMAL</button><button data-v="1">EASY</button></div></div>
@@ -481,8 +489,11 @@ const store = {
 
 /* ---------------- Options ---------------- */
 const reducedMotion = !!naGet('reducedMotion', false) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const OPT_DEF = { steer: store.get('rr_ctrl', 'rel') === 'tilt' ? 'tilt' : 'rel', sens: 1, fire: 'hold', auto: 0, big: 0, shake: reducedMotion ? 0 : 1, flash: reducedMotion ? 0 : 1, easy: 0 };
+// hands: 'one' = drag anywhere + auto-fire (default) | 'two' = slider + FIRE button | 'tilt' = tilt + hold anywhere to fire
+const OPT_DEF = { hands: store.get('rr_ctrl', 'touch') === 'tilt' ? 'tilt' : 'one', ofire: 'auto', steer: 'rel', sens: 1, fire: 'hold', auto: 0, big: 0, shake: reducedMotion ? 0 : 1, flash: reducedMotion ? 0 : 1, easy: 0 };
 const opts = Object.assign({}, OPT_DEF, store.get('nr_opts', {}));
+if (opts.steer === 'tilt') { opts.steer = 'rel'; opts.hands = 'tilt'; }   // old saves kept tilt under "steer"
+const STR_OPT = { steer: 1, fire: 1, hands: 1, ofire: 1 };
 function optVal(k) {
   if (k === 'lefty') return naGet('leftHanded', false) ? 1 : 0;
   if (k === 'haptics') return naGet('haptics', true) ? 1 : 0;
@@ -491,7 +502,7 @@ function optVal(k) {
 function setOpt(k, v) {
   if (k === 'lefty') naSet('leftHanded', !!+v);
   else if (k === 'haptics') naSet('haptics', !!+v);
-  else { opts[k] = (k === 'steer' || k === 'fire') ? v : +v; store.set('nr_opts', opts); }
+  else { opts[k] = STR_OPT[k] ? v : +v; store.set('nr_opts', opts); }
   applyOpts();
 }
 const SENS = [60, 80, 110];
@@ -1703,8 +1714,10 @@ function update(dt) {
     // ---- fire ----
     p.fireCd -= dt;
     if (S.dryT > 0) S.dryT -= dt;
-    const manual = input.fire || input.latched || k[' '];
-    const auto = !manual && opts.auto && S.ammo > 0 && autoTarget();
+    if (S.burst > 0) S.burst -= dt;
+    const manual = input.fire || input.latched || k[' '] || S.burst > 0;
+    const autoOn = opts.hands === 'one' ? opts.ofire === 'auto' : opts.hands === 'tilt' && !Tilt.active ? true : !!opts.auto;
+    const auto = !manual && autoOn && S.ammo > 0 && autoTarget();
     if ((manual || auto) && p.alive && S.t > .25) {
       if (p.fireCd <= 0) {
         if (p.rapid > 0) { fire(); p.fireCd = 1 / RAPID_RATE; }
@@ -2769,7 +2782,7 @@ function updateHud() {
   if (prr !== hud.prog) { hud.prog = prr; elProgFill.style.width = (prr * 100) + '%'; elProgPlane.style.left = (prr * 100) + '%'; }
   if (S.marksDirty || hud.marks === undefined) { S.marksDirty = false; hud.marks = 1; buildMarks(); }
   if (S.boss && S.boss.alive) { const k = Math.round(bossHp(S.boss) * 100); if (k !== hud.boss) { hud.boss = k; $('bossFill').style.width = k + '%'; } }
-  const ghost = D.n <= 3 && mode === 'play' && !steerPtr && opts.steer !== 'tilt';
+  const ghost = D.n <= 3 && mode === 'play' && !steerPtr && !(opts.hands === 'tilt' && Tilt.active);
   if (ghost !== hud.ghost) { hud.ghost = ghost; elGhost.classList.toggle('show', ghost); }
   updateTutorial();
 }
@@ -2792,7 +2805,7 @@ function onOri(e) {
   if (Tilt.neutral === null) { Tilt.neutral = e.gamma; Tilt.smooth = e.gamma; }
 }
 function requestTilt() {
-  if (opts.steer !== 'tilt') return;
+  if (opts.hands !== 'tilt') return;
   Tilt.denied = false;
   const DOE = window.DeviceOrientationEvent;
   if (!DOE) { Tilt.denied = true; return; }
@@ -2803,11 +2816,11 @@ function requestTilt() {
 }
 function decideCtrl() {
   if (S.ctrlDecided) return;
-  if (opts.steer !== 'tilt') { Tilt.active = false; S.ctrlDecided = true; ctrlChanged(); return; }
+  if (opts.hands !== 'tilt') { Tilt.active = false; S.ctrlDecided = true; ctrlChanged(); return; }
   if (Tilt.last > Tilt.goAt) { Tilt.active = true; S.ctrlDecided = true; ctrlChanged(); return; }
   if (performance.now() - Tilt.goAt > (Tilt.denied ? 400 : 1000)) {
     Tilt.active = false; S.ctrlDecided = true; ctrlChanged();
-    banner('SLIDE TO STEER<small>' + (Tilt.denied ? 'TILT NOT ALLOWED' : 'NO TILT SENSOR FOUND') + '</small>');
+    banner('DRAG TO STEER<small>' + (Tilt.denied ? 'TILT NOT ALLOWED' : 'NO TILT SENSOR FOUND') + '</small>');
   }
 }
 function ctrlChanged() { $('centerBtn').style.display = Tilt.active ? 'grid' : 'none'; }
@@ -2863,9 +2876,16 @@ function checkCallouts(dt) {
 }
 
 /* ---- first-sector tutorial (non-blocking) ---- */
-const TUT = [
+const TUT2 = [
   { t: .4, until: 4.6, at: 'steer', html: 'LEFT THUMB: SLIDE TO STEER<small>Touch the left half of the screen and slide</small>' },
-  { t: 4.6, until: 8.8, at: 'fire', html: 'RIGHT THUMB: HOLD FIRE<small>Each shot costs 1 round. The ring is your ammo</small>' },
+  { t: 4.6, until: 8.8, at: 'fire', html: 'RIGHT THUMB: HOLD FIRE<small>Each shot costs 1 bullet. The ring is your ammo</small>' },
+];
+const TUT1 = [
+  { t: .4, until: 4.6, at: 'steer', html: 'DRAG ANYWHERE TO STEER<small>One thumb is all you need</small>' },
+  { t: 4.6, until: 8.8, at: 'ammo', html: 'LINE UP TO SHOOT<small>Your jet fires by itself at enemies in your lane. 1 bullet per shot</small>' },
+];
+const TUT = [
+  null, null,
   { t: 8.8, until: 12.4, at: 'fuel', html: 'FLY OVER GREEN FUEL STRIPS<small>They refill the FUEL bar at the top</small>' },
   { t: 12.4, until: 16, at: 'ammo', html: 'GRAB AMMO BOXES<small>Gold bullets = ammo. Clean kills drop bullets too</small>' },
 ];
@@ -2873,13 +2893,13 @@ let tutStep = -1;
 function updateTutorial() {
   let step = -1;
   if (S.tut && (mode === 'play' || mode === 'dying')) {
-    for (let i = 0; i < TUT.length; i++) if (S.t >= TUT[i].t && S.t < TUT[i].until) step = i;
+    for (let i = 0; i < TUT.length; i++) { const st = TUT[i] || TUT1[i]; if (S.t >= st.t && S.t < st.until) step = i; }
     if (S.t >= TUT[TUT.length - 1].until) S.tut = false;
   }
   if (step === tutStep) return;
   tutStep = step;
   if (step < 0) { elTut.className = ''; elTutArrow.className = ''; return; }
-  const st = TUT[step];
+  const st = TUT[step] || (opts.hands === 'two' ? TUT2 : TUT1)[step];
   if (step === 2) { seen.buoy = 1; store.set('nr_seen', seen); }
   if (step === 3) { seen.ammo = 1; store.set('nr_seen', seen); }
   elTutText.innerHTML = st.html; elTut.className = 'show';
@@ -3177,18 +3197,28 @@ function openOpts(from) { optsFrom = from; $(from).classList.remove('show'); app
 $('optsBtn').onclick = () => openOpts('startOv');
 $('pauseOptsBtn').onclick = () => openOpts('pauseOv');
 $('optsDone').onclick = () => { $('optsOv').classList.remove('show'); $(optsFrom || 'startOv').classList.add('show'); };
-document.querySelectorAll('#optsOv .seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { setOpt(sg.dataset.o, b.dataset.v); if (sg.dataset.o === 'steer' && b.dataset.v === 'tilt') requestTilt(); }));
+document.querySelectorAll('.seg[data-o]').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => { setOpt(sg.dataset.o, b.dataset.v); if (sg.dataset.o === 'hands' && b.dataset.v === 'tilt') requestTilt(); }));
 function applyOpts() {
-  document.querySelectorAll('#optsOv .seg').forEach(sg => {
+  document.querySelectorAll('.seg[data-o]').forEach(sg => {
     const v = String(optVal(sg.dataset.o));
     sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   });
   app.classList.toggle('lefty', !!optVal('lefty'));
   app.classList.toggle('bigBtns', !!opts.big);
-  store.set('rr_ctrl', opts.steer === 'tilt' ? 'tilt' : 'touch');
-  if (S && opts.steer !== 'tilt') { Tilt.active = false; ctrlChanged(); }
+  store.set('rr_ctrl', opts.hands === 'tilt' ? 'tilt' : 'touch');
+  app.classList.toggle('oneHand', opts.hands !== 'two');
+  ['optsOv', 'pauseOv'].forEach(id => { $(id).dataset.hands = opts.hands; });
+  $('ghostTx').textContent = opts.hands === 'two' ? 'SLIDE TO STEER' : 'DRAG ANYWHERE TO STEER';
+  $('ctrlHint').textContent = CTRL_HINT[opts.hands];
+  if (S && opts.hands !== 'tilt') { Tilt.active = false; ctrlChanged(); }
+  if (S && opts.hands !== 'two') { S.slot && activateBoost(S.slot); S.slot = null; input.latched = false; }
   if (S && mode === 'paused') S.ctrlDecided = false;
 }
+const CTRL_HINT = {
+  one: 'Drag anywhere to steer. You fire by yourself when an enemy is in your lane.',
+  two: 'Left thumb slides to steer, right thumb holds FIRE. Tap boosts to use them.',
+  tilt: 'Tilt the phone to steer. Touch and hold anywhere to fire.',
+};
 $('playBtn').onclick = () => startSector(selLevel);
 $('goBtn').onclick = go;
 $('nextBtn').onclick = () => startSector(Math.min(NUM, S.n + 1));
@@ -3207,7 +3237,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 let steerPtr = null, firePtr = null;
 function centerOf(el) { const r = el.getBoundingClientRect(), a = app.getBoundingClientRect(); return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2, r: r.width / 2 }; }
 function steerTo(x) {
-  if (opts.steer === 'abs') {
+  if (opts.steer === 'abs' && opts.hands === 'two') {
     const lefty = optVal('lefty'), x0 = lefty ? W * .45 : 0, x1 = lefty ? W : W * .55;
     S.steer = clamp(((x - x0) / (x1 - x0) - .5) / .4, -1, 1);
     return;
@@ -3221,7 +3251,7 @@ function steerTo(x) {
   S.steer = clamp(raw, -1, 1);
 }
 function showSlider() {
-  if (!steerPtr || opts.steer === 'abs') { elLive.classList.remove('show'); return; }
+  if (!steerPtr || (opts.steer === 'abs' && opts.hands === 'two')) { elLive.classList.remove('show'); return; }
   const sp = steerPtr, sens = SENS[opts.sens] || 80;
   const cx = sp.anchor - sp.s0 * sens;                           // where steer 0 would be
   elLive.style.left = (cx - 80 * sens / 80) + 'px'; elLive.style.width = (160 * sens / 80) + 'px';
@@ -3234,6 +3264,17 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   Snd.init();
   const a = app.getBoundingClientRect(), x = e.clientX - a.left, y = e.clientY - a.top;
+  if (opts.hands !== 'two') {   // one hand: the first finger steers from wherever it lands
+    if (steerPtr || (opts.hands === 'tilt' && Tilt.active)) {   // a second finger (or any touch with tilt) fires
+      if (firePtr === null) { firePtr = e.pointerId; input.fire = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} }
+      return;
+    }
+    if (y < 96) return;   // leave the top bar alone
+    steerPtr = { id: e.pointerId, start: x, anchor: x, s0: S.steer, y, moved: false, t0: performance.now() };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    showSlider();
+    return;
+  }
   const lefty = optVal('lefty');
   if (S.slot) { const b = centerOf(elBoost); if (Math.hypot(x - b.x, y - b.y) < b.r + 12) { useBoost(); return; } }
   const fc = centerOf(elFire);
@@ -3260,7 +3301,11 @@ cv.addEventListener('pointermove', e => {
   showSlider();
 });
 function endPtr(e) {
-  if (steerPtr && e.pointerId === steerPtr.id) { steerPtr = null; elLive.classList.remove('show'); }
+  if (steerPtr && e.pointerId === steerPtr.id) {
+    // one hand, 2ND FINGER fire: a quick tap without sliding fires a short burst
+    if (opts.hands === 'one' && opts.ofire === 'tap' && !steerPtr.moved && performance.now() - steerPtr.t0 < 260 && mode === 'play') S.burst = .45;
+    steerPtr = null; elLive.classList.remove('show');
+  }
   if (firePtr !== null && e.pointerId === firePtr) { firePtr = null; input.fire = false; }
 }
 cv.addEventListener('pointerup', endPtr);
