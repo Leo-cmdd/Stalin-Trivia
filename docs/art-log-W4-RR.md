@@ -33,3 +33,14 @@ HEXAGON with a bubble dome over a jet (shield), orange DIAMOND with a white-yell
 Cliff strips (one per stage): "Seamless, horizontally tileable 512x128 side view of a river cliff face, cartoon mobile
 game style, top edge = <grass | snow | sand | red sandstone | black basalt with glowing lava cracks>, bottom edge = wet
 dark rock at the waterline, no sky, no water."
+
+## 2026-12-11: generated (credits added), 4 calls, high
+| call | output |
+|---|---|
+| enemy sheet (7 vehicles, carrier stays in-engine) | boat, heli, gun, mine, jet, mortar, ram |
+| pickup sheet (8 icons) | fuel, ammo, patch, scrap (one gold bullet), rapid, spread, shield, burn |
+| cliff sheet A (3 strips) | cliff-canyon, cliff-jungle, cliff-ice |
+| cliff sheet B (3 strips, granite unused) | cliff-desert, cliff-volcano |
+Cut with `tools/keycut.py`; each sprite is fitted into the in-engine sprite's own box in the 256x256 frame (base line
+kept for water/ground things). Cliffs: scaled to 128 tall and cross-faded over 96 px so they tile left-right.
+All keys are in `ART_FILES`; cliff keys paint over the in-engine cliff texture once loaded.

@@ -11,3 +11,7 @@ The game does not depend on the art: `drawBossArt()` draws a procedural brick mo
 `brick-blitz/boss-<blob|bat|turtle|golem|king>.webp` exist and their names are added to `BOSS_ART`
 (top of the LEVELS block in `brick-blitz.html`). The flash on hit and the shield bubble work with either.
 To finish: add credits, run `neon-arcade/brick-blitz/gen-art.sh`, review the cut-outs, edit `BOSS_ART`.
+
+## 2026-12-11: generated (credits added)
+Both sheets made with `gen-art.sh` (2 calls, high). Cut with `tools/keycut.py` (shape-based, so no slivers of the
+neighbouring monster and no green de-spill inside the art). All five names are in `BOSS_ART`.

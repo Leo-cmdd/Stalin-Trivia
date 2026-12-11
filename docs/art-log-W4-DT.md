@@ -27,3 +27,8 @@ then composite the result over the original so the original region stays pixel-i
 2. retro, bottom: "Outpaint: extend this photo-real calm 1970s elevator lobby downward. Fill only the transparent area with more of the same floor coming toward the camera: identical floor material and pattern, continuing in perspective, soft even light, no new objects, no rugs, no text. Keep the existing pixels exactly as they are and match colour and grain."
 3. rink, top: prompt 1.
 4. rink, bottom: prompt 2 with "1970s roller rink lobby" in place of "1970s elevator lobby".
+
+## 2026-12-11: generated (credits added), 4 edit calls, high
+The four outpaints above were run as written. The original 1024x1536 region is untouched at y=384..1920; the new
+ceiling and floor bands were colour-matched to it at the seams (smooth per-column shift fading away from the seam).
+The rink floor line now continues in perspective instead of the mirrored "V".
