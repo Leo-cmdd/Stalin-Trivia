@@ -15,6 +15,7 @@
     lobby: { bg: 'party-hill/bg/lobby-elev.webp', ins: 'party-hill/elev/lobby-inside.webp', l: 'party-hill/elev/lobby-leaf-l.webp', r: 'party-hill/elev/lobby-leaf-r.webp', rect: [348, 530, 676, 1139] },
     retro: { tall: 'party-hill/retro/lobby-tall.webp', bg: 'party-hill/retro/lobby.webp', ins: 'party-hill/retro/inside.webp', l: 'party-hill/retro/leaf-l.webp', r: 'party-hill/retro/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
     rink: { tall: 'party-hill/rink/lobby-tall.webp', bg: 'party-hill/rink/lobby.webp', ins: 'party-hill/rink/inside.webp', l: 'party-hill/rink/leaf-l.webp', r: 'party-hill/rink/leaf-r.webp', rect: [392, 544, 680, 1204], split: 534 },
+    karaoke: { tall: 'party-hill/karaoke/lobby-tall.webp', bg: 'party-hill/karaoke/lobby.webp', ins: 'party-hill/rink/inside.webp', l: 'party-hill/karaoke/leaf-l.webp', r: 'party-hill/karaoke/leaf-r.webp', rect: [392, 544, 680, 1204], split: 530 },
   };
   /* Tall lobbies: the 1024x1536 art extended by TALL_TOP rows of ceiling and TALL_BOT rows of floor
      (original region pixel-identical), so the room fills a phone screen behind the header and bottom bar. */
@@ -537,7 +538,7 @@
       d._cx = (x0 + x1) / 2; d._cy = (y0 + y1) / 2; d._rect = [x0, y0, x1, y1];
       d.innerHTML = `<img class="ins" src="${E.ins}" alt=""><img class="lf" src="${E.l}" alt=""><img class="rt" src="${E.r}" alt="">`;
       if (E.split) { const lw = (E.split - E.rect[0]) / (E.rect[2] - E.rect[0]) * 100; d.querySelector('.lf').style.width = lw + '%'; d.querySelector('.rt').style.width = (100 - lw) + '%'; }
-      d.classList.toggle('retro', f.elevator === 'retro' || f.elevator === 'rink');
+      d.classList.toggle('retro', !!(E && E.split));
     } else {
       // old-style floors (21-40): the painted backdrop covers the whole screen behind the stage
       $('backdrop').innerHTML = '';

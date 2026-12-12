@@ -12,7 +12,10 @@
     // District 2, Roller Rink (party-hill/rink/)
     'rink/plate': [90, 248], 'rink/plate-lit': [91, 248], 'rink/skate': [238, 230], 'rink/token': [151, 154],
     'rink/jukebox': [166, 268], 'rink/breaker': [166, 236], 'rink/magnet': [175, 173], 'rink/grate': [265, 120],
-    'rink/torch': [270, 105], 'rink/lever': [66, 400], 'rink/changer': [220, 404], 'rink/coin': [198, 201], 'rink/quad': [311, 355] };
+    'rink/torch': [270, 105], 'rink/lever': [66, 400], 'rink/changer': [220, 404], 'rink/coin': [198, 201], 'rink/quad': [311, 355],
+    // District 3, Karaoke Club (party-hill/karaoke/)
+    'karaoke/plate': [94, 283], 'karaoke/plate-lit': [94, 283], 'karaoke/socket': [127, 132], 'karaoke/plug': [146, 224],
+    'karaoke/tv': [272, 194], 'karaoke/knob': [202, 209], 'karaoke/mic': [89, 296], 'karaoke/spot': [260, 207], 'karaoke/sensor': [144, 155] };
   const PANEL = [810, 830]; // where the call plate hangs, right of the doors (image px)
   const PW = 156, RW = 120; // call plate widths (image px): 1.45x the first cut, so they read on a phone
 
@@ -799,6 +802,361 @@
           tilt = 0;
         }
       },
+    };
+  };
+
+  /* ================= District 3: Karaoke Club (direction B, plum walls, coral stripe, teal doors) ================= */
+  const KP = ['karaoke/plate', 'karaoke/plate-lit'], KW = 112;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // an SVG layer over the stage, for cables and light beams (no pointer events)
+  function svgLayer(ctx) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', `0 0 ${ctx.VW} ${ctx.VH}`); s.setAttribute('width', ctx.VW); s.setAttribute('height', ctx.VH);
+    s.style.overflow = 'visible'; s.style.display = 'block';
+    const el = ctx.add(s, ctx.VW / 2, ctx.VH / 2, ctx.VW, ctx.VH, 'ksvg');
+    return { el, mk(tag, a) { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); s.appendChild(n); return n; } };
+  }
+  // a cable drawn from point a down to point b (b = the top of a plug)
+  function cable(L) {
+    const o = L.mk('path', { class: 'kco' }), c = L.mk('path', { class: 'kc' });
+    return (a, b, bend) => {
+      const k = bend || 0;
+      const d = `M ${a.x} ${a.y} C ${a.x + k} ${a.y + 70}, ${b.x - k} ${b.y - 80}, ${b.x} ${b.y}`;
+      o.setAttribute('d', d); c.setAttribute('d', d);
+    };
+  }
+  const plugTop = (pl) => ({ x: pl._x - pl._w * 0.3, y: pl._y - pl._h * 0.47 });
+  const plateBottom = (ctx, el) => { const c = ctx.center(el); return { x: c.x, y: c.y + el._h / 2 - 4 }; };
+  const SOCKET = [930, 1062];
+
+  /* 21 Unplugged: the plate is dead because its plug lies on the floor. Drag it into the wall socket. */
+  V.plug = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => { ctx.wrong(pan.el); if (S1(pan.el)) ctx.say('Nothing. Not even a click. Is it plugged in?', 2400); } });
+    const sock = prop('karaoke/socket', ...SOCKET, 96, 'socket');
+    const L = svgLayer(ctx), wire = cable(L);
+    const plug = prop('karaoke/plug', 745, 1340, 92, 'plug');
+    const home = { x: plug._x, y: plug._y };
+    let plugged = false;
+    const draw = () => wire(plateBottom(ctx, pan.el), plugTop(plug), -30);
+    draw();
+    ctx.tap(sock, () => { if (!plugged) { ctx.wiggle(sock); ctx.say('An empty socket. Something wants plugging in...', 2200); } });
+    function plugIn() {
+      plugged = true; ctx.move(plug, sock._x + plug._w * 0.18, sock._y - 2); plug.classList.add('in'); draw();
+      pan.live = true; ctx.sfx('clunk'); ctx.haptic('light'); ctx.good(pan.el, true);
+      ctx.say('Plugged in! Now press it.', 1800);
+    }
+    ctx.drag(plug, {
+      enabled: () => !plugged,
+      onMove: draw,
+      onEnd(x, y) {
+        if (near(ctx, sock, x, y, 46, 46)) plugIn();
+        else { ctx.move(plug, home.x, home.y); draw(); if (S1(plug)) ctx.say('Into the socket on the wall, darling.', 2000); }
+      },
+    });
+    return {
+      nudge: () => (plugged ? pan.el : plug),
+      async solve() {
+        if (!plugged) { await ctx.ghostDrag(plug, sock._x, sock._y); plugIn(); await ctx.wait(300); }
+        await pan.solve();
+      },
+    };
+  };
+
+  // the karaoke TV on the left wall, with a screen layer for dots, words and the bouncing ball
+  function karaokeTV(ctx, prop, html, cls, w) {
+    const tv = prop('karaoke/tv', 215, 735, w || 330, 'tv');
+    const scr = ctx.add(html + '<b class="ball"></b>', tv._x - tv._w * 0.09, tv._y - tv._h * 0.035, tv._w * 0.68, tv._h * 0.67, 'kscreen ' + (cls || ''));
+    const ball = scr.querySelector('.ball');
+    return {
+      tv, scr,
+      hop(i, n) { ball.classList.add('show'); ball.style.left = ((i + 0.5) / n * 100) + '%'; ball.classList.remove('hop'); void ball.offsetWidth; ball.classList.add('hop'); },
+      hide() { ball.classList.remove('show'); },
+    };
+  }
+
+  /* 22 Follow the Ball: three coloured caps, and the karaoke screen's bouncing ball hops over the colours in order. */
+  V.ball = (ctx, p) => {
+    const { prop } = rig(ctx);
+    const layout = ['sun', 'red', 'sea'];
+    const order = p.order || ['sea', 'sun', 'red'];
+    const T = karaokeTV(ctx, prop, layout.map((c) => `<i class="d c-${c}"></i>`).join(''), 'dots');
+    const dots = T.scr.querySelectorAll('.d');
+    prop('cover', PANEL[0], PANEL[1] + 6, 210, 'deco');
+    const tone = { sun: 'pad1', red: 'pad2', sea: 'pad3' };
+    const btns = {};
+    layout.forEach((c, i) => {
+      const b = prop('button', PANEL[0], PANEL[1] - 98 + i * 104, 96, 'cap c-' + c);
+      btns[c] = b; ctx.tap(b, () => press(c));
+    });
+    let pos = 0, playing = false;
+    async function demo() {
+      if (playing || ctx.fast) return; playing = true;
+      for (const c of order) {
+        if (!ctx.alive() || pos > 0) break;
+        const i = layout.indexOf(c); T.hop(i, 3); dots[i].classList.add('on'); ctx.sfx('tick');
+        await ctx.wait(620); dots[i].classList.remove('on');
+      }
+      T.hide(); playing = false;
+    }
+    ctx.after(1200, demo); ctx.every(4600, () => { if (pos === 0) demo(); });
+    function press(c) {
+      if (pos >= order.length) return;
+      const b = btns[c];
+      b.classList.add('on'); ctx.sfx(tone[c]); setTimeout(() => b.classList.remove('on'), 220);
+      if (c === order[pos]) {
+        pos++; ctx.progress();
+        if (pos === order.length) { Object.values(btns).forEach((x) => x.classList.add('lit')); ctx.sfx('good'); ctx.haptic('medium'); ctx.unlockDoor(); ctx.after(450, ctx.done); }
+      } else {
+        pos = 0; ctx.wrong(b);
+        if (S1(T.scr)) ctx.say('Watch the screen! The ball hops over the colours in order.', 2600);
+        ctx.after(700, demo);
+      }
+    }
+    return {
+      nudge: () => btns[order[pos] || order[0]],
+      clue() { demo(); },
+      async solve() { for (const c of order.slice(pos)) { await ctx.ghostTap(btns[c], () => press(c)); await ctx.wait(200); } },
+    };
+  };
+
+  /* 23 Applause, Please: the plate only works for a crowd. Clap fast to fill the applause meter before it drains. */
+  V.applause = (ctx) => {
+    const { callPanel } = rig(ctx);
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => { ctx.wrong(pan.el); if (S1(pan.el)) ctx.say('No applause, no lift. CLAP, darling!', 2400); } });
+    const [mx, my] = PH.IMG(940, 830);
+    const meter = ctx.add('<i></i><b>APPLAUSE</b>', mx, my, 26, 96, 'kmeter');
+    const fill = meter.querySelector('i');
+    let v = 0, full = false, said = false;
+    function clap() {
+      if (full) return;
+      v = Math.min(1, v + 0.14); ctx.sfx(Math.random() < 0.5 ? 'tap' : 'click'); ctx.haptic('light'); ctx.progress();
+      ctx.burst(meter._x, meter._y - 40 + (1 - v) * 40, 3, ['#ffd36a', '#ff7a59', '#ffffff']);
+      if (!said && v > 0.4) { said = true; ctx.say('More! Faster! The crowd wants MORE!', 1800); }
+      if (v >= 1) win();
+    }
+    function win() {
+      full = true; v = 1; fill.style.height = '100%'; meter.classList.add('full');
+      pan.live = true; ctx.sfx('win'); ctx.good(pan.el, true); ctx.confetti && ctx.confetti();
+      ctx.say('What a crowd! Now press the button.', 2200);
+    }
+    const btn = ctx.control('<svg viewBox="0 0 32 32" width="30" height="30"><path d="M9 20 L15 9 a2 2 0 0 1 3.4 2 L14 19 M14 22 L21 11 a2 2 0 0 1 3.4 2 L18 22 a7 7 0 0 1 -11 -1 Z" fill="#ffd36a" stroke="#1a0f3a" stroke-width="2" stroke-linejoin="round"/><path d="M24 5 l1 -3 M28 8 l3 -1 M27 4 l2 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>CLAP</span>', 'clapBtn gest');
+    ctx.pressable(btn, () => { ctx.wiggle(btn); clap(); });
+    ctx.tap(meter, clap);
+    ctx.loop((dt) => { if (full) return; v = Math.max(0, v - (ctx.fast ? 0 : 0.26) * dt); fill.style.height = (v * 100) + '%'; });
+    return {
+      nudge: () => (full ? pan.el : btn),
+      async solve() {
+        if (!full) { if (ctx.fast) win(); else { await ctx.ghostTap(btn); while (!full && ctx.alive()) { clap(); await ctx.wait(90); } } await ctx.wait(400); }
+        await pan.solve();
+      },
+    };
+  };
+
+  /* 24 Crank It Up: the bell is too quiet for the lift to hear. Turn the volume knob all the way up. */
+  V.knob = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const knob = prop('karaoke/knob', 215, 760, 175, 'knob');
+    const img = knob.querySelector('img');
+    const bar = ctx.add('<i></i>'.repeat(8), knob._x, knob._y + knob._h / 2 + 12, knob._w * 1.15, 10, 'kvol');
+    const segs = bar.querySelectorAll('i');
+    let ang = -135, maxed = false, quiet = 0;
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => {
+      quiet++; ctx.wrong(pan.el); ctx.sfx('tick');
+      ctx.say(quiet === 1 ? 'ding... Did you hear that? Neither did the lift.' : 'Way too quiet. Turn the volume UP.', 2600);
+    } });
+    function set(a) {
+      const prev = Math.floor((ang + 135) / 34);
+      ang = clamp(a, -135, 135); img.style.transform = `rotate(${ang}deg)`;
+      const n = Math.round((ang + 135) / 270 * 8);
+      segs.forEach((s, i) => s.classList.toggle('on', i < n));
+      if (Math.floor((ang + 135) / 34) !== prev) ctx.sfx('tick');
+      if (ang >= 128 && !maxed) max();
+    }
+    function max() {
+      maxed = true; set(135); pan.live = true; bar.classList.add('max'); ctx.progress(); ctx.good(knob, true);
+      ctx.say('LOUD! Now the lift will hear it. Press!', 2000);
+    }
+    set(-135);
+    const angleOf = (p) => { const c = ctx.center(knob); return Math.atan2(p.x - c.x, -(p.y - c.y)) * 180 / Math.PI; };
+    let last = 0, turned = 0;
+    ctx.drag(knob, {
+      noMove: true, quiet: true, enabled: () => !maxed,
+      onStart(p) { last = angleOf(p); turned = 0; },
+      onMove(nx, ny, p) { const a = angleOf(p); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a; turned += Math.abs(d); set(ang + d); },
+      onEnd() { if (turned < 6 && !maxed) { set(ang + 45); if (S1(knob)) ctx.say('Turn it! Round and round, clockwise.', 2000); } },
+    });
+    return {
+      nudge: () => (maxed ? pan.el : knob),
+      async solve() { if (!maxed) { await ctx.ghostTap(knob); set(135); await ctx.wait(400); } await pan.solve(); },
+    };
+  };
+
+  /* 25 Spotlight: the button runs on light. Tilt to steer a spot of light onto the little eye above it. */
+  V.spot = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => { ctx.wrong(pan.el); if (S1(pan.el)) ctx.say('It runs on light. See the little eye above it?', 2400); } });
+    const eye = prop('karaoke/sensor', PANEL[0], 640, 104, 'sensor');
+    const [, ey] = PH.IMG(0, 640);
+    const dot = ctx.add('', PH.IMG(200, 0)[0], ey, 54, 54, 'kdot');
+    let tilt = 0, hold = 0, lit = false;
+    ctx.tiltSlider((g) => { tilt = g; });
+    ctx.tap(eye, () => { if (!lit) { ctx.wiggle(eye); ctx.say('A little eye. It wants to see the light.', 2000); } });
+    function light() {
+      lit = true; eye.classList.add('lit'); dot.classList.add('gone'); pan.live = true;
+      ctx.sfx('ding'); ctx.good(eye, true); ctx.say('Ping! The eye saw the light. Press the button!', 2200);
+    }
+    ctx.loop((dt) => {
+      if (lit) return;
+      const x = clamp(dot._x + tilt * 170 * dt, 16, ctx.VW - 16); ctx.move(dot, x, ey);
+      const on = Math.abs(x - eye._x) < 16;
+      hold = on ? hold + dt : Math.max(0, hold - dt * 2);
+      eye.style.filter = hold > 0 ? `drop-shadow(0 0 ${4 + hold * 14}px #ffe28a)` : '';
+      if (hold >= 0.8) light();
+    });
+    return {
+      nudge: () => (lit ? pan.el : document.querySelector('.tiltSlider')),
+      async solve() {
+        if (!lit) {
+          if (ctx.fast) { ctx.move(dot, eye._x, ey); light(); }
+          else { tilt = 1; while (ctx.alive() && dot._x < eye._x - 4) await new Promise((r) => setTimeout(r, 20)); tilt = 0; while (!lit && ctx.alive()) await new Promise((r) => setTimeout(r, 50)); }
+          await ctx.wait(300);
+        }
+        await pan.solve();
+      },
+    };
+  };
+
+  /* 26 Duet: two plates, one each side of the doors. One alone only lights for a moment. Press both together. */
+  V.duet = (ctx) => {
+    const { prop } = rig(ctx);
+    const spots = [[214, PANEL[1]], PANEL];
+    let won = false, alone = 0;
+    const pl = spots.map(([x, y]) => {
+      const el = prop(KP[0], x, y, KW, 'panel');
+      const o = { el, on: false, t: 0 };
+      ctx.tap(el, () => press(o));
+      return o;
+    });
+    const show = (o, v) => { o.on = v; o.el.querySelector('img').src = 'party-hill/' + KP[v ? 1 : 0] + '.webp'; o.el.classList.toggle('lit', v); };
+    function press(o) {
+      if (won) return;
+      clearTimeout(o.t); show(o, true); ctx.sfx('pad1'); ctx.progress();
+      if (pl.every((q) => q.on)) { won = true; ctx.sfx('good'); ctx.haptic('medium'); ctx.unlockDoor(); pl.forEach((q) => ctx.good(q.el, true)); ctx.after(450, ctx.done); return; }
+      o.t = setTimeout(() => {
+        if (won || !ctx.alive()) return; show(o, false); ctx.sfx('boop'); alone++;
+        if (alone === 1) ctx.say('It needs a partner! Both buttons at the same time.', 2600);
+        else if (alone === 3) ctx.wrong(o.el);
+      }, ctx.fast ? 2000 : 900);
+    }
+    ctx.dispose(() => pl.forEach((q) => clearTimeout(q.t)));
+    return {
+      nudge: () => pl[pl[0].on ? 1 : 0].el,
+      async solve() { await ctx.ghostTap(pl[0].el, () => press(pl[0])); press(pl[1]); },
+    };
+  };
+
+  /* 27 On the Beat: the plate only listens on the beat. The karaoke ball bounces along the words; press when it
+     lands on LIFT (the plate glows on that beat). */
+  V.beat = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const words = ['LA', 'LA', 'LIFT', 'LA'], gold = 2;
+    const T = karaokeTV(ctx, prop, words.map((w, i) => `<span class="${i === gold ? 'g' : ''}">${w}</span>`).join(''), 'words', 380);
+    const spans = T.scr.querySelectorAll('span');
+    let misses = 0;
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => {
+      misses++; ctx.wrong(pan.el);
+      ctx.say(misses === 1 ? 'Off beat! Press when the ball lands on LIFT.' : 'Wait for the glow... NOW!', 2200);
+    } });
+    let i = -1;
+    ctx.every(600, () => {
+      i = (i + 1) % words.length; T.hop(i, words.length);
+      spans.forEach((s, k) => s.classList.toggle('on', k === i));
+      const on = i === gold; pan.live = on; pan.el.classList.toggle('beat', on);
+      ctx.sfx(on ? 'pad2' : 'tick');
+    });
+    return {
+      nudge: () => pan.el,
+      async solve() { await ctx.ghostTap(pan.el, () => { pan.live = true; pan.press(); }); },
+    };
+  };
+
+  /* 28 Tangled Cables: three plugs on the floor, one socket. Follow the button's cable to the right plug.
+     A wrong plug switches on the TV or the spotlight instead, then pops out. */
+  V.cables = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => { ctx.wrong(pan.el); if (S1(pan.el)) ctx.say('No power. Which of those plugs is mine?', 2400); } });
+    const tv = prop('karaoke/tv', 215, 735, 280, 'tv');
+    const spot = prop('karaoke/spot', 930, 470, 150, 'spot');
+    const sock = prop('karaoke/socket', ...SOCKET, 96, 'socket');
+    const L = svgLayer(ctx);
+    const starts = {
+      pan: () => plateBottom(ctx, pan.el),
+      tv: () => ({ x: tv._x + 6, y: tv._y + tv._h / 2 - 3 }),
+      spot: () => ({ x: spot._x + spot._w * 0.32, y: spot._y - spot._h * 0.05 }),
+    };
+    // plug homes (image px), left to right; the button's cable runs to the far-left one
+    const homes = [[330, 1335, 'pan', 60], [520, 1370, 'spot', -50], [705, 1335, 'tv', 70]];
+    const plugs = homes.map(([x, y, dev, bend]) => {
+      const el = prop('karaoke/plug', x, y, 84, 'plug');
+      const o = { el, dev, bend, home: { x: el._x, y: el._y }, wire: cable(L), busy: false };
+      o.draw = () => o.wire(starts[dev](), plugTop(el), bend);
+      o.draw();
+      ctx.drag(el, { enabled: () => !done && !o.busy, onMove: o.draw, onEnd(px, py) { if (near(ctx, sock, px, py, 46, 46)) plugIn(o); else back(o); } });
+      return o;
+    });
+    let done = false;
+    function back(o) { ctx.move(o.el, o.home.x, o.home.y); o.el.classList.remove('in'); o.draw(); }
+    function plugIn(o) {
+      ctx.move(o.el, sock._x + o.el._w * 0.18, sock._y - 2); o.el.classList.add('in'); o.draw(); ctx.sfx('clunk');
+      if (o.dev === 'pan') { done = true; pan.live = true; ctx.good(pan.el, true); ctx.say('That is the one! Press it.', 1800); return; }
+      o.busy = true;
+      const dev = o.dev === 'tv' ? tv : spot; dev.classList.add('on'); ctx.wrong(o.el);
+      ctx.say(o.dev === 'tv' ? 'That switched on the TV. Wrong cable!' : 'That lit the spotlight. Not the lift!', 2200);
+      ctx.after(1300, () => { dev.classList.remove('on'); o.busy = false; back(o); });
+    }
+    return {
+      nudge: () => (done ? pan.el : plugs[0].el),
+      async solve() { if (!done) { await ctx.ghostDrag(plugs[0].el, sock._x, sock._y); plugIn(plugs[0]); await ctx.wait(300); } await pan.solve(); },
+    };
+  };
+
+  /* 29 Stage Fright: the spotlight shines right on the plate and the shy button ducks away from your finger.
+     Swing the spotlight onto the microphone (it loves attention), then press. */
+  V.shy = (ctx) => {
+    const { prop, callPanel } = rig(ctx);
+    const mic = prop('karaoke/mic', 290, 1250, 74, 'mic');
+    const spot = prop('karaoke/spot', 945, 500, 160, 'spot on');
+    const L = svgLayer(ctx);
+    const beam = L.mk('polygon', { class: 'kbeam' }), pool = L.mk('ellipse', { class: 'kpool', rx: 34, ry: 12 });
+    let swung = false, ducks = 0;
+    const pan = callPanel(...PANEL, { art: KP, w: KW, live: false, dead: () => {
+      ducks++; ctx.wrong(pan.el); ctx.sfx('whoosh');
+      pan.el.classList.remove('duck'); void pan.el.offsetWidth; pan.el.classList.add('duck');
+      if (ducks === 1) ctx.say('It ducked! Too much spotlight. The poor thing has stage fright.', 2600);
+    } });
+    const mouth = () => ({ x: spot._x - spot._w * 0.34, y: spot._y + spot._h * 0.32 });
+    let tgt = ctx.center(pan.el);
+    function draw() {
+      const m = mouth(), r = 34;
+      beam.setAttribute('points', `${m.x - 6},${m.y - 6} ${m.x + 8},${m.y + 6} ${tgt.x + r},${tgt.y} ${tgt.x - r},${tgt.y}`);
+      pool.setAttribute('cx', tgt.x); pool.setAttribute('cy', tgt.y);
+    }
+    draw();
+    function swing() {
+      if (swung) { ctx.wiggle(spot); return; }
+      swung = true; ctx.sfx('click'); spot.querySelector('img').style.transform = 'rotate(-28deg)';
+      const a = { ...tgt }, b = ctx.center(mic), t0 = performance.now(), D = ctx.fast ? 1 : 600;
+      ctx.loop(() => { const k = Math.min(1, (performance.now() - t0) / D); tgt = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; draw(); });
+      pan.live = true; ctx.progress(); mic.classList.add('star');
+      ctx.say('There. The mic loves attention, and the button can relax. Press it!', 2600);
+    }
+    ctx.tap(spot, swing);
+    ctx.drag(mic, { noMove: true, quiet: true, onEnd() { ctx.wiggle(mic); if (!swung && S1(mic)) ctx.say('Now THIS one wants to be in the spotlight.', 2200); } });
+    return {
+      nudge: () => (swung ? pan.el : spot),
+      async solve() { if (!swung) { await ctx.ghostTap(spot, swing); await ctx.wait(700); } await pan.solve(); },
     };
   };
 
