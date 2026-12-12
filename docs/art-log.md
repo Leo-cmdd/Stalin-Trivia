@@ -153,3 +153,18 @@ Model gpt-image-2, quality high, 7 image calls. Props on flat #00ff00, keyed/des
 | 7 | edits | backdrop with papel picado bunting and lanterns → `smash-fest/bg-fiesta.webp` | 1024x1536 | smash-fest/bg.webp |
 
 The piñata's three break pieces are polygon cuts of call 2 made at runtime.
+
+## Disco Tower District 3 (Karaoke Club, direction B, 2026-12-12)
+
+Model gpt-image-2, quality **medium**, 4 image calls (budget 6). All viewed; none regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits | karaoke room: plum walls, coral stripe, quilted cream dado, teal star carpet, teal doors → `karaoke/lobby.webp` | 1024x1536 | retro/lobby.webp |
+| 2 | edits | ceiling outpaint → top 384 rows of `karaoke/lobby-tall.webp` | 1024x1536 | call 1 |
+| 3 | edits | carpet outpaint → bottom 640 rows of `karaoke/lobby-tall.webp` | 1024x1536 | call 1 |
+| 4 | generations | props sheet 3x3 on #00ff00: plate, plate-lit, socket, plug, TV, volume knob, mic, spotlight, light sensor | 1024x1024 | none |
+
+Door frame edges checked against `retro/lobby.webp` (columns 377/692/708, rows 503/529/1212 identical); the seam moved
+to x 530, so the leaves are cropped there and the scene sets `split: 530`. The open cab reuses `rink/inside.webp`.
+Props cut with `tools/keycut.py`.

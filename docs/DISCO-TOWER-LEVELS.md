@@ -81,7 +81,7 @@ Floors reuse District 1 tricks with the rule hidden, and add an inventory (up to
 | 19 | Heavy Doors | heavy | Doors jam and are too heavy to pull. Tilt left, then right: each leaf slides open and latches |
 | 20 | Rink Party | token → breaker → night | Three in a row (the torch finds the plate on the right wall) |
 
-Floors 21–40 still use the old style until their districts are redone the same way.
+Floors 31–40 still use the old style until their district is redone the same way.
 
 ## Wave 4 pass (2026-12-11): full-bleed rooms, easy to read, floors 1–20 reworked
 Owner: "100 floors is still super lame, the game levels, and so not intuitive." This pass does the DX brief and
@@ -137,3 +137,28 @@ Floors 21–40 show their painted backdrop full screen.
 | 20 | Rink Party | token → music → night | Three buttons in a row | Review of 11, 14 and 17, with a line between steps. About 50 s. |
 
 All 40 floors pass `__PH_TEST.solve()` fast and slow. Screenshots: `docs/concepts/w4-DT-*.png`.
+
+## District 3 reboot (2026-12-12): Karaoke Club, direction B
+Same camera, elevator and door rect as Districts 1–2, with its own calm colour identity: soft plum walls, a coral stripe,
+quilted cream leather below the stripe, a deep teal carpet with tiny gold stars, glossy deep teal doors and a coral glass
+pendant. Each floor brings a new input; the room's TV, cables and lights are the clues.
+
+- Scene `karaoke` in `ELEV` (`party-hill/engine.js`); its door seam is at x 530 (`split: 530`), and the open cab
+  reuses `rink/inside.webp`. Art in `party-hill/karaoke/` (lobby, tall lobby, door leaves, 9 keyed props).
+- New `lift` variants in `party-hill/modules-lift.js`, plus helpers `svgLayer()` (cables, beams), `cable()` and `karaokeTV()`.
+- Screenshot sheet: `docs/concepts/disco-b-floors-21-30.png`.
+
+| # | Floor | Variant | How it works |
+|---|---|---|---|
+| 21 | Unplugged | plug | The plate's cable ends in a plug on the floor. Drag it into the wall socket, press |
+| 22 | Follow the Ball | ball | The karaoke TV's bouncing ball hops over three colours. Press the caps in that order |
+| 23 | Applause, Please | applause | Tap CLAP (or the meter) fast enough to fill the draining applause meter, then press |
+| 24 | Crank It Up | knob | A press only gives a tiny "ding". Turn the volume knob clockwise to the end, press |
+| 25 | Spotlight | spot | Tilt (or the slider) to steer a spot of light onto the eye above the plate; hold it there, press |
+| 26 | Duet | duet | Two plates, one each side of the doors. One alone gives up after a beat; press both together |
+| 27 | On the Beat | beat | The ball bounces along LA LA LIFT LA; the plate glows and works only when it lands on LIFT |
+| 28 | Tangled Cables | cables | Three plugs, one socket. A wrong plug switches on the TV or the spotlight; trace the button's cable |
+| 29 | Stage Fright | shy | The spotlight shines on the plate and it ducks from your finger. Tap the lamp to swing it onto the mic, press |
+| 30 | Karaoke Party | plug → applause → beat | Three buttons in a row |
+
+All 40 floors pass `__PH_TEST.solve()` fast; 21–30 also pass slow.

@@ -27,7 +27,8 @@ _Written 2026-12-09. The coordinating chat starts these sessions; each one reads
 | G1 | `claude/games-polish` | Sonnet, medium | Smash Fest levels, sound and haptics; Brick Blitz haptics; drop Shatter Blast | merged |
 | S1 | `claude/store-kit` | Sonnet, medium | Privacy policy, listings, ASO, Data Safety, ratings, screenshots | merged 2026-12-11 |
 | H1 | `claude/hidden-object` | Opus | New hidden-object game, painted scenes | wave 3 |
-| D3–D10 | `claude/disco-district-N` | Opus | Disco Tower floors 21–100, one district each | after D2 |
+| D3 | `claude/awesome-cori-fq397d` | Opus | Disco Tower floors 21–30 (Karaoke Club) | done 2026-12-12 |
+| D4–D10 | `claude/disco-district-N` | Opus | Disco Tower floors 31–100, one district each | next |
 
 ### D2: Disco Tower District 2 (floors 11–20)
 - Follow `docs/DISCO-TOWER-100FLOORS-INSIGHTS.md` and the District 1 reboot in `docs/DISCO-TOWER-LEVELS.md`:

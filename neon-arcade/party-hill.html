@@ -338,6 +338,46 @@
   .obj.rp.holdGlow { opacity: 0; }
   .obj.leafHit { touch-action: none; }
 
+  /* District 3: Karaoke Club (party-hill/karaoke/) */
+  .obj.ksvg { pointer-events: none; z-index: 1; }
+  .ksvg .kc { fill: none; stroke: #1d1420; stroke-width: 3.4; stroke-linecap: round; }
+  .ksvg .kco { fill: none; stroke: rgba(255,232,214,.4); stroke-width: 5.6; stroke-linecap: round; }
+  .ksvg .kbeam { fill: rgba(255,238,190,.26); }
+  .ksvg .kpool { fill: rgba(255,240,200,.5); }
+  .obj.rp.plug { z-index: 3; }
+  .obj.rp.plug.in { transform: scale(.8) rotate(-90deg); }
+  .obj.rp.knob img, .obj.rp.spot img { transition: transform .15s; }
+  .obj.rp.spot img { transform-origin: 75% 30%; transition: transform .6s cubic-bezier(.3,1.3,.5,1); }
+  html body .obj.rp.spot.on { filter: drop-shadow(0 0 12px #ffe9a8) drop-shadow(0 3px 3px rgba(60,30,10,.35)); }
+  html body .obj.rp.tv.on { filter: brightness(1.25) drop-shadow(0 0 12px #8fc2ff); }
+  html body .obj.rp.beat { filter: drop-shadow(0 0 12px #ffc860) drop-shadow(0 0 5px #ffb030); }
+  html body .obj.rp.mic.star { filter: drop-shadow(0 0 10px #fff3c4); }
+  .obj.rp.duck { animation: kDuck .6s ease; }
+  @keyframes kDuck { 30% { transform: translateY(26%) scaleY(.55); } }
+  .obj.kscreen { pointer-events: none; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 4px 9px; box-sizing: border-box; }
+  .kscreen .d { width: 20%; aspect-ratio: 1; border-radius: 50%; opacity: .7; box-shadow: 0 0 0 2px rgba(255,255,255,.55); transition: transform .15s, opacity .15s; }
+  .kscreen .d.c-sun { background: #ffb02e; } .kscreen .d.c-red { background: #e0433a; } .kscreen .d.c-sea { background: #2bb3a8; }
+  .kscreen .d.on { opacity: 1; transform: scale(1.3); box-shadow: 0 0 10px #fff; }
+  .kscreen.words { align-items: center; padding: 10px 2px 0; }
+  .kscreen.words span { font: 10px 'Lilita One', system-ui, sans-serif; color: #cfe0ff; letter-spacing: .3px; transition: transform .12s; }
+  .kscreen.words span.g { color: #ffd36a; text-shadow: 0 0 6px rgba(255,200,90,.8); }
+  .kscreen.words span.on { transform: scale(1.25); }
+  .kscreen .ball { position: absolute; width: 14%; aspect-ratio: 1; margin-left: -7%; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; top: 12%; left: 50%; opacity: 0; transition: left .28s ease, opacity .2s; }
+  .kscreen.words .ball { width: 10%; margin-left: -5%; top: 8%; }
+  .kscreen .ball.show { opacity: 1; }
+  .kscreen .ball.hop { animation: kHop .5s ease-out; }
+  @keyframes kHop { 45% { transform: translateY(-55%); } }
+  .obj.kmeter { border-radius: 12px; background: rgba(30,15,35,.72); border: 2px solid #e9d6a0; overflow: hidden; }
+  .kmeter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#ffd36a, #ff7a59); }
+  .kmeter b { position: absolute; inset: 0; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; font: 10px 'Lilita One', system-ui, sans-serif; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .obj.kmeter.full { box-shadow: 0 0 14px 4px #ffd36a; }
+  .obj.kvol { display: flex; gap: 2px; pointer-events: none; }
+  .kvol i { flex: 1; border-radius: 2px; background: rgba(40,25,45,.6); }
+  .kvol i.on { background: #7ee0a0; } .kvol i.on:nth-child(n+6) { background: #ffd36a; } .kvol i.on:nth-child(n+8) { background: #ff6a4a; }
+  .obj.kdot { border-radius: 50%; pointer-events: none; z-index: 4; mix-blend-mode: screen; transition: opacity .4s;
+    background: radial-gradient(circle, #fffbe8 0 28%, rgba(255,240,190,.65) 52%, transparent 72%); }
+  .obj.kdot.gone { opacity: 0; }
+
   /* ---------- W4: full-bleed room (header and bottom bar float over the art) ---------- */
   html body #play { max-width: none; background: #241a2c; }
   #bgFull { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
