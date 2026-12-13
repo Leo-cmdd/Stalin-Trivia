@@ -201,7 +201,7 @@
       <ul class="rules">
         <li><span class="ic">1</span><span><b>Drag to aim</b>, release to fire your whole volley.</span></li>
         <li><span class="ic">2</span><span>Clear the waves before the clock runs out. A brick on the red line costs <b>-5s</b>.</span></li>
-        <li><span class="ic">3</span><span>Then the <b>boss</b> arrives. Drain its health bar. Watch for its <b>shield</b>.</span></li>
+        <li><span class="ic">3</span><span>Then the <b>boss</b> arrives. Drain its health bar. Clear the blocks it drops, and watch for its <b>shield</b>.</span></li>
         <li><span class="ic">4</span><span>Grab <b>+1</b> rings for more balls, <b>?</b> bricks and orbs for lasers, bombs and bonus time.</span></li>
       </ul>
       <button class="btn" id="playBtn">PLAY</button>
@@ -305,14 +305,14 @@ const PALETTE = ['#16b39b', '#e3297f', '#7d33d8', '#ff5b2e', '#ffad1f', '#5fc42c
    art = file in brick-blitz/boss-<art>.webp (generated); until it exists a procedural brick monster is drawn.
    ================================================================ */
 const LEVELS = [null,
-  { name: 'BLOBBY',       art: 'blob',   color: '#ff8a2a', cols: 3, hp: 34,  abil: ['sway'] },
+  { name: 'BLOBBY',       art: 'blob',   color: '#ff8a2a', cols: 3, hp: 34,  abil: ['sway', 'drop'] },
   { name: 'BATTY',        art: 'bat',    color: '#8a4dff', cols: 3, hp: 56,  abil: ['sway', 'spawn'] },
   { name: 'SHELLY',       art: 'turtle', color: '#16b39b', cols: 3, hp: 80,  abil: ['sway', 'shield'] },
-  { name: 'BLOBZILLA',    art: 'blob',   color: '#e3297f', cols: 4, hp: 120, abil: ['sway', 'spawn', 'shield'] },
+  { name: 'BLOBZILLA',    art: 'blob',   color: '#e3297f', cols: 4, hp: 120, abil: ['sway', 'drop', 'shield'] },
   { name: 'BRICK GOLEM',  art: 'golem',  color: '#d9483b', cols: 5, hp: 260, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
   { name: 'BATTY MAX',    art: 'bat',    color: '#2d8cff', cols: 3, hp: 170, abil: ['sway', 'spawn', 'stomp'] },
   { name: 'SHELLY PRIME', art: 'turtle', color: '#ffad1f', cols: 4, hp: 210, abil: ['sway', 'shield', 'stomp'] },
-  { name: 'BLOB KING',    art: 'blob',   color: '#5fc42c', cols: 4, hp: 250, abil: ['sway', 'spawn', 'shield'] },
+  { name: 'BLOB KING',    art: 'blob',   color: '#5fc42c', cols: 4, hp: 250, abil: ['sway', 'drop', 'shield'] },
   { name: 'THE FRACTURE', art: 'bat',    color: '#ff3d5e', cols: 4, hp: 300, abil: ['sway', 'spawn', 'shield', 'stomp'] },
   { name: 'BRICK KING',   art: 'king',   color: '#ffc23d', cols: 6, hp: 380, abil: ['sway', 'spawn', 'shield', 'stomp'], big: true },
 ];
@@ -631,7 +631,7 @@ function startBoss() {
   const L = S.level, d = LEVELS[L], w = d.cols * CELL - GAP, h = Math.round(w * (d.big ? .74 : .82));
   S.stage = 'boss';
   S.boss = { d, x: (W - w) / 2, y: -h - 20, w, h, cx: (W - w) / 2, amp: Math.max(0, (W - w) / 2 - 6 - w * .08), t: 0, hp: d.hp, max: d.hp, flash: 0, dead: false,
-    shield: false, cyc: 4.5, warn: 0, spawnT: 5, stompT: 9, enraged: false, hitAt: 0,
+    shield: false, cyc: 4.5, warn: 0, spawnT: 5, stompT: 9, dropT: 3.5, dropWind: 0, drops: 0, enraged: false, hitAt: 0,
     descent: (5 + L * .7) * (d.big ? .8 : 1), sway: 0.5 + L * 0.04, targetY: 70, look: 0 };
   S.freeze = 2.6; S.intro = { t: 0, name: d.name, big: !!d.big };
   GUI.announce({ kicker: d.big ? 'Mega boss' : 'Warning: boss', title: d.name, sub: 'Level ' + L + ' boss fight', tone: 'foe', ms: 2300, now: true });
@@ -671,6 +671,19 @@ function spawnMinions(n) {
   }
   Snd.pickup();
 }
+/* Blob attack: the boss wobbles, then splats blocks down onto the board. They eat shots, and any that
+   reach the bottom line cost seconds (the normal breach penalty, once per drop). */
+function blobDrop() {
+  const B = S.boss, n = S.level >= 8 ? 4 : S.level >= 4 ? 3 : 2;
+  const hp = Math.max(2, Math.round((levelFor(S.rowNum + S.off) * .75 + S.level) * .6));
+  const cols = shuffle([0, 1, 2, 3, 4, 5, 6]), row = 950 + (++B.drops);
+  for (let i = 0; i < n; i++) {
+    const c = cols.pop(), ty = B.y + B.h + GAP + Math.floor(Math.random() * 3) * CELL;
+    S.bricks.push({ id: ++uid, row, col: c, x: c * CELL + GAP / 2, y: B.y + B.h * .5, ty, hp, max: hp, mystery: false, shape: 0, color: B.d.color, flash: 0, dead: false });
+  }
+  S.shake = Math.max(S.shake, 10); Snd.boom();
+  floatText(B.x + B.w / 2, B.y + B.h + 20, 'SPLAT!', B.d.color, 40);
+}
 function spawnSupport() { // balls + power orbs keep coming during the fight
   const B = S.boss, cols = shuffle([0, 1, 2, 3, 4, 5, 6]), y = B.y + B.h + CELL * .6;
   const pc = cols.pop();
@@ -701,6 +714,11 @@ function updateBoss(dt) {
     B.spawnT -= dt * rage;
     if (B.spawnT <= 0) { B.spawnT = Math.max(5, 9 - S.level * .3); spawnMinions(S.level >= 6 ? 3 : 2); }
   }
+  if (ab.includes('drop')) {
+    if (B.dropWind > 0) { B.dropWind -= dt; B.flash = .06; if (B.dropWind <= 0) blobDrop(); }
+    else { B.dropT -= dt * rage; if (B.dropT <= 0) { B.dropT = Math.max(4.5, 7 - S.level * .25); B.dropWind = .7; floatText(B.x + B.w / 2, B.y - 10, 'BLOB DROP!', '#fff', 30); } }
+  }
+  for (const b of S.bricks) if (b.ty != null) { b.y += (b.ty - b.y) * Math.min(1, dt * 9); if (Math.abs(b.ty - b.y) < 1) { b.y = b.ty; delete b.ty; burst(b.x + SIZE / 2, b.y + SIZE, b.color, 6, 240); } }
   if (ab.includes('stomp')) {
     B.stompT -= dt * rage;
     if (B.stompT <= 0) { B.stompT = 10; B.y += 55; S.shake = 16; Snd.boom(); burst(B.x + B.w / 2, B.y + B.h, '#cfd8ff', 20, 500); floatText(B.x + B.w / 2, B.y + B.h + 30, 'STOMP!', '#ff8a2a', 44); }
