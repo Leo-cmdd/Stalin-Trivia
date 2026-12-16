@@ -201,12 +201,18 @@
   function frontLayers(k, on) {
     return (on.eyes === 'shades' || on.eyes === 'goggles' ? layer(k, on.eyes, 'f w-' + on.eyes) : '') + (on.back === 'cape' ? layer(k, 'cape-front', 'f w-capef') : '');
   }
-  /* Leo stands on the painted dance floor whatever the phone's shape: the backdrop is drawn at full screen height from the top,
-     and the floor's middle sits at 77% of it. */
+  /* Leo stands on the painted dance floor whatever the phone's shape. The backdrop is scaled so its floor
+     (77% down the picture) lands just above the PLAY row, where it can be seen, rather than behind the card;
+     Leo is sized to fill the room between the disco ball and the floor. */
   function placeLeo() {
     var app = $('app'), w = $('leoBtn'), st = $('stage'); if (!app || !w || !st || !app.classList.contains('home')) return;
-    var a = app.getBoundingClientRect(), s = st.getBoundingClientRect(), floorY = a.top + a.height * 0.77;
-    var size = Math.min(a.width * 0.66, 270, (floorY - s.top) * 0.95);
+    var a = app.getBoundingClientRect(), s = st.getBoundingClientRect(), row = document.querySelector('#v-play .playrow');
+    var floorY = (row ? row.getBoundingClientRect().top : a.top + a.height * 0.77) - 34;
+    var imgH = Math.max((floorY - a.top) / 0.77, a.width * 1.5), imgTop = Math.max(floorY - a.top - imgH * 0.77, -imgH * 0.08);
+    floorY = a.top + imgTop + imgH * 0.77; // on wide screens keep the disco ball in view; the floor may then sit a little lower
+    app.style.setProperty('--bg-size', Math.round(imgH / 1.5) + 'px ' + Math.round(imgH) + 'px');
+    app.style.setProperty('--bg-pos', 'center ' + Math.round(imgTop) + 'px');
+    var size = Math.min((floorY - s.top) * 0.78, (a.width - 150) / 0.68, 360);
     w.style.width = size + 'px'; w.style.height = size + 'px'; w.style.maxHeight = 'none';
     w.style.bottom = Math.round(s.bottom - floorY) + 'px';
     var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size + 16) + 'px';

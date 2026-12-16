@@ -514,7 +514,7 @@ img { -webkit-user-drag: none; }
 #v-play .nextu { bottom: 26%; left: 8px; }
 
 /* ========== full-bleed home: the stage fills the screen; header, buttons and nav float on top ========== */
-#app.home { background: #1a0838 url(stage.webp) center top / cover no-repeat; }
+#app.home { background: #4a1365 url(stage.webp) var(--bg-pos, center top) / var(--bg-size, cover) no-repeat; }
 #app.home .u-topbar { background: linear-gradient(180deg, rgba(26, 8, 56, .85), rgba(26, 8, 56, 0)); border: 0; box-shadow: none; }
 #app.home .u-nav { background: linear-gradient(0deg, rgba(26, 8, 56, .95), rgba(26, 8, 56, .55)); box-shadow: none; border-top: 0; }
 #app.home::before { display: none; }
@@ -563,9 +563,9 @@ img { -webkit-user-drag: none; }
 .zone-tile img { z-index: 0; }
 .zone-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(26, 8, 56, .92) 0%, rgba(26, 8, 56, .2) 55%, rgba(26, 8, 56, 0)); }
 .zone-tile .zn, .zone-tile b { z-index: 2; }
-#app.home { background-position: center 0; background-size: auto 112%; }
+#app.home { background-position: var(--bg-pos, center 0); background-size: var(--bg-size, auto 112%); }
 #v-play .leo-wrap { bottom: 15%; } #v-play .crowd { height: 24%; } #v-play .nextu { bottom: 26%; }
-#app.home { background-size: auto 100%; background-position: center top; }
+#app.home { background-size: var(--bg-size, auto 100%); background-position: var(--bg-pos, center top); }
 #v-play .leo-wrap { bottom: 22%; } #v-play .crowd { height: 19%; } #v-play .nextu { bottom: 30%; }
 #v-play .leo-wrap { bottom: 10%; } #v-play .nextu { bottom: 34%; }
 
