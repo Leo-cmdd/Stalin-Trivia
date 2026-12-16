@@ -179,3 +179,13 @@ Model gpt-image-2, quality **medium**, 1 image call. Viewed; not regenerated.
 
 Cut by hand-set regions (the drum cymbal touches the flamingo), keyed with `tools/keycut.py`'s `key()`, scaled 50%,
 stray specks dropped. Same scale for all four; `placeLeo()` in hub.js places them at the back of the dance floor.
+
+## Home lobby layout reference (2026-12-16)
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 2 | edits (full transparent mask) | the live lobby without UI repainted as one concert scene, band on the floor, stage smoke → `docs/art/lobby-reference.webp` | 1024x1536 | screenshot of the lobby |
+
+Used only as a placement guide (it redrew Leo off-model, so none of it ships). What it set: band at about 0.6 of
+Leo's height in a half circle on the floor's back half, Leo in front, haze around the band's feet, dark crowd in front.
+Note: the edits endpoint wants an RGBA image and mask; a mask without alpha is refused (no charge).

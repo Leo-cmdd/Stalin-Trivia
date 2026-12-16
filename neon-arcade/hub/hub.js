@@ -212,23 +212,38 @@
     floorY = a.top + imgTop + imgH * 0.77; // on wide screens keep the disco ball in view; the floor may then sit a little lower
     app.style.setProperty('--bg-size', Math.round(imgH / 1.5) + 'px ' + Math.round(imgH) + 'px');
     app.style.setProperty('--bg-pos', 'center ' + Math.round(imgTop) + 'px');
-    var size = Math.min((floorY - s.top) * 0.72, (a.width - 150) / 0.68, 360);
+    var size = Math.min((floorY - s.top) * 0.68, (a.width - 150) / 0.68, 350);
     w.style.width = size + 'px'; w.style.height = size + 'px'; w.style.maxHeight = 'none';
     w.style.bottom = Math.round(s.bottom - floorY) + 'px';
     var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size + 16) + 'px';
-    // the band plays at the back of the dance floor, small for depth; spots are fractions of the backdrop picture
-    var k = Math.min(imgH * 0.21, a.width * 0.36) / 388; // x spots are fractions of the screen width, so all four stay in view
-    var SPOT = { drums: [0.13, 0.74, 339, 238], bass: [0.29, 0.715, 388, 212], keys: [0.71, 0.715, 293, 210], sax: [0.87, 0.74, 369, 162] };
+    // the band plays ON the round dance floor, towards its back. The floor's tiled top in the 720x1080 backdrop is an
+    // ellipse centred (358, 803), half-widths 266 x 48; each player's feet go on it, just behind its middle (Leo stands in front of them).
+    // Layout follows the painted reference (docs/art-log.md, lobby reference): the band is about 0.6 of Leo's height,
+    // spread in a half circle on the floor's back half, Leo in front of them.
+    var imgW = imgH / 1.5, imgL = a.left + (a.width - imgW) / 2, px = imgW / 720, leoH = size;
+    var k = leoH * 0.6 / 388; // the flamingo (tallest, 388 px of art) stands at 2/3 of Leo's box
+    var SPOT = { drums: [0.15, 339, 238, 0.30], bass: [0.3, 388, 212, 0.55], keys: [0.71, 293, 210, 0.55], sax: [0.87, 369, 162, 0.30] };
     document.querySelectorAll('#band img').forEach(function (im) {
-      var p = SPOT[im.getAttribute('data-b')], h = p[2] * k, wd = p[3] * k;
+      var p = SPOT[im.getAttribute('data-b')], h = p[1] * k, wd = p[2] * k, half = wd / 2;
+      var cx = Math.max(a.left + half + 2, Math.min(a.right - half - 2, a.left + p[0] * a.width));
+      var u = Math.max(-0.85, Math.min(0.85, ((cx - imgL) / px - 358) / 266)); // keep the feet on the floor
+      cx = imgL + (358 + u * 266) * px;
+      var feet = a.top + imgTop + (803 - p[3] * 48 * Math.sqrt(1 - u * u)) * px; // inner pair a step further back
       im.style.height = h + 'px'; im.style.width = wd + 'px';
-      im.style.left = Math.round(a.left + p[0] * a.width - wd / 2 - s.left) + 'px';
-      im.style.bottom = Math.round(s.bottom - (a.top + imgTop + p[1] * imgH)) + 'px';
+      im.style.left = Math.round(cx - half - s.left) + 'px';
+      im.style.bottom = Math.round(s.bottom - feet - h * 0.01) + 'px';
+      var sh = im.nextElementSibling; if (sh && sh.classList.contains('bsh')) {
+        sh.style.width = Math.round(wd * 0.95) + 'px'; sh.style.left = Math.round(cx - wd * 0.475 - s.left) + 'px'; sh.style.bottom = Math.round(s.bottom - feet - 6) + 'px';
+      }
     });
+    var hz = $('haze'); if (hz) { hz.style.bottom = Math.round(s.bottom - floorY - 10) + 'px'; hz.style.height = Math.round(leoH * 0.42) + 'px'; }
     // the crowd stands in front of the stage, from the floor's front edge down behind the PLAY button
     var cr = $('crowd'), v = $('v-play'); if (cr && v) { cr.style.top = Math.round(floorY + 14 - v.getBoundingClientRect().top) + 'px'; cr.style.height = 'auto'; cr.style.bottom = '-6px'; }
   }
   addEventListener('resize', placeLeo);
+  // re-place whenever the stage settles (fonts, the PLAY row filling in), so nothing keeps a stale position
+  if (window.ResizeObserver) new ResizeObserver(function () { placeLeo(); }).observe($('stage'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeLeo);
   function poseKey(src) { var m = /dance\/(d\d)[.-]/.exec(src || ''); return m ? m[1] : null; }
   function dressHome() {
     var k = poseKey(leoImg.getAttribute('src')), P = POSE[k], bx = $('lbox'); if (!bx) return;
