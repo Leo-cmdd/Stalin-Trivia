@@ -212,10 +212,21 @@
     floorY = a.top + imgTop + imgH * 0.77; // on wide screens keep the disco ball in view; the floor may then sit a little lower
     app.style.setProperty('--bg-size', Math.round(imgH / 1.5) + 'px ' + Math.round(imgH) + 'px');
     app.style.setProperty('--bg-pos', 'center ' + Math.round(imgTop) + 'px');
-    var size = Math.min((floorY - s.top) * 0.78, (a.width - 150) / 0.68, 360);
+    var size = Math.min((floorY - s.top) * 0.72, (a.width - 150) / 0.68, 360);
     w.style.width = size + 'px'; w.style.height = size + 'px'; w.style.maxHeight = 'none';
     w.style.bottom = Math.round(s.bottom - floorY) + 'px';
     var b = $('bubble'); if (b) b.style.bottom = Math.round(s.bottom - floorY + size + 16) + 'px';
+    // the band plays at the back of the dance floor, small for depth; spots are fractions of the backdrop picture
+    var k = Math.min(imgH * 0.21, a.width * 0.36) / 388; // x spots are fractions of the screen width, so all four stay in view
+    var SPOT = { drums: [0.13, 0.74, 339, 238], bass: [0.29, 0.715, 388, 212], keys: [0.71, 0.715, 293, 210], sax: [0.87, 0.74, 369, 162] };
+    document.querySelectorAll('#band img').forEach(function (im) {
+      var p = SPOT[im.getAttribute('data-b')], h = p[2] * k, wd = p[3] * k;
+      im.style.height = h + 'px'; im.style.width = wd + 'px';
+      im.style.left = Math.round(a.left + p[0] * a.width - wd / 2 - s.left) + 'px';
+      im.style.bottom = Math.round(s.bottom - (a.top + imgTop + p[1] * imgH)) + 'px';
+    });
+    // the crowd stands in front of the stage, from the floor's front edge down behind the PLAY button
+    var cr = $('crowd'), v = $('v-play'); if (cr && v) { cr.style.top = Math.round(floorY + 14 - v.getBoundingClientRect().top) + 'px'; cr.style.height = 'auto'; cr.style.bottom = '-6px'; }
   }
   addEventListener('resize', placeLeo);
   function poseKey(src) { var m = /dance\/(d\d)[.-]/.exec(src || ''); return m ? m[1] : null; }
@@ -237,7 +248,7 @@
   setInterval(function () {
     if (posing || document.hidden || document.querySelector('.rm')) return;
     danceI = (danceI + 1) % DANCE.length; leoImg.src = danceSrc(); dressHome();
-    var l = $('leo'), cr = $('crowd'); [l, cr].forEach(function (e) { if (!e) return; e.classList.remove('beat'); void e.offsetWidth; e.classList.add('beat'); });
+    var l = $('leo'), cr = $('crowd'), bd = $('band'); [l, cr, bd].forEach(function (e) { if (!e) return; e.classList.remove('beat'); void e.offsetWidth; e.classList.add('beat'); });
   }, 460);
   function leoSrc(pose) { return ART[pose] || ART.idle; }
   function setPose(pose, ms) {
@@ -287,8 +298,8 @@
     var h = list[heroIdx % list.length]; curHero = h;
     var g = G[h.id], pb = $('playBtn');
     pb.style.setProperty('--c1', g.c1);
-    pb.innerHTML = '<span class="pth"><img src="' + g.thumb + '" alt=""></span><span class="pcol"><span class="lbl">PLAY</span><span class="pname">' + esc(g.title) + '</span><span class="psub">' + heroSub(h.id) + '</span></span><span class="pgo"><i class="chev"></i></span>';
-    pb.setAttribute('aria-label', 'Play ' + g.title);
+    pb.innerHTML = '<span class="pth"><img src="' + g.thumb + '" alt=""></span><span class="pcol"><span class="lbl">PLAY</span><span class="pname">' + esc(g.title) + '</span></span>';
+    pb.setAttribute('aria-label', 'Play ' + g.title + '. ' + heroSub(h.id).replace(/<[^>]*>/g, ''));
     if (anim) { pb.classList.remove('swapping'); void pb.offsetWidth; pb.classList.add('swapping'); }
   }
   function renderRails() {

@@ -795,3 +795,25 @@ img { -webkit-user-drag: none; }
 .crown-meta .xp-t { padding-left: 10px; }
 .crown-meta .xp-t.long { font-size: 11px; }
 @media (max-width: 399px) { #v-play #playBtn .pgo { display: none; } }
+/* ======================================================================================
+   Lobby 2026-12-16: a lively venue. Compact Clash-style PLAY button centred above the nav, with Games beside it;
+   the crowd fills the front of the stage and a small band plays at the back.
+   ====================================================================================== */
+#v-play .playrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 6px 0 2px; }
+#v-play .playrow::before { content: ''; }
+#v-play #playBtn { grid-column: 2; flex: none; width: 200px; height: 66px; padding: 0 16px 4px 50px; gap: 0; justify-content: center; border-radius: 20px; overflow: visible; }
+#v-play #playBtn .pth { position: absolute; left: -12px; top: 50%; width: 52px; height: 52px; margin-top: -28px; border-radius: 14px; transform: rotate(-6deg); box-shadow: 0 3px 0 #0d6b2c, 0 0 0 3px var(--plum); border: 0; }
+#v-play #playBtn .pcol { align-items: center; text-align: center; gap: 0; }
+#v-play #playBtn .lbl { font-size: 30px; line-height: 1; }
+#v-play #playBtn .pname { font-size: 13px; -webkit-text-stroke: 3px var(--plum); }
+#v-play #playBtn .psub, #v-play #playBtn .pgo { display: none; }
+#v-play .pick { grid-column: 3; justify-self: start; }
+.lefty #v-play .playrow { flex-direction: initial; }
+.lefty #v-play .pick { grid-column: 1; justify-self: end; grid-row: 1; }
+@media (max-height: 700px) { #v-play #playBtn { height: 60px; width: 184px; } #v-play #playBtn .lbl { font-size: 27px; } #v-play #playBtn .pth { width: 46px; height: 46px; margin-top: -25px; } }
+#v-play .band { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#v-play .band img { position: absolute; display: block; filter: brightness(.92) drop-shadow(0 0 10px rgba(255, 61, 187, .35)); transform-origin: 50% 100%; }
+#v-play .band.beat img { animation: bandBeat .46s ease-out; }
+#v-play .band.beat img:nth-child(2n) { animation-delay: .08s; }
+@keyframes bandBeat { 35% { transform: translateY(-3px) scaleY(1.02); } }
+#v-play .crowd { background-position: center top; background-size: 120% auto; }

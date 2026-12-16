@@ -168,3 +168,14 @@ Model gpt-image-2, quality **medium**, 4 image calls (budget 6). All viewed; non
 Door frame edges checked against `retro/lobby.webp` (columns 377/692/708, rows 503/529/1212 identical); the seam moved
 to x 530, so the leaves are cropped there and the scene sets `split: 530`. The open cab reuses `rink/inside.webp`.
 Props cut with `tools/keycut.py`.
+
+## Home lobby band (2026-12-16)
+
+Model gpt-image-2, quality **medium**, 1 image call. Viewed; not regenerated.
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | generations | 4 disco band musicians on #00ff00 (hippo drums, flamingo bass, raccoon keytar, zebra sax) → `hub/band/{drums,bass,keys,sax}.webp` | 1536x1024 | none |
+
+Cut by hand-set regions (the drum cymbal touches the flamingo), keyed with `tools/keycut.py`'s `key()`, scaled 50%,
+stray specks dropped. Same scale for all four; `placeLeo()` in hub.js places them at the back of the dance floor.
