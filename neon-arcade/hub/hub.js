@@ -1051,7 +1051,6 @@
     if (t.closest('#chestRb')) { chestRoom(); return; }
     if ((el = t.closest('#goal'))) { toast(el.dataset.msg || ''); return; }
     if (t.closest('#playBtn')) { var h = curHero || heroList()[0]; if (h) launch(h.id, null, document.querySelector('#playBtn .pth')); return; }
-    if (t.closest('#pickBtn')) { hap('light'); showTab('games'); return; }
     if (t.closest('#swapBtn')) { heroIdx++; hap('light'); renderHero(true); return; }
     if ((el = t.closest('#hero')) && !t.closest('#swapBtn')) { if (curHero) launch(curHero.id, null, el.querySelector('.th')); return; }
     if (t.closest('#leoBtn')) { leoTap(); return; }
