@@ -189,3 +189,9 @@ stray specks dropped. Same scale for all four; `placeLeo()` in hub.js places the
 Used only as a placement guide (it redrew Leo off-model, so none of it ships). What it set: band at about 0.6 of
 Leo's height in a half circle on the floor's back half, Leo in front, haze around the band's feet, dark crowd in front.
 Note: the edits endpoint wants an RGBA image and mask; a mask without alpha is refused (no charge).
+
+## Teaser video: Leo with phone (2026-12-17)
+
+| call | endpoint | output | size | ref |
+|---|---|---|---|---|
+| 1 | edits (full transparent mask) | Leo holding a phone toward the viewer, screen #00ff00 on #ff00ff → keyed to `docs/store/video/leo-phone.webp` (screen box 187,451-395,875) | 1024x1536 | brand/leo-happy.png |

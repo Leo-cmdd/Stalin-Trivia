@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:L;src:url(na/hub/fonts/lilita-one-latin.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#12061f;font-family:L}
+.abs{position:absolute;left:0;top:0;transform-origin:50% 50%}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+#bg{position:absolute;left:-100px;top:0;width:1280px;height:1920px;object-fit:cover}
+#lights{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none}
+.beam{position:absolute;top:-200px;width:260px;height:2400px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,220,140,.55),rgba(255,120,220,.15) 60%,transparent);filter:blur(18px)}
+.m{position:absolute;transform-origin:50% 100%;will-change:transform}
+.tag{position:absolute;color:#fff;font-size:58px;-webkit-text-stroke:12px #2a0e3f;paint-order:stroke fill;white-space:nowrap;transform-origin:50% 50%;text-align:center}
+.tag b{color:#ffd84a;font-weight:normal}
+#crowd{position:absolute;left:-60px;bottom:-30px;width:1200px}
+#logo{position:absolute;left:90px;top:170px;width:900px}
+.cap{position:absolute;left:0;right:0;text-align:center;color:#ffd84a;font-size:150px;line-height:1;-webkit-text-stroke:26px #2a0e3f;paint-order:stroke fill;text-shadow:0 14px 0 #2a0e3f}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 50%,transparent 55%,rgba(10,0,25,.65));pointer-events:none}
+#gp{position:absolute;inset:0;overflow:hidden;display:none;background:#000}
+#gpimg{position:absolute;left:0;top:0;width:1080px;transform-origin:50% 40%}
+#ph{position:absolute;display:none}
+#phscreen{position:absolute;overflow:hidden;background:#000;border-radius:26px}
+#phscreen img{position:absolute;left:0;top:0;width:100%}
+#bubble{position:absolute;background:#fff;border:10px solid #2a0e3f;border-radius:50px;padding:22px 44px;font-size:82px;color:#ff3dbb;-webkit-text-stroke:0;white-space:nowrap;transform-origin:0% 100%}
+#bubble:after{content:'';position:absolute;left:70px;bottom:-46px;border:26px solid transparent;border-top:36px solid #2a0e3f}
+.conf{position:absolute;width:22px;height:34px;border-radius:5px}
+#soon{position:absolute;left:190px;width:700px;top:1640px;height:150px;border-radius:80px;background:linear-gradient(180deg,#ff6fd0,#ff3dbb 55%,#c51f8f);border:10px solid #2a0e3f;color:#fff;font-size:92px;text-align:center;line-height:128px;-webkit-text-stroke:14px #2a0e3f;paint-order:stroke fill;box-shadow:0 16px 0 #2a0e3f}
+.note{position:absolute;font-size:90px;color:#ffd84a;-webkit-text-stroke:10px #2a0e3f;paint-order:stroke fill}
+</style></head>
+<body>
+<div id="world">
+  <img id="bg" src="na/hub/stage.webp">
+  <div id="lights"></div>
+  <div id="stageLayer"></div>
+  <img id="crowd" src="na/hub/crowd.webp">
+  <div id="ph"><div id="phscreen"><img id="phimg"></div><img id="phleo" src="leo-phone.webp" style="position:absolute;left:0;top:0;width:100%"></div>
+  <div id="bubble">CHECK THIS OUT!</div>
+  <img id="logo" src="na/brand/logo-gen.png">
+  <div id="tags"></div>
+  <div id="notes"></div>
+  <div class="cap" id="tagline" style="font-size:70px;-webkit-text-stroke:16px #2a0e3f;color:#fff;top:540px;white-space:nowrap">PARTY GAMES <span style="color:#ffd84a">FIT FOR A KING</span></div>
+  <div id="soon">COMING SOON</div>
+</div>
+<div id="gp"><img id="gpimg"></div>
+<div id="confetti"></div>
+<div class="cap" id="cap"></div>
+<div id="vig"></div>
+<div id="flash"></div>
+<script src="clips.js"></script>
+<script>
+const BPM = 120, B = 60 / BPM;
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const back = x => { x = clamp(x, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const bounce = t => Math.abs(Math.sin(Math.PI * t / B));      // 1 bounce per beat
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+// ---- stage members
+const BAND = [
+  { id: 'drums', src: 'na/hub/band/drums.webp', w: 238, h: 339, enter: 0.0, label: 'HIPPO <b>ON DRUMS</b>' },
+  { id: 'bass', src: 'na/hub/band/bass.webp', w: 212, h: 388, enter: 1.0, label: 'FLAMINGO <b>ON BASS</b>' },
+  { id: 'keys', src: 'na/hub/band/keys.webp', w: 210, h: 293, enter: 2.0, label: 'RACCOON <b>ON KEYS</b>' },
+  { id: 'sax', src: 'na/hub/band/sax.webp', w: 162, h: 369, enter: 3.0, label: 'ZEBRA <b>ON SAX</b>' },
+];
+const DANCE = ['d1', 'd4', 'd2', 'd3'].map(k => 'na/hub/dance/' + k + '.webp');
+const stage = $('stageLayer');
+BAND.forEach(m => { const im = new Image(); im.src = m.src; im.className = 'm'; im.id = 'm_' + m.id; stage.appendChild(im); m.el = im;
+  const tg = document.createElement('div'); tg.className = 'tag'; tg.innerHTML = m.label; $('tags').appendChild(tg); m.tag = tg; });
+const leo = new Image(); leo.className = 'm'; leo.id = 'leo'; stage.appendChild(leo);
+const leoImgs = DANCE.map(s => { const i = new Image(); i.src = s; return i; });
+// lights
+for (let i = 0; i < 5; i++) { const d = document.createElement('div'); d.className = 'beam'; $('lights').appendChild(d); }
+// confetti pool
+const CONF = []; const CC = ['#ffd84a', '#ff3dbb', '#2ff3ff', '#8b5cff', '#7dff6a', '#ffffff'];
+for (let i = 0; i < 90; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.background = CC[i % CC.length]; $('confetti').appendChild(d); CONF.push(d); }
+const NOTES = []; for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.className = 'note'; d.textContent = i % 2 ? '\u266A' : '\u266B'; $('notes').appendChild(d); NOTES.push(d); }
+
+// member placement: x = centre, y = feet, s = scale
+function place(m, x, y, s, t, k, alpha) {
+  const b = bounce(t + k * 0.06), sq = 1 - 0.05 * b, st = 1 + 0.05 * b;
+  const rot = Math.sin((t / B) * Math.PI + k) * 4;
+  const w = m.w * s, h = m.h * s;
+  m.el.style.width = w + 'px'; m.el.style.left = (x - w / 2) + 'px'; m.el.style.top = (y - h) + 'px';
+  m.el.style.transform = `translateY(${-b * 18 * s / 2}px) rotate(${rot}deg) scale(${st},${sq})`;
+  m.el.style.opacity = alpha;
+}
+
+// ---- montage plan: [start, end, clip, clipStart, speed, caption]
+const MONT = [
+  [10.0, 11.0, 'slip', 0.5, 1.8, 'TAP!'],
+  [11.0, 12.0, 'smash', 5.5, 1.2, 'SMASH!'],
+  [12.0, 13.0, 'brick', 2.6, 1.5, 'COMBO!'],
+  [13.0, 14.0, 'river', 2.9, 1.2, 'BOOM!'],
+  [14.0, 15.0, 'tower', 1.0, 1.7, 'ESCAPE!'],
+  [15.0, 16.0, 'pinata', 1.6, 1.5, 'WHACK!'],
+  [16.0, 16.5, 'slip', 2.6, 2.4, ''],
+  [16.5, 17.0, 'brick', 5.6, 2.0, ''],
+  [17.0, 18.0, 'river', 7.3, 1.3, 'FLY!'],
+  [18.0, 18.5, 'smash', 0.4, 2.0, ''],
+  [18.5, 19.0, 'river', 10.6, 2.0, ''],
+  [19.0, 20.5, 'pinata', 5.3, 1.3, 'FIESTA!'],
+  [20.5, 21.5, 'brick', 6.6, 1.6, 'BEAT THE CLOCK!'],
+  [21.5, 22.7, 'slip', 4.9, 1.3, '3 STARS!'],
+  [22.7, 24.0, 'tower', 2.2, 1.3, 'LEVEL UP!'],
+];
+function clipFrame(name, ct) {
+  const fr = CLIPS[name]; let lo = 0, hi = fr.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fr[mid][1] <= ct) lo = mid; else hi = mid - 1; }
+  return 'clips/' + name + '/' + fr[lo][0];
+}
+const loads = [];
+function setSrc(img, src) { if (img.getAttribute('src') !== src) { img.src = src; loads.push(img.decode().catch(() => {})); } }
+
+function confetti(t, t0, n) {
+  CONF.forEach((d, i) => {
+    if (i >= n || t < t0) { d.style.display = 'none'; return; }
+    const dt = t - t0, x0 = 540 + (rnd(i) - .5) * 300, vx = (rnd(i + 9) - .5) * 1700, vy = -900 - rnd(i + 3) * 1300;
+    const x = x0 + vx * dt, y = 900 + vy * dt + 1500 * dt * dt;
+    if (y > 2000) { d.style.display = 'none'; return; }
+    d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.style.transform = `rotate(${dt * 700 * (rnd(i + 5) - .5) * 2}deg) scaleX(${Math.cos(dt * 14 + i)})`;
+  });
+}
+
+window.render = async function (t) {
+  loads.length = 0;
+  const world = $('world');
+  // beams sweep
+  [...$('lights').children].forEach((d, i) => { d.style.left = (80 + i * 220) + 'px'; d.style.transform = `rotate(${Math.sin(t * 1.3 + i * 1.7) * 28}deg)`; d.style.opacity = t < 4 ? 0.35 + .25 * bounce(t) : 0.55 + .35 * bounce(t); });
+  let flash = 0, cap = '', capT = 0, wScale = 1, wx = 0, wy = 0;
+  $('gp').style.display = 'none'; $('ph').style.display = 'none'; $('bubble').style.display = 'none';
+  $('logo').style.display = 'none'; $('tagline').style.display = 'none'; $('soon').style.display = 'none';
+  BAND.forEach(m => { m.el.style.opacity = 0; m.tag.style.display = 'none'; });
+  leo.style.opacity = 0; NOTES.forEach(n => n.style.display = 'none');
+  confetti(t, 999, 0);
+  $('bg').style.filter = 'none'; $('crowd').style.display = 'block';
+
+  if (t < 8) {
+    // ---------- A: band intro (0-4), B: drop with Leo + logo (4-8)
+    const drop = t >= 4;
+    const layoutA = { drums: [310, 1400, 2.3], bass: [800, 1450, 2.1], keys: [290, 1860, 2.3], sax: [830, 1880, 2.15] };
+    const layoutB = { drums: [190, 1330, 1.25], bass: [890, 1330, 1.15], keys: [170, 1560, 1.3], sax: [920, 1590, 1.25] };
+    BAND.forEach((m, k) => {
+      if (t < m.enter) return;
+      const e = back((t - m.enter) / 0.35), mv = ease((t - 4) / 0.45);
+      const A = layoutA[m.id], Bp = layoutB[m.id];
+      const x = drop ? A[0] + (Bp[0] - A[0]) * mv : A[0], y = drop ? A[1] + (Bp[1] - A[1]) * mv : A[1], s = drop ? A[2] + (Bp[2] - A[2]) * mv : A[2];
+      place(m, x, y, s * (drop ? 1 : e), t, k, 1);
+      if (!drop) {
+        // spotlight dim on others: newest member is brightest
+        const newest = BAND.filter(o => t >= o.enter).pop() === m;
+        m.el.style.filter = newest ? 'drop-shadow(0 0 40px rgba(255,220,150,.9))' : 'brightness(.75)';
+        if (newest) { const tg = m.tag; tg.style.display = 'block'; const te = back((t - m.enter - .08) / .3);
+          tg.style.left = (clamp(x, 260, 820) - 300) + 'px'; tg.style.width = '600px'; tg.style.top = (y - m.h * s - 120) + 'px';
+          tg.style.transform = `scale(${te}) rotate(-5deg)`; }
+      } else m.el.style.filter = 'brightness(.9)';
+      // music notes from the newest player in intro, from all in drop
+      NOTES.forEach((n, i) => { if (i % 4 !== k) return; const ph = ((t * 0.9 + i * .37) % 1.4) / 1.4; n.style.display = 'block';
+        n.style.left = (x + (rnd(i) - .3) * 140 + Math.sin(ph * 6 + i) * 30) + 'px'; n.style.top = (y - m.h * s - 40 - ph * 260) + 'px'; n.style.opacity = (1 - ph) * (drop ? .8 : 1); n.style.fontSize = (60 + rnd(i + 2) * 50) + 'px'; });
+    });
+    if (drop) {
+      const le = back((t - 4) / 0.4), k = Math.floor((t - 4) / B) % 4;
+      const li = leoImgs[k]; leo.src = DANCE[k]; leo.style.opacity = 1;
+      const s = 2.15 * le, w = li.naturalWidth * s, h = 460 * s, b = bounce(t);
+      leo.style.width = w + 'px'; leo.style.left = (540 - w / 2) + 'px'; leo.style.top = (1760 - h) + 'px';
+      leo.style.transform = `translateY(${-b * 26}px) scale(${1 + .04 * b},${1 - .04 * b})`;
+      leo.style.filter = 'drop-shadow(0 0 50px rgba(255,200,120,.55))';
+      $('logo').style.display = 'block'; const lg = back((t - 4.05) / .35);
+      $('logo').style.transform = `scale(${(t < 4.05 ? 0 : (3 - 2 * ease((t - 4.05) / .25)) * (lg > 0 ? 1 : 0))}) rotate(${-3 + Math.sin(t * 2) * 2}deg) translateY(${-bounce(t) * 8}px)`;
+      $('logo').style.opacity = t < 4.05 ? 0 : 1;
+      if (t >= 6) { $('tagline').style.display = 'block'; const tg = back((t - 6) / .3); $('tagline').style.transform = `scale(${tg}) rotate(-2deg)`; }
+      flash = Math.max(0, 1 - (t - 4) / .25);
+      confetti(t, 4.0, 90);
+      wScale = 1 + .03 * Math.max(0, 1 - (t - 4) / .3) + .012 * bounce(t);
+    } else {
+      wScale = 1.0 + .01 * bounce(t);
+      // spotlight pulse when each member enters
+      BAND.forEach(m => { if (t >= m.enter && t < m.enter + .12) flash = Math.max(flash, .35 * (1 - (t - m.enter) / .12)); });
+    }
+  } else if (t < 10) {
+    // ---------- C: Leo shows the phone, then zoom into the screen
+    $('bg').style.filter = 'brightness(.85)';
+    BAND.forEach((m, k) => { const L = [[170, 1300, 1.1], [910, 1300, 1.05], [160, 1520, 1.15], [930, 1540, 1.1]][k]; place(m, L[0], L[1], L[2], t, k, 1); m.el.style.filter = 'blur(3px) brightness(.6)'; });
+    const ph = $('ph'); ph.style.display = 'block';
+    const W = 1100, H = W * 1.5;     // leo-phone image is 1024x1536
+    const enter = back((t - 8) / .45);
+    const px = 540 - W * 0.5, py = 1920 - H + 60 + (1 - enter) * 1200;
+    const tilt = (1 - ease((t - 8) / .6)) * -18 + Math.sin(t * Math.PI / B) * 1.2;
+    ph.style.width = W + 'px'; ph.style.height = H + 'px'; ph.style.left = px + 'px'; ph.style.top = py + 'px';
+    ph.style.transformOrigin = '50% 100%'; ph.style.transform = `rotate(${tilt}deg) translateY(${-bounce(t) * 10}px)`;
+    const k = W / 1024, sc = $('phscreen');
+    sc.style.left = (187 * k - 2) + 'px'; sc.style.top = (451 * k - 2) + 'px'; sc.style.width = ((395 - 187) * k + 4) + 'px'; sc.style.height = ((875 - 451) * k + 4) + 'px';
+    // screen plays slip lines (fast) from 8.3
+    const ct = Math.max(0, t - 8.2) * 1.6 + 0.4; setSrc($('phimg'), clipFrame('slip', ct));
+    $('phimg').style.top = (-(((395 - 187) * k + 4) * 1688 / 780 - ((875 - 451) * k + 4)) / 2) + 'px';
+    if (t > 8.35 && t < 9.55) { const bb = $('bubble'); bb.style.display = 'block'; bb.style.left = '320px'; bb.style.top = '300px'; bb.style.transform = `scale(${back((t - 8.35) / .25)}) rotate(4deg)`; }
+    // zoom into the screen 9.45 -> 10.0
+    const z = ease((t - 9.45) / .55);
+    if (z > 0) {
+      const scx = px + (187 + 395) / 2 * k, scy = py + (451 + 875) / 2 * k;     // screen centre in world coords (approx, ignores small tilt)
+      const target = 1920 / ((875 - 451) * k);
+      wScale = 1 + (target - 1) * z * z; const zz = Math.min(1, z * 1.4); wx = -(scx - 540) * zz * wScale; wy = -(scy - 960) * zz * wScale;
+    }
+  } else if (t < 24) {
+    // ---------- D: montage
+    const seg = MONT.find(s => t >= s[0] && t < s[1]) || MONT[MONT.length - 1];
+    const lt = t - seg[0];
+    $('gp').style.display = 'block';
+    const img = $('gpimg'); setSrc(img, clipFrame(seg[2], seg[3] + lt * seg[4]));
+    const punch = 1 + .10 * Math.max(0, 1 - lt / .18) + .015 * bounce(t);
+    img.style.top = '-170px'; img.style.transform = `scale(${punch}) rotate(${(seg[0] * 7 % 3 - 1) * .6 * Math.max(0, 1 - lt / .25)}deg)`;
+    flash = Math.max(0, .55 - lt / .12 * .55);
+    if (seg[5]) { cap = seg[5]; capT = lt; }
+  } else {
+    // ---------- E: end card
+    const e = t - 24;
+    BAND.forEach((m, k) => { const L = [[190, 1330, 1.25], [890, 1330, 1.15], [170, 1560, 1.3], [920, 1590, 1.25]][k]; place(m, L[0], L[1], L[2], t, k, 1); m.el.style.filter = 'brightness(.95)'; });
+    const fin = t >= 27;
+    const k = fin ? 2 : Math.floor(e / B) % 4; leo.src = DANCE[k]; leo.style.opacity = 1;
+    const s = 2.0, w = leoImgs[k].naturalWidth * s, h = 460 * s, b = fin ? 0 : bounce(t);
+    leo.style.width = w + 'px'; leo.style.left = (540 - w / 2) + 'px'; leo.style.top = (1650 - h) + 'px';
+    leo.style.transform = `translateY(${-b * 26}px) scale(${(1 + .04 * b) * (fin ? 1 + .06 * Math.max(0, 1 - (t - 27) / .3) : 1)},${1 - .04 * b})`;
+    leo.style.filter = 'drop-shadow(0 0 50px rgba(255,200,120,.55))';
+    $('logo').style.display = 'block'; $('logo').style.opacity = 1;
+    $('logo').style.transform = `scale(${back(e / .35)}) rotate(${-3 + Math.sin(t * 2) * 2}deg) translateY(${-bounce(t) * 8}px)`;
+    $('tagline').style.display = 'block'; $('tagline').style.transform = `scale(${back((e - .3) / .3)}) rotate(-2deg)`;
+    if (e > 1.0) { $('soon').style.display = 'block'; $('soon').style.transform = `scale(${back((e - 1) / .3) * (1 + .05 * bounce(t))})`; }
+    flash = Math.max(Math.max(0, .8 - e / .2 * .8), fin ? Math.max(0, 1 - (t - 27) / .3) : 0);
+    confetti(t, fin ? 27.0 : 24.0, 90);
+    wScale = 1 + .012 * bounce(t);
+    NOTES.forEach((n, i) => { const ph = ((t * 0.8 + i * .29) % 1.6) / 1.6; n.style.display = 'block'; n.style.left = (100 + (i * 97) % 880) + 'px'; n.style.top = (1250 - ph * 400) + 'px'; n.style.opacity = (1 - ph) * .8; n.style.fontSize = (60 + rnd(i) * 40) + 'px'; });
+    $('world').style.filter = t > 28.3 ? `brightness(${clamp(1 - (t - 28.3) / .7, 0, 1)})` : 'none';
+  }
+  world.style.transform = `translate(${wx}px,${wy}px) scale(${wScale})`;
+  if (t < 10 && t >= 9.45) world.style.transformOrigin = '50% 50%';
+  $('flash').style.opacity = flash;
+  const c = $('cap');
+  if (cap) { c.style.display = 'block'; c.textContent = cap; c.style.top = (cap === '3 STARS!' || cap === 'LEVEL UP!' ? 1730 : 1380) + 'px'; c.style.fontSize = (cap.length > 10 ? 112 : 160) + 'px';
+    const s = back(capT / .22); c.style.transform = `scale(${s}) rotate(${-6 + Math.sin(capT * 8) * 1.5}deg)`; c.style.color = ['#ffd84a', '#ff5fd0', '#2ff3ff'][MONT.findIndex(m => m[5] === cap) % 3]; }
+  else c.style.display = 'none';
+  $('vig').style.opacity = t >= 10 && t < 24 ? .5 : 1;
+  await Promise.all(loads);
+  return true;
+};
+</script>
+</body></html>
