@@ -13,3 +13,13 @@ Run everything from a work folder (not the repo), with `na` symlinked to `neon-a
 
 Art: `docs/store/video/leo-phone.webp` (Leo holding a phone, screen cut out) is 1 gpt-image-2 edit call, medium, from `brand/leo-happy.png` (logged in docs/art-log.md).
 Morro Boot Camp is left out, as docs/store/preview-video.md says.
+
+## Version 2 (OpenAI scenes + announcer): `docs/store/video/roarcade-teaser-v2.mp4`
+
+32 s. OpenAI's video endpoint (Sora) answered 404 on this key and no Sora model is listed, so the scenes are
+gpt-image-2 stills (`docs/store/video/scenes/`, made with `v2/gen.sh` from the real stage, band and Leo art)
+animated with camera moves, beat pulses, light beams, sparks and confetti in `v2/comp2.html`. Real gameplay is
+keyed into Leo's phone (screen centre 759,841 in the 1024x1536 source, 5.2 deg tilt) and fills the 12-26 s montage.
+Voice: OpenAI gpt-4o-mini-tts (voice "ash", disco-MC instructions), 4 lines, ducked over the music.
+Music: `v2/funk2.py` (swung 120 bpm: drums, filtered slap bass, wah guitar, Rhodes, horn section, reverb, kick pump),
+then `v2/master.py` mixes in the voice. Render: same `render.js` with comp2.html and DUR 32.

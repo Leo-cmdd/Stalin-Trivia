@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:L;src:url(na/hub/fonts/lilita-one-latin.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:L}
+.layer{position:absolute;inset:0;overflow:hidden;display:none}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1620px;transform-origin:50% 50%}
+#sc{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#scimg{position:absolute;left:0;top:0;width:1280px;height:1920px;left:-100px}
+#phwrap{position:absolute;left:-100px;top:0;width:1280px;height:1920px}
+#phgame{position:absolute;overflow:hidden;background:#000}
+#phgame img{position:absolute;left:0;top:0;width:100%}
+#phkey{position:absolute;left:0;top:0;width:1280px;height:1920px}
+#beams{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none}
+.beam{position:absolute;top:-300px;width:240px;height:2600px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,210,150,.5),rgba(255,90,210,.12) 60%,transparent);filter:blur(22px)}
+.spark{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px rgba(255,220,150,.9)}
+#logo{position:absolute;left:80px;top:120px;width:920px;display:none;filter:drop-shadow(0 18px 0 rgba(42,14,63,.9)) drop-shadow(0 0 40px rgba(255,61,187,.6))}
+.cap{position:absolute;left:0;right:0;text-align:center;color:#ffd84a;font-size:150px;line-height:1;-webkit-text-stroke:26px #2a0e3f;paint-order:stroke fill;text-shadow:0 14px 0 #2a0e3f;display:none}
+#tagline{top:520px;font-size:70px;-webkit-text-stroke:16px #2a0e3f;color:#fff;white-space:nowrap}
+#soon{position:absolute;left:190px;width:700px;top:1650px;height:150px;border-radius:80px;background:linear-gradient(180deg,#ff6fd0,#ff3dbb 55%,#c51f8f);border:10px solid #2a0e3f;color:#fff;font-size:92px;text-align:center;line-height:128px;-webkit-text-stroke:14px #2a0e3f;paint-order:stroke fill;box-shadow:0 16px 0 #2a0e3f;display:none}
+#gp{position:absolute;inset:0;overflow:hidden;display:none;background:#000}
+#gpimg{position:absolute;left:0;top:-170px;width:1080px;transform-origin:50% 45%}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#dark{position:absolute;inset:0;background:#000;opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 50%,transparent 55%,rgba(10,0,25,.7))}
+#grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,6,31,.75),transparent 38%,transparent 70%,rgba(18,6,31,.8));display:none}
+.conf{position:absolute;width:22px;height:34px;border-radius:5px}
+.bar{position:absolute;left:0;right:0;height:0;background:#000}
+</style></head><body>
+<div id="sc">
+  <img id="scimg">
+  <div id="phwrap" style="display:none"><div id="phgame"><img id="phimg"></div><img id="phkey" src="s4-key.png"></div>
+</div>
+<div id="gp"><img id="gpimg"></div>
+<div id="beams"></div>
+<div id="sparks"></div>
+<div id="grad"></div>
+<img id="logo" src="na/brand/logo-gen.png">
+<div class="cap" id="tagline">PARTY GAMES <span style="color:#ffd84a">FIT FOR A KING</span></div>
+<div id="soon">COMING SOON</div>
+<div id="confetti"></div>
+<div class="cap" id="cap"></div>
+<div id="vig"></div>
+<div id="dark"></div>
+<div id="flash"></div>
+<script src="clips.js"></script>
+<script>
+const B = 0.5, $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3), io = x => { x = clamp(x, 0, 1); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+const back = x => { x = clamp(x, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const beat = t => Math.exp(-((t % B) / B) * 6);          // spike on every beat
+const bounce = t => Math.abs(Math.sin(Math.PI * t / B));
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+for (let i = 0; i < 5; i++) { const d = document.createElement('div'); d.className = 'beam'; $('beams').appendChild(d); }
+const SP = []; for (let i = 0; i < 40; i++) { const d = document.createElement('div'); d.className = 'spark'; $('sparks').appendChild(d); SP.push(d); }
+const CONF = [], CC = ['#ffd84a', '#ff3dbb', '#2ff3ff', '#8b5cff', '#7dff6a', '#fff'];
+for (let i = 0; i < 100; i++) { const d = document.createElement('div'); d.className = 'conf'; d.style.background = CC[i % 6]; $('confetti').appendChild(d); CONF.push(d); }
+function confetti(t, t0) { CONF.forEach((d, i) => { const dt = t - t0; if (dt < 0 || dt > 3) { d.style.display = 'none'; return; }
+  const x = 540 + (rnd(i) - .5) * 400 + (rnd(i + 9) - .5) * 1800 * dt, y = 700 + (-900 - rnd(i + 3) * 1400) * dt + 1500 * dt * dt;
+  if (y > 2000) { d.style.display = 'none'; return; } d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px';
+  d.style.transform = `rotate(${dt * 900 * (rnd(i + 5) - .5)}deg) scaleX(${Math.cos(dt * 14 + i)})`; }); }
+// Ken Burns path: [x0,y0,s0] -> [x1,y1,s1] in image px of the 1280x1920 frame (focus point) ; scene from t0..t1
+const MONT = [
+  [12.0, 13.0, 'slip', 0.5, 1.8, 'TAP!'], [13.0, 14.0, 'smash', 5.5, 1.2, 'SMASH!'], [14.0, 15.0, 'brick', 2.6, 1.5, 'COMBO!'],
+  [15.0, 16.0, 'river', 2.9, 1.2, 'BOOM!'], [16.0, 17.0, 'tower', 1.0, 1.7, 'ESCAPE!'], [17.0, 18.0, 'pinata', 1.6, 1.5, 'WHACK!'],
+  [18.0, 18.5, 'IMG:s2-rhythm.jpg', 0, 0, ''], [18.5, 19.0, 'brick', 5.6, 2.0, ''], [19.0, 20.0, 'river', 7.3, 1.3, 'FLY!'],
+  [20.0, 20.5, 'IMG:s3-melody.jpg', 0, 0, ''], [20.5, 21.0, 'smash', 0.4, 2.0, ''], [21.0, 22.5, 'pinata', 5.3, 1.3, 'FIESTA!'],
+  [22.5, 23.5, 'brick', 6.6, 1.6, 'BEAT THE CLOCK!'], [23.5, 24.7, 'slip', 4.9, 1.3, '3 STARS!'], [24.7, 26.0, 'tower', 2.2, 1.3, 'LEVEL UP!'],
+];
+function clipFrame(name, ct) { const fr = CLIPS[name]; let lo = 0, hi = fr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m][1] <= ct) lo = m; else hi = m - 1; } return 'clips/' + name + '/' + fr[lo][0]; }
+const loads = []; function setSrc(img, src) { if (img.getAttribute('src') !== src) { img.src = src; loads.push(img.decode().catch(() => {})); } }
+// show a still with camera: fx,fy = focus point in the 1024x1536 source, s = zoom
+function still(src, fx, fy, s, rot) {
+  setSrc($('scimg'), src); const k = 1920 / 1536;        // source scaled to 1280x1920 (left -100)
+  const px = -100 + fx * k, py = fy * k;
+  $('sc').style.transformOrigin = '0 0';
+  $('sc').style.transform = `translate(${540 - px * s}px,${960 - py * s}px) scale(${s}) rotate(${rot || 0}deg)`;
+}
+const lerp = (a, b, x) => a + (b - a) * x;
+window.render = async function (t) {
+  loads.length = 0;
+  let flash = 0, dark = 0, cap = '', capT = 0, shake = 0, beamsOn = .6, sparks = 0;
+  $('gp').style.display = 'none'; $('phwrap').style.display = 'none'; $('scimg').style.display = 'block';
+  ['logo', 'tagline', 'soon', 'grad'].forEach(id => $(id).style.display = 'none'); confetti(t, 99);
+  if (t < 2.5) {                       // wide, lights come up, push in
+    const x = t / 2.5; still('s1-wide.jpg', lerp(520, 500, x), lerp(700, 640, x), lerp(1.55, 1.25, io(x)), 0);
+    dark = clamp(1 - t / .7, 0, 1) * .9; beamsOn = .25 + .5 * beat(t); sparks = .5; flash = .25 * beat(t) * (t > .5);
+  } else if (t < 4) {                  // hippo -> flamingo
+    const x = (t - 2.5) / 1.5; still('s2-rhythm.jpg', lerp(330, 700, io(x)), lerp(700, 560, io(x)), 1.32 + .06 * beat(t), lerp(-2, 2, x));
+    flash = t < 2.62 ? .6 * (1 - (t - 2.5) / .12) : 0; sparks = .7;
+  } else if (t < 6) {                  // raccoon -> zebra, build
+    const x = (t - 4) / 2; still('s3-melody.jpg', lerp(330, 720, io(x)), lerp(820, 560, io(x)), lerp(1.4, 1.15, x) + .06 * beat(t), lerp(2, -2, x));
+    flash = t < 4.12 ? .6 * (1 - (t - 4) / .12) : 0; [4.5, 5.0, 5.5].forEach(h => { if (t >= h && t < h + .1) flash = Math.max(flash, .45 * (1 - (t - h) / .1)); });
+    shake = 4 + 14 * x; sparks = 1;
+  } else if (t < 10) {                 // DROP: wide + logo
+    const x = (t - 6) / 4; still('s1-wide.jpg', 512, lerp(860, 800, x), lerp(1.06, 1.12, x) + .025 * beat(t) + .08 * Math.max(0, 1 - (t - 6) / .3), 0);
+    $('grad').style.display = 'block'; $('logo').style.display = 'block';
+    const lg = t < 6.02 ? 0 : (3.2 - 2.2 * ease((t - 6.02) / .22)); $('logo').style.transform = `scale(${lg}) rotate(${-3 + Math.sin(t * 2.2) * 2.5}deg) translateY(${-bounce(t) * 10}px)`;
+    if (t >= 8) { $('tagline').style.display = 'block'; $('tagline').style.transform = `scale(${back((t - 8) / .3)}) rotate(-2deg)`; }
+    flash = Math.max(0, 1 - (t - 6) / .3); confetti(t, 6.0); shake = 10 * Math.max(0, 1 - (t - 6) / .5) + 5 * beat(t); beamsOn = .55 + .45 * beat(t); sparks = 1;
+  } else if (t < 12) {                 // Leo shows the phone
+    $('scimg').style.display = 'none'; $('phwrap').style.display = 'block';
+    setSrc($('scimg'), 's1-wide.jpg');
+    const k = 1920 / 1536; const g = $('phgame');
+    const cx = 759 * k, cy = 841 * k, w = 315 * k, h = w * 1688 / 780;
+    g.style.left = (cx - w / 2) + 'px'; g.style.top = (cy - h / 2) + 'px'; g.style.width = w + 'px'; g.style.height = h + 'px'; g.style.transform = 'rotate(5.2deg)';
+    setSrc($('phimg'), clipFrame('pinata', 1.2 + Math.max(0, t - 10) * 1.4));
+    const x = (t - 10) / 2, z = io((t - 11.4) / .6);
+    const s0 = lerp(1.0, 1.08, x) + .02 * beat(t) + .1 * Math.max(0, 1 - (t - 10) / .25);
+    const fx = lerp(560, 759, z), fy = lerp(800, 841, z), s = s0 * Math.pow(1920 / (700 * k) / s0, z * z);
+    const px = -100 + fx * k, py = fy * k;
+    $('sc').style.transformOrigin = '0 0'; $('sc').style.transform = `translate(${540 - px * s}px,${960 - py * s}px) scale(${s}) rotate(${-5.2 * z}deg)`;
+    flash = Math.max(0, .7 - (t - 10) / .15 * .7); beamsOn = .3 * (1 - z); sparks = .4 * (1 - z);
+  } else if (t < 26) {                 // montage
+    const seg = MONT.find(s => t >= s[0] && t < s[1]) || MONT[MONT.length - 1], lt = t - seg[0];
+    if (seg[2].startsWith('IMG:')) {
+      const x = lt / .5; still(seg[2].slice(4), lerp(400, 640, x), 640, 1.3 + .1 * Math.max(0, 1 - lt / .2), lerp(-3, 3, x)); beamsOn = .8; sparks = 1;
+    } else {
+      $('scimg').style.display = 'none'; $('gp').style.display = 'block'; beamsOn = 0;
+      const img = $('gpimg'); setSrc(img, clipFrame(seg[2], seg[3] + lt * seg[4]));
+      img.style.transform = `scale(${1 + .1 * Math.max(0, 1 - lt / .18) + .015 * beat(t)}) rotate(${((seg[0] * 7) % 3 - 1) * .7 * Math.max(0, 1 - lt / .25)}deg)`;
+    }
+    flash = Math.max(0, .55 - lt / .12 * .55); if (seg[5]) { cap = seg[5]; capT = lt; }
+    shake = 6 * Math.max(0, 1 - lt / .15);
+  } else {                             // end card
+    const e = t - 26; still('s1-wide.jpg', 512, 860, lerp(1.18, 1.06, io(e / 4)) + .02 * beat(t), 0);
+    $('grad').style.display = 'block'; $('logo').style.display = 'block';
+    $('logo').style.transform = `scale(${back(e / .35)}) rotate(${-3 + Math.sin(t * 2.2) * 2.5}deg) translateY(${-bounce(t) * 10}px)`;
+    $('tagline').style.display = 'block'; $('tagline').style.transform = `scale(${back((e - .9) / .3)}) rotate(-2deg)`;
+    if (t >= 29.0) { $('soon').style.display = 'block'; $('soon').style.transform = `scale(${back((t - 29) / .3) * (1 + .05 * bounce(t))})`; }
+    flash = Math.max(Math.max(0, .8 - e / .2 * .8), t >= 30 ? Math.max(0, 1 - (t - 30) / .35) : 0);
+    confetti(t, t >= 30 ? 30 : 26); beamsOn = .55 + .4 * beat(t); sparks = 1;
+    dark = clamp((t - 31.2) / .8, 0, 1);
+  }
+  // shake
+  if (shake) { const a = shake * (rnd(Math.floor(t * 30)) - .5) * 2, b = shake * (rnd(Math.floor(t * 30) + 7) - .5) * 2; document.body.style.transform = `translate(${a}px,${b}px)`; } else document.body.style.transform = '';
+  [...$('beams').children].forEach((d, i) => { d.style.left = (40 + i * 230) + 'px'; d.style.transform = `rotate(${Math.sin(t * 1.4 + i * 1.9) * 30}deg)`; d.style.opacity = beamsOn; });
+  SP.forEach((d, i) => { const ph = ((t * (.25 + rnd(i) * .3) + rnd(i + 1)) % 1); d.style.display = sparks ? 'block' : 'none'; d.style.left = (rnd(i + 2) * 1080) + 'px'; d.style.top = (1900 - ph * 2000) + 'px';
+    d.style.opacity = sparks * Math.sin(ph * Math.PI) * (.5 + .5 * Math.sin(t * 9 + i)); d.style.transform = `scale(${.4 + rnd(i + 4) * .9})`; });
+  const c = $('cap'); if (cap) { c.style.display = 'block'; c.textContent = cap; c.style.top = (cap === '3 STARS!' || cap === 'LEVEL UP!' ? 1730 : 1380) + 'px'; c.style.fontSize = (cap.length > 10 ? 112 : 160) + 'px';
+    c.style.transform = `scale(${back(capT / .22)}) rotate(${-6 + Math.sin(capT * 8) * 1.5}deg)`; c.style.color = ['#ffd84a', '#ff5fd0', '#2ff3ff'][MONT.findIndex(m => m[5] === cap) % 3]; } else c.style.display = 'none';
+  $('flash').style.opacity = flash; $('dark').style.opacity = dark;
+  await Promise.all(loads); return true;
+};
+</script></body></html>

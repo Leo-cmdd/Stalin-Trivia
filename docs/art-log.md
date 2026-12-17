@@ -195,3 +195,14 @@ Note: the edits endpoint wants an RGBA image and mask; a mask without alpha is r
 | call | endpoint | output | size | ref |
 |---|---|---|---|---|
 | 1 | edits (full transparent mask) | Leo holding a phone toward the viewer, screen #00ff00 on #ff00ff → keyed to `docs/store/video/leo-phone.webp` (screen box 187,451-395,875) | 1024x1536 | brand/leo-happy.png |
+
+## Teaser v2 scenes (2026-12-17)
+
+gpt-image-2, medium, 4 edits calls, each with the stage / band / Leo art as references. Viewed; not regenerated.
+
+| call | output | refs |
+|---|---|---|
+| 1 | wide concert shot, band + Leo pointing, crowd → `docs/store/video/scenes/s1-wide.webp` | stage, band sheet, d1 |
+| 2 | hippo drums + flamingo bass close-up → `s2-rhythm.webp` | band sheet, stage |
+| 3 | raccoon keytar + zebra sax close-up → `s3-melody.webp` | band sheet, stage |
+| 4 | Leo pushing a green-screen phone at the camera → `s4-phone-key.webp` (screen keyed out) | leo-happy, stage |
