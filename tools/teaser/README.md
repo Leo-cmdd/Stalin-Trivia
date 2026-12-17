@@ -23,3 +23,11 @@ keyed into Leo's phone (screen centre 759,841 in the 1024x1536 source, 5.2 deg t
 Voice: OpenAI gpt-4o-mini-tts (voice "ash", disco-MC instructions), 4 lines, ducked over the music.
 Music: `v2/funk2.py` (swung 120 bpm: drums, filtered slap bass, wah guitar, Rhodes, horn section, reverb, kick pump),
 then `v2/master.py` mixes in the voice. Render: same `render.js` with comp2.html and DUR 32.
+
+## Version 3: `docs/store/video/roarcade-teaser-v3.mp4`
+
+v2 with the user's own AI video clip (`docs/store/video/scenes/user-ai-concert-clip.mp4`, 10 s, 720x1280, 24 fps)
+cut in: 0-3 s lights up (clip 0-3), 6-8 s drop (clip 3-5), 8-10 s (clip 6.5-8.5, skipping the back-turned moment
+at 5.5), 26-29 s end card (clip 7-10), then the arms-up last frame held to the end. Compositor: `v2/comp3.html`
+(extract the clip with `ffmpeg -i clip.mp4 -vf scale=1080:1920 -q:v 2 uclip/%04d.jpg`). The clip's own audio is
+replaced by the v2 track.
