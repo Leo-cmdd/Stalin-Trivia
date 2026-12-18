@@ -13,7 +13,7 @@ Everything needed to fill the Google Play and App Store listings. Nothing here i
 | `screenshots/` | 8 shots x 3 sizes (Play 1080x1920, iPhone 6.9" 1320x2868, 6.5" 1284x2778) |
 | `preview-video.md` | 30 s preview shot list |
 | `tester-recruitment.md` | Closed-test steps and posts |
-| `../../neon-arcade/privacy.html`, `support.html` | The pages the stores link to (host them at the owner's domain) |
+| `../../neon-arcade/privacy.html`, `support.html`, `terms.html` | The pages the stores link to (host them at the owner's domain) |
 
 Regenerate the screenshots: `node tools/store-screenshots.js` (edit captions or screens in `SHOTS`). They are captured from the real game with a demo save (Crown 12, some coins and gems); Morro Boot Camp is left out on purpose until its look is decided.
 
