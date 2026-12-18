@@ -39,3 +39,6 @@ replaced by the v2 track.
 - `v4/build.sh` cuts AI shots + the v1 real-gameplay montage + v1 end card, and lays the user's Suno track
   (`scenes/suno-brass-party-hook.mp3`, 120 BPM) from 4.3 s so its brass hook lands on the 10.0 s cut into gameplay.
 - `v4/funk4.py` + `master4.py`: fallback synthesized continuous disco-funk track (not used in the final mux).
+- End card: `v4/endcard.js` renders a text-free still of the v1 end card (animated by Higgsfield Cinema Studio,
+  6 s 480p static-shot, $1.23 -> `scenes/higgsfield-endcard-480p.mp4`) plus the crisp logo/tagline/COMING SOON/confetti
+  layer as transparent PNGs; `v4/endmix.sh` lays the layer over the AI clip and rebuilds the teaser.
