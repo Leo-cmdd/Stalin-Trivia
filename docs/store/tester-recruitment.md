@@ -14,7 +14,7 @@ New personal developer accounts must run a closed test with at least 12 testers 
 
 ## Post (long, for a forum or newsletter)
 > **Help me launch Roarcade: Android testers needed (14 days)**
-> Roarcade is a free offline mini-game arcade: Slip Lines, Brick Blitz, Neon River, Disco Tower and Smash Fest, plus chests, daily gifts and a wardrobe for King Leo, the mascot. It's made by [DEVELOPER NAME] and is about to go through Google's closed test.
+> Roarcade is a free offline mini-game arcade: Slip Lines, Brick Blitz, Neon River, Disco Tower and Smash Fiesta, plus chests, daily gifts and a wardrobe for King Leo, the mascot. It's made by [DEVELOPER NAME] and is about to go through Google's closed test.
 > What I need: an Android phone, a Google account, and about 5 minutes spread over 14 days. Join the group at [GOOGLE GROUP LINK], then install from [OPT-IN LINK], and open the app every few days. If something breaks, reply with your phone model and what happened (see [SUPPORT URL]).
 > I'm happy to test your app in return. Thanks!
 

@@ -10,7 +10,7 @@ Capture: record the real game with the Android emulator, a phone's screen record
 | 2 | 0:02-0:05 | Hub home, Leo dancing | Tap PLAY NOW | Party games fit for a king |
 | 3 | 0:05-0:08 | Games jukebox | Swipe through the 6 cabinets | Six games. One arcade. |
 | 4 | 0:08-0:12 | Slip Lines | Slide 3 arrows out, the grid clears, 3 stars | Tap. Slide. Clear. |
-| 5 | 0:12-0:16 | Smash Fest | Drag, release, cans fly off the stand | Smash everything |
+| 5 | 0:12-0:16 | Smash Fiesta | Drag, release, cans fly off the stand | Smash everything |
 | 6 | 0:16-0:19 | Disco Tower | Press the lift button, doors open | Find the button. Open the doors. |
 | 7 | 0:19-0:22 | Brick Blitz | Several balls, a big combo | Beat the clock |
 | 8 | 0:22-0:25 | Result card, chest | Chest opens, coins fly into counter, level-up | Open chests. Level up. |

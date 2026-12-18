@@ -19,7 +19,7 @@ GAMES INSIDE
 • Brick Blitz: aim, fire and break the numbered bricks before the clock runs out.
 • Neon River: steer your jet down a glowing neon river, shoot, and blow up the dam.
 • Disco Tower: climb the tower floor by floor. Find the lift button, make it work, and the doors open.
-• Smash Fest: launch balls from the cannon and knock every can off the stand.
+• Smash Fiesta: launch balls from the cannon and knock every can off the stand.
 • Morro Boot Camp: a paint-shooting training drill. Hit the targets, never the bystanders. [Remove this line if the game is cut from v1.]
 
 WHY YOU'LL LOVE IT

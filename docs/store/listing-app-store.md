@@ -5,7 +5,7 @@ Limits: name 30, subtitle 30, promotional text 170, keywords 100 (comma-separate
 **Name (26):** Roarcade: Party Mini Games
 **Subtitle (25):** Quick fun, one-thumb play
 **Promotional text (about 130, editable any time):**
-New: Disco Tower floors, Smash Fest levels and King Leo's wardrobe. Play free, play offline, no sign-up.
+New: Disco Tower floors, Smash Fiesta levels and King Leo's wardrobe. Play free, play offline, no sign-up.
 **Keywords (see aso-keywords.md for the reasoning, 94 chars):**
 `arcade,puzzle,offline,casual,brain,tap,brick,slide,lines,shooter,party,lion,hub,fun,quick,kids`
 *(Don't repeat words that are already in the name or subtitle. Apple ignores them.)*

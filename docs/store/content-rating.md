@@ -5,7 +5,7 @@ The answers depend on one owner decision: **Morro Boot Camp** (shoot the "suspec
 | Question (IARC, used by Google Play) | With Morro as it is (realistic gun art) | Morro reskinned to cartoon paintball or removed |
 |---|---|---|
 | Category | Game | Game |
-| Violence: any depiction of violence? | Yes, mild: cartoon/paint shooting at target boards, no blood, no injury, no people hurt | No, or "cartoon/fantasy, no harm" (Smash Fest cans, Neon River jet shooting a dam) |
+| Violence: any depiction of violence? | Yes, mild: cartoon/paint shooting at target boards, no blood, no injury, no people hurt | No, or "cartoon/fantasy, no harm" (Smash Fiesta cans, Neon River jet shooting a dam) |
 | Realistic-looking weapons shown? | Yes (boards of people holding guns) | No |
 | Blood or gore | No | No |
 | Sexual content, nudity | No | No |
