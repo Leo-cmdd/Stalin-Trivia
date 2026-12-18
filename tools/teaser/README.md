@@ -31,3 +31,11 @@ cut in: 0-3 s lights up (clip 0-3), 6-8 s drop (clip 3-5), 8-10 s (clip 6.5-8.5,
 at 5.5), 26-29 s end card (clip 7-10), then the arms-up last frame held to the end. Compositor: `v2/comp3.html`
 (extract the clip with `ffmpeg -i clip.mp4 -vf scale=1080:1920 -q:v 2 uclip/%04d.jpg`). The clip's own audio is
 replaced by the v2 track.
+
+## v4 (docs/store/video/roarcade-teaser-v4.mp4, 33.2 s)
+- Character footage: Higgsfield Cinema Studio 4.0, 480p 9:16 with the s1 stage scene and the s4 Leo-phone image as references
+  (`scenes/higgsfield-cs20-480p.mp4`, 20 s, $4.11; `scenes/higgsfield-cs4-480p.mp4`, 4 s, $0.82).
+- `v4/phone.py` keys the real Piñata Party capture into Leo's green phone screen and punch-zooms into it.
+- `v4/build.sh` cuts AI shots + the v1 real-gameplay montage + v1 end card, and lays the user's Suno track
+  (`scenes/suno-brass-party-hook.mp3`, 120 BPM) from 4.3 s so its brass hook lands on the 10.0 s cut into gameplay.
+- `v4/funk4.py` + `master4.py`: fallback synthesized continuous disco-funk track (not used in the final mux).
