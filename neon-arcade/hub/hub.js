@@ -526,9 +526,8 @@
       return '<button class="item u-card press r-' + it.r + (worn ? ' worn' : '') + '" data-item="' + ix + '">' + (own ? '' : '') + '<span class="u-cost">' + (own ? (worn ? 'WEARING' : 'WEAR') : (it.gem ? I.gem : I.coin) + fmt(it.p)) + '</span><span class="ia">' + it.a + '</span><b class="u-txt u-h3">' + it.n + '</b><span class="rar">' + (it.r === 'leg' ? 'legendary' : it.r) + '</span></button>';
     }).join('') + '</div>';
     h += noAdsCard();
-    h += '<div class="sec-t u-txt u-h3">Gem packs ' + SOON + '</div><div class="items">' + [[80, '$0.99'], [500, '$4.99'], [1200, '$9.99']].map(function (p) {
-      return '<button class="item u-card press r-rare soon" data-soon="1"><i class="lockb">' + IMG('lock') + '</i><span class="u-cost off">' + p[1] + '</span><span class="ia">' + IMG('gempile') + '</span><b class="u-txt u-h3">' + p[0] + ' gems</b></button>';
-    }).join('') + '</div><p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
+    /* Gem packs are not sold yet (no store products), so they stay out of the shop until they are wired like Remove Ads. */
+    if (!(window.NA_Iap && window.NA_Iap.available)) h += '<p class="foot-note">Purchases are not live yet. Nothing here costs money.</p>';
     $('shopBody').innerHTML = h;
   }
 

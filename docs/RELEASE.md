@@ -125,5 +125,5 @@ Not run: Gradle and Xcode builds, the real AdMob/UMP/ATT dialogs, real purchases
 
 ## Known issues found on the way (not R1)
 
-- `river-run.html` asks for `ui/kit/undefined.webp` (a `UI.ki()` call without an icon name), a harmless 404 in the console.
-- `hub.js` still shows the gem packs as "Soon"; only Remove Ads is wired.
+- Fixed 2026-12-18: the `ui/kit/undefined.webp` 404 came from the emoji regex in `ui/ui.js` (no `u` flag, so emoji were split into halves).
+- Fixed 2026-12-18: the gem packs are hidden from the shop until they are wired as store products like Remove Ads; the "not live yet" note only shows on the web build.

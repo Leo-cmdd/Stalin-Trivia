@@ -14,14 +14,15 @@
     }
   };
   var MAP = { '★': 'star', '☆': 'star-empty', '🔒': 'lock', '🏆': 'trophy', '⚡': 'bolt', '🔥': 'flame', '🎁': 'gift', '💎': 'gem', '🪙': 'coin' };
-  var RE = /[★☆🔒🏆⚡🔥🎁💎🪙❤♥▶✓]\uFE0F?/g;
+  var RE = /[★☆🔒🏆⚡🔥🎁💎🪙❤♥▶✓]\uFE0F?/gu;
   function frag(txt, off, cls) {
     var f = document.createDocumentFragment(), last = 0, m; RE.lastIndex = 0;
     while ((m = RE.exec(txt))) {
       if (m.index > last) f.appendChild(document.createTextNode(txt.slice(last, m.index)));
-      var c = m[0].charAt(0), e;
+      var c = m[0].replace('\uFE0F', ''), e;
       if (c === '❤' || c === '♥') { e = document.createElement('i'); e.className = 'u-heart' + (off ? ' off' : ''); }
       else if (c === '▶' || c === '✓') e = document.createTextNode('');
+      else if (!MAP[c]) e = document.createTextNode(m[0]);
       else { e = document.createElement('img'); e.className = 'ki u-g'; e.alt = ''; e.src = base + 'kit/' + MAP[c] + '.webp'; }
       f.appendChild(e); last = m.index + m[0].length;
     }
